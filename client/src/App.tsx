@@ -1,0 +1,858 @@
+import {
+  Activity,
+  CalendarCheck2,
+  CalendarRange,
+  GitCompare,
+  LayoutDashboard,
+  RefreshCw,
+  Scale,
+  Settings2,
+  Sparkles,
+  Swords,
+} from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { auditDailyLineup } from '../../shared/src/analytics/lineupEngine';
+import { simulateMatchup } from '../../shared/src/analytics/matchupEngine';
+import { buildPlayoffScheduleReport } from '../../shared/src/analytics/playoffEngine';
+import { simulateSeasonAndPlayoffs } from '../../shared/src/analytics/seasonSimEngine';
+import { buildStreamingPlan } from '../../shared/src/analytics/streamingEngine';
+import { applyValuations } from '../../shared/src/analytics/valuationEngine';
+import {
+  DEFAULT_LEAGUE_ID,
+  DEFAULT_SEASON_ID,
+} from '../../shared/src/constants';
+import {
+  getSessionApiCalls,
+  loadLeagueData,
+  searchEspnFreeAgentsByName,
+} from '../../shared/src/espnBrowserClient';
+import { normalizeEspnBundle } from '../../shared/src/normalizer';
+import type {
+  InjuryOverride,
+  NormalizedLeagueData,
+  NormalizedPlayer,
+  RawEspnBundle,
+  ScheduledRosterMove,
+  UserPreferences,
+} from '../../shared/src/types';
+import { CommandCenterView } from './components/CommandCenterView';
+import { ConnectModal } from './components/ConnectModal';
+import { MatchupWarRoomView } from './components/MatchupWarRoomView';
+import { MobileInstallBanner } from './components/MobileInstallBanner';
+import { PlayerCompareModal } from './components/PlayerCompareModal';
+import { PlayerInspectorModal } from './components/PlayerInspectorModal';
+import { PlayoffPlannerView } from './components/PlayoffPlannerView';
+import type { StagedRosterSwap } from './components/RosterSwapSandbox';
+import { StreamingOptimizerView } from './components/StreamingOptimizerView';
+import { TradeLabView } from './components/TradeLabView';
+import { WeekPlannerView } from './components/WeekPlannerView';
+import { NflWorkspace } from './components/nfl/NflWorkspace';
+
+type SportKey = 'nba' | 'nfl';
+type TabKey = 'command' | 'matchup' | 'planner' | 'streaming' | 'trade' | 'playoffs';
+
+const PREFS_KEY = 'courtedge_prefs_v1';
+const SPORT_KEY = 'courtedge_active_sport_v1';
+const NOTES_KEY = 'courtedge_player_notes_v1';
+
+function loadPrefs(): UserPreferences {
+  try {
+    const raw = localStorage.getItem(PREFS_KEY);
+    if (raw) return JSON.parse(raw) as UserPreferences;
+  } catch {
+    // ignore
+  }
+  return {
+    leagueId: DEFAULT_LEAGUE_ID,
+    seasonId: DEFAULT_SEASON_ID,
+    selectedTeamId: 1,
+    puntStats: [],
+    watchlistIds: [],
+    demoMode: 'none',
+  };
+}
+
+export default function App() {
+  const [sport, setSport] = useState<SportKey>(() => {
+    try {
+      return localStorage.getItem(SPORT_KEY) === 'nfl' ? 'nfl' : 'nba';
+    } catch {
+      return 'nba';
+    }
+  });
+  const [prefs, setPrefs] = useState<UserPreferences>(loadPrefs);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SPORT_KEY, sport);
+    } catch {
+      // ignore
+    }
+  }, [sport]);
+
+  const sportSwitcher = (
+    <div className="flex rounded-xl border border-slate-700 bg-[#121824] p-0.5 text-xs font-extrabold">
+      <button
+        onClick={() => setSport('nba')}
+        className={`rounded-lg px-2.5 py-1.5 transition-colors ${
+          sport === 'nba'
+            ? 'bg-orange-500 text-slate-950'
+            : 'text-slate-400 hover:text-slate-200'
+        }`}
+      >
+        🏀 NBA
+      </button>
+      <button
+        onClick={() => setSport('nfl')}
+        className={`rounded-lg px-2.5 py-1.5 transition-colors ${
+          sport === 'nfl'
+            ? 'bg-emerald-500 text-slate-950'
+            : 'text-slate-400 hover:text-slate-200'
+        }`}
+      >
+        🏈 NFL
+      </button>
+    </div>
+  );
+  const [activeTab, setActiveTab] = useState<TabKey>('command');
+  const [rawData, setRawData] = useState<NormalizedLeagueData | null>(null);
+  const [rawBundle, setRawBundle] = useState<RawEspnBundle | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string>('');
+  const [warning, setWarning] = useState<string>('');
+  const [apiCalls, setApiCalls] = useState<number>(0);
+  const [connectOpen, setConnectOpen] = useState<boolean>(false);
+
+  // Interactive What-If, Week Planner, Monte Carlo, Search, Inspector & Compare state
+  // Persisted per league in localStorage so mid-week game plans survive reloads!
+  const planStorageKey = `courtedge_plan_v1_${prefs.leagueId}_${prefs.selectedTeamId}`;
+  const loadSavedPlan = () => {
+    try {
+      const raw = localStorage.getItem(planStorageKey);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  };
+  const initialPlan = useMemo(loadSavedPlan, []);
+
+  const [injuryOverrides, setInjuryOverrides] = useState<Record<number, InjuryOverride>>(
+    initialPlan.injuryOverrides ?? {}
+  );
+  const [stagedSwaps, setStagedSwaps] = useState<StagedRosterSwap[]>(
+    initialPlan.stagedSwaps ?? []
+  );
+  const [scheduledMoves, setScheduledMoves] = useState<ScheduledRosterMove[]>(
+    initialPlan.scheduledMoves ?? []
+  );
+  const [dailyLineupOverrides, setDailyLineupOverrides] = useState<
+    Record<number, Array<number | null>>
+  >(initialPlan.dailyLineupOverrides ?? {});
+  const [opponentExtraStreams, setOpponentExtraStreams] = useState<number>(
+    initialPlan.opponentExtraStreams ?? 0
+  );
+  const [useMatchupFactors, setUseMatchupFactors] = useState<boolean>(
+    initialPlan.useMatchupFactors !== false
+  );
+  const [extraWhatIfAddIds, setExtraWhatIfAddIds] = useState<number[]>([]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        planStorageKey,
+        JSON.stringify({
+          injuryOverrides,
+          stagedSwaps,
+          scheduledMoves,
+          dailyLineupOverrides,
+          opponentExtraStreams,
+          useMatchupFactors,
+        })
+      );
+    } catch {
+      // ignore
+    }
+  }, [
+    planStorageKey,
+    injuryOverrides,
+    stagedSwaps,
+    scheduledMoves,
+    dailyLineupOverrides,
+    opponentExtraStreams,
+    useMatchupFactors,
+  ]);
+  const [extraFreeAgents, setExtraFreeAgents] = useState<NormalizedPlayer[]>([]);
+  const [searchingEspn, setSearchingEspn] = useState<boolean>(false);
+  const [mcTrials, setMcTrials] = useState<number>(2000);
+  const [mcVolatility, setMcVolatility] = useState<number>(1.0);
+  const [mcSeedOffset, setMcSeedOffset] = useState<number>(0);
+  const [inspectedPlayerId, setInspectedPlayerId] = useState<number | null>(null);
+  const [comparePlayerIds, setComparePlayerIds] = useState<number[]>([]);
+  const [compareOpen, setCompareOpen] = useState<boolean>(false);
+  const [playerNotes, setPlayerNotes] = useState<Record<number, string>>(() => {
+    try {
+      const raw = localStorage.getItem(NOTES_KEY);
+      return raw ? (JSON.parse(raw) as Record<number, string>) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(NOTES_KEY, JSON.stringify(playerNotes));
+    } catch {
+      // ignore
+    }
+  }, [playerNotes]);
+
+  const whatIfAddIds = useMemo(
+    () => Array.from(new Set([...stagedSwaps.map((s) => s.addPlayerId), ...extraWhatIfAddIds])),
+    [stagedSwaps, extraWhatIfAddIds]
+  );
+  const whatIfDropIds = useMemo(
+    () => stagedSwaps.map((s) => s.dropPlayerId),
+    [stagedSwaps]
+  );
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    } catch {
+      // ignore
+    }
+  }, [prefs]);
+
+  const fetchLeague = async (
+    leagueId: number,
+    seasonId: number,
+    demoMode: 'none' | '9cat',
+    forceRefresh = false
+  ) => {
+    setLoading(true);
+    setError('');
+    setWarning('');
+    try {
+      const res = await loadLeagueData({
+        leagueId,
+        seasonId,
+        demoMode,
+        forceRefresh,
+      });
+      setRawData(res.data);
+      setRawBundle(res.rawBundle);
+      if (res.warning) setWarning(res.warning);
+      setApiCalls(getSessionApiCalls());
+      // Ensure selectedTeamId exists in this league (handles non-contiguous IDs like 1,3,4,5,6,7,8,10!)
+      setPrefs((prev) => {
+        const exists = res.data.teams.some((t) => t.id === prev.selectedTeamId);
+        return {
+          ...prev,
+          leagueId,
+          seasonId,
+          demoMode,
+          selectedTeamId: exists
+            ? prev.selectedTeamId
+            : (res.data.teams[0]?.id ?? 1),
+        };
+      });
+    } catch (err: any) {
+      setError(err?.message ?? 'Failed to load ESPN league data.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchLeague(prefs.leagueId, prefs.seasonId, prefs.demoMode, false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Apply valuations reactively when puntStats, extraFreeAgents, or rawData changes
+  const data = useMemo(() => {
+    if (!rawData) return null;
+    const existingFaIds = new Set(rawData.freeAgents.map((p) => p.id));
+    const mergedFAs = [
+      ...rawData.freeAgents.map((p) => ({ ...p })),
+      ...extraFreeAgents
+        .filter((p) => !existingFaIds.has(p.id))
+        .map((p) => ({ ...p })),
+    ];
+    const cloned: NormalizedLeagueData = {
+      ...rawData,
+      teams: rawData.teams.map((t) => ({
+        ...t,
+        roster: t.roster.map((p) => ({ ...p })),
+      })),
+      freeAgents: mergedFAs,
+    };
+    return applyValuations(cloned, prefs.puntStats);
+  }, [rawData, extraFreeAgents, prefs.puntStats]);
+
+  const activeTeamId = useMemo(() => {
+    if (!data) return prefs.selectedTeamId;
+    return data.teams.some((t) => t.id === prefs.selectedTeamId)
+      ? prefs.selectedTeamId
+      : (data.teams[0]?.id ?? 1);
+  }, [data, prefs.selectedTeamId]);
+
+  const audit = useMemo(
+    () => (data ? auditDailyLineup(activeTeamId, data, injuryOverrides) : null),
+    [data, activeTeamId, injuryOverrides]
+  );
+
+  const baseMatchup = useMemo(
+    () =>
+      data
+        ? simulateMatchup(data, {
+            teamId: activeTeamId,
+            puntStats: prefs.puntStats,
+            injuryOverrides,
+            trials: mcTrials,
+            volatilityMultiplier: mcVolatility,
+            useMatchupFactors,
+            seed: 202700 + data.currentMatchupPeriod * 100 + activeTeamId + mcSeedOffset,
+          })
+        : null,
+    [data, activeTeamId, prefs.puntStats, injuryOverrides, mcTrials, mcVolatility, useMatchupFactors, mcSeedOffset]
+  );
+
+  const matchup = useMemo(
+    () =>
+      data
+        ? simulateMatchup(data, {
+            teamId: activeTeamId,
+            puntStats: prefs.puntStats,
+            injuryOverrides,
+            whatIfAddPlayerIds: whatIfAddIds,
+            whatIfDropPlayerIds: whatIfDropIds,
+            scheduledMoves,
+            dailyLineupOverrides,
+            opponentExtraStreams,
+            useMatchupFactors,
+            trials: mcTrials,
+            volatilityMultiplier: mcVolatility,
+            seed: 202700 + data.currentMatchupPeriod * 100 + activeTeamId + mcSeedOffset,
+          })
+        : null,
+    [
+      data,
+      activeTeamId,
+      prefs.puntStats,
+      injuryOverrides,
+      whatIfAddIds,
+      whatIfDropIds,
+      scheduledMoves,
+      dailyLineupOverrides,
+      opponentExtraStreams,
+      useMatchupFactors,
+      mcTrials,
+      mcVolatility,
+      mcSeedOffset,
+    ]
+  );
+
+  const playoffReport = useMemo(
+    () => (data ? buildPlayoffScheduleReport(data) : null),
+    [data]
+  );
+
+  const seasonSim = useMemo(() => {
+    if (!data || !playoffReport) return null;
+    const myTeam = data.teams.find((t) => t.id === activeTeamId);
+    let rosterOverrides: Record<number, NormalizedPlayer[]> | undefined;
+    if (myTeam && (whatIfAddIds.length > 0 || whatIfDropIds.length > 0)) {
+      const dropSet = new Set(whatIfDropIds);
+      const added = data.freeAgents.filter((p) => whatIfAddIds.includes(p.id));
+      rosterOverrides = {
+        [myTeam.id]: [
+          ...myTeam.roster.filter((p) => !dropSet.has(p.id)),
+          ...added.map((p) => ({ ...p, onTeamId: myTeam.id, lineupSlotId: 12 })),
+        ],
+      };
+    }
+    return simulateSeasonAndPlayoffs(data, {
+      trials: 1500,
+      seed: 202799 + data.leagueId + mcSeedOffset,
+      rosterOverrides,
+      playoffReport,
+    });
+  }, [data, playoffReport, activeTeamId, whatIfAddIds, whatIfDropIds, mcSeedOffset]);
+
+  const streaming = useMemo(
+    () =>
+      data && matchup
+        ? buildStreamingPlan(activeTeamId, data, {
+            puntStats: prefs.puntStats,
+            battlegroundStatIds: matchup.battlegroundStatIds,
+            injuryOverrides,
+          })
+        : null,
+    [data, matchup, activeTeamId, prefs.puntStats, injuryOverrides]
+  );
+
+  const inspectedPlayer = useMemo(() => {
+    if (!data || inspectedPlayerId == null) return null;
+    for (const t of data.teams) {
+      const found = t.roster.find((p) => p.id === inspectedPlayerId);
+      if (found) return found;
+    }
+    return data.freeAgents.find((p) => p.id === inspectedPlayerId) ?? null;
+  }, [data, inspectedPlayerId]);
+
+  const handleDropWaiverOnRoster = (addPlayerId: number, dropPlayerId: number) => {
+    setStagedSwaps((prev) => [
+      ...prev.filter((s) => s.dropPlayerId !== dropPlayerId && s.addPlayerId !== addPlayerId),
+      { addPlayerId, dropPlayerId },
+    ]);
+  };
+
+  const handleToggleCompare = (playerId: number) => {
+    setComparePlayerIds((prev) =>
+      prev.includes(playerId)
+        ? prev.filter((id) => id !== playerId)
+        : [...prev.slice(-2), playerId]
+    );
+  };
+
+  const handleSearchEspnFreeAgents = async (query: string) => {
+    if (!data) return;
+    setSearchingEspn(true);
+    try {
+      const found = await searchEspnFreeAgentsByName(data.leagueId, data.seasonId, query);
+      if (found.length > 0) {
+        setExtraFreeAgents((prev) => {
+          const seen = new Set(prev.map((p) => p.id));
+          return [...prev, ...found.filter((p) => !seen.has(p.id))];
+        });
+      }
+      setApiCalls(getSessionApiCalls());
+    } catch {
+      // ignore search error gracefully
+    } finally {
+      setSearchingEspn(false);
+    }
+  };
+
+  const handleTogglePunt = (statId: string) => {
+    setPrefs((prev) => ({
+      ...prev,
+      puntStats: prev.puntStats.includes(statId)
+        ? prev.puntStats.filter((s) => s !== statId)
+        : [...prev.puntStats, statId],
+    }));
+  };
+
+  const handleToggleWatchlist = (playerId: number) => {
+    setPrefs((prev) => ({
+      ...prev,
+      watchlistIds: prev.watchlistIds.includes(playerId)
+        ? prev.watchlistIds.filter((id) => id !== playerId)
+        : [...prev.watchlistIds, playerId],
+    }));
+  };
+
+  const handleSimulateAdd = (playerId: number) => {
+    setExtraWhatIfAddIds((prev) =>
+      prev.includes(playerId) ? prev : [...prev, playerId]
+    );
+    setActiveTab('matchup');
+  };
+
+  const handleImportSnapshot = (bundle: RawEspnBundle) => {
+    const norm = normalizeEspnBundle(bundle, 'snapshot');
+    setRawData(norm);
+    setRawBundle(bundle);
+    setWarning(`Loaded imported snapshot from ${new Date(bundle.capturedAt).toLocaleString()}.`);
+    setPrefs((prev) => ({
+      ...prev,
+      leagueId: norm.leagueId,
+      seasonId: norm.seasonId,
+      selectedTeamId: norm.teams[0]?.id ?? prev.selectedTeamId,
+    }));
+  };
+
+  if (sport === 'nfl') {
+    return <NflWorkspace sportSwitcher={sportSwitcher} />;
+  }
+
+  return (
+    <div className="min-h-screen bg-[#0B0F17] text-slate-100">
+      {/* Top Navigation Bar */}
+      <header className="safe-top sticky top-0 z-30 border-b border-slate-800 bg-[#0B0F17]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-3">
+            {sportSwitcher}
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-base font-extrabold tracking-tight text-slate-100">
+                  CourtEdge
+                </h1>
+                {data && (
+                  <span className="rounded bg-orange-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-orange-300">
+                    {data.settings.scoringFormat.replace(/_/g, ' ')}
+                  </span>
+                )}
+              </div>
+              {data && (
+                <div className="text-xs text-slate-400">
+                  {data.settings.name} · #{data.leagueId} · Wk {data.currentMatchupPeriod}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Team Perspective Switcher */}
+            {data && (
+              <select
+                aria-label="Select your fantasy team"
+                value={activeTeamId}
+                onChange={(e) => {
+                  setPrefs((prev) => ({
+                    ...prev,
+                    selectedTeamId: Number(e.target.value),
+                  }));
+                  setStagedSwaps([]);
+                  setScheduledMoves([]);
+                  setDailyLineupOverrides({});
+                  setExtraWhatIfAddIds([]);
+                }}
+                className="rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-100 focus:border-orange-500 focus:outline-none"
+              >
+                {data.teams.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name} ({t.record.wins}-{t.record.losses})
+                  </option>
+                ))}
+              </select>
+            )}
+
+            {/* API Call Budget Badge */}
+            <div
+              className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#121824] px-2.5 py-1.5 text-[11px] text-slate-400 tabular-nums"
+              title="Strict low-API-call mode: cache-first, zero auto-polling, max 4 GETs per live refresh"
+            >
+              <Activity className="h-3.5 w-3.5 text-emerald-400" />
+              <span>API: {apiCalls}</span>
+              {data && (
+                <span className="uppercase text-slate-500">· {data.source}</span>
+              )}
+            </div>
+
+            <button
+              onClick={() =>
+                fetchLeague(prefs.leagueId, prefs.seasonId, prefs.demoMode, true)
+              }
+              disabled={loading}
+              className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-orange-500/50 hover:text-orange-300 disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+
+            <button
+              onClick={() => setCompareOpen(true)}
+              className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-sky-300 hover:border-sky-500/50"
+            >
+              <GitCompare className="h-3.5 w-3.5" />
+              Compare ({comparePlayerIds.length})
+            </button>
+
+            <button
+              onClick={() => setConnectOpen(true)}
+              className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-orange-500/50 hover:text-orange-300"
+            >
+              <Settings2 className="h-3.5 w-3.5" />
+              League
+            </button>
+          </div>
+        </div>
+
+        {/* Navigation Tabs (Desktop) */}
+        <div className="mx-auto hidden max-w-7xl items-center gap-1 overflow-x-auto px-4 md:flex">
+          {(
+            [
+              ['command', 'Command Center', LayoutDashboard],
+              ['matchup', 'Matchup War Room', Swords],
+              ['planner', 'Week Planner', CalendarCheck2],
+              ['streaming', 'Streaming & Waivers', Sparkles],
+              ['trade', 'Trade Lab & Intel', Scale],
+              ['playoffs', 'Playoff Planner', CalendarRange],
+            ] as const
+          ).map(([key, label, Icon]) => (
+            <button
+              key={key}
+              onClick={() => setActiveTab(key)}
+              className={`flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors ${
+                activeTab === key
+                  ? 'border-orange-500 text-orange-400'
+                  : 'border-transparent text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* Punt Bar (auto-shown for Category / Roto leagues) */}
+        {data && !data.settings.isPointsLeague && (
+          <div className="border-t border-slate-800/80 bg-[#0E1420]">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-1.5 px-4 py-2 text-xs">
+              <span className="mr-1 font-semibold uppercase tracking-wider text-slate-400">
+                Punt Categories:
+              </span>
+              {data.settings.scoringCategories.map((c) => {
+                const punted = prefs.puntStats.includes(c.statId);
+                return (
+                  <button
+                    key={c.statId}
+                    onClick={() => handleTogglePunt(c.statId)}
+                    className={`rounded px-2 py-0.5 font-semibold transition-colors ${
+                      punted
+                        ? 'bg-rose-500/25 text-rose-300 line-through'
+                        : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    }`}
+                  >
+                    {c.abbrev}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* Main Content */}
+      <main className="mx-auto max-w-7xl px-3 py-4 pb-24 md:px-4 md:py-5 md:pb-8">
+        <MobileInstallBanner />
+        {warning && (
+          <div className="mb-4 rounded-lg border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
+            {warning}
+          </div>
+        )}
+
+        {error && (
+          <div className="mb-4 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+            <strong>Connection Error:</strong> {error}
+          </div>
+        )}
+
+        {loading && !data ? (
+          <div className="flex h-64 flex-col items-center justify-center gap-3 text-slate-400">
+            <RefreshCw className="h-7 w-7 animate-spin text-orange-400" />
+            <p className="text-sm">Loading live ESPN League #{prefs.leagueId}...</p>
+          </div>
+        ) : data && audit && matchup && baseMatchup && seasonSim && streaming && playoffReport ? (
+          <>
+            {activeTab === 'command' && (
+              <CommandCenterView
+                data={data}
+                teamId={activeTeamId}
+                audit={audit}
+                matchup={matchup}
+                streaming={streaming}
+                playoffReport={playoffReport}
+                comparePlayerIds={comparePlayerIds}
+                onNavigate={(t) => setActiveTab(t)}
+                onSimulateAdd={handleSimulateAdd}
+                onInspectPlayer={(pid) => setInspectedPlayerId(pid)}
+                onToggleCompare={handleToggleCompare}
+              />
+            )}
+            {activeTab === 'matchup' && (
+              <MatchupWarRoomView
+                data={data}
+                teamId={activeTeamId}
+                matchup={matchup}
+                seasonSim={seasonSim}
+                mcTrials={mcTrials}
+                mcVolatility={mcVolatility}
+                opponentExtraStreams={opponentExtraStreams}
+                useMatchupFactors={useMatchupFactors}
+                injuryOverrides={injuryOverrides}
+                whatIfAddIds={whatIfAddIds}
+                onChangeTrials={setMcTrials}
+                onChangeVolatility={setMcVolatility}
+                onChangeOpponentStreams={setOpponentExtraStreams}
+                onToggleMatchupFactors={() => setUseMatchupFactors((v) => !v)}
+                onRerunMonteCarlo={() => setMcSeedOffset((s) => s + 1)}
+                onToggleInjuryOverride={(pid, mode) =>
+                  setInjuryOverrides((prev) => ({ ...prev, [pid]: mode }))
+                }
+                onClearWhatIf={() => {
+                  setInjuryOverrides({});
+                  setStagedSwaps([]);
+                  setScheduledMoves([]);
+                  setDailyLineupOverrides({});
+                  setExtraWhatIfAddIds([]);
+                }}
+                onInspectPlayer={(pid) => setInspectedPlayerId(pid)}
+              />
+            )}
+            {activeTab === 'planner' && (
+              <WeekPlannerView
+                data={data}
+                teamId={activeTeamId}
+                baseMatchup={baseMatchup}
+                plannedMatchup={matchup}
+                injuryOverrides={injuryOverrides}
+                scheduledMoves={scheduledMoves}
+                dailyLineupOverrides={dailyLineupOverrides}
+                opponentExtraStreams={opponentExtraStreams}
+                useMatchupFactors={useMatchupFactors}
+                onChangeOpponentStreams={setOpponentExtraStreams}
+                onToggleMatchupFactors={() => setUseMatchupFactors((v) => !v)}
+                onAddScheduledMove={(effectiveSp, addPlayerId, dropPlayerId) =>
+                  setScheduledMoves((prev) => [
+                    ...prev,
+                    {
+                      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                      effectiveSp,
+                      addPlayerId,
+                      dropPlayerId,
+                    },
+                  ])
+                }
+                onRemoveScheduledMove={(moveId) =>
+                  setScheduledMoves((prev) => prev.filter((m) => m.id !== moveId))
+                }
+                onSetDayLineupOverride={(sp, slots) =>
+                  setDailyLineupOverrides((prev) => ({ ...prev, [sp]: slots }))
+                }
+                onClearDayLineupOverride={(sp) =>
+                  setDailyLineupOverrides((prev) => {
+                    const next = { ...prev };
+                    delete next[sp];
+                    return next;
+                  })
+                }
+                onClearAllPlanning={() => {
+                  setScheduledMoves([]);
+                  setDailyLineupOverrides({});
+                }}
+                onInspectPlayer={(pid) => setInspectedPlayerId(pid)}
+              />
+            )}
+            {activeTab === 'streaming' && (
+              <StreamingOptimizerView
+                data={data}
+                teamId={activeTeamId}
+                streaming={streaming}
+                baseMatchup={baseMatchup}
+                stagedMatchup={matchup}
+                playoffReport={playoffReport}
+                swaps={stagedSwaps}
+                watchlistIds={prefs.watchlistIds}
+                comparePlayerIds={comparePlayerIds}
+                searchingEspn={searchingEspn}
+                onDropWaiverOnRoster={handleDropWaiverOnRoster}
+                onRemoveSwap={(idx) =>
+                  setStagedSwaps((prev) => prev.filter((_, i) => i !== idx))
+                }
+                onResetSwaps={() => setStagedSwaps([])}
+                onSearchEspnFreeAgents={handleSearchEspnFreeAgents}
+                onToggleWatchlist={handleToggleWatchlist}
+                onToggleCompare={handleToggleCompare}
+                onInspectPlayer={(pid) => setInspectedPlayerId(pid)}
+                onSimulateAdd={handleSimulateAdd}
+              />
+            )}
+            {activeTab === 'trade' && (
+              <TradeLabView
+                data={data}
+                teamId={activeTeamId}
+                playoffReport={playoffReport}
+                onInspectPlayer={(pid) => setInspectedPlayerId(pid)}
+              />
+            )}
+            {activeTab === 'playoffs' && (
+              <PlayoffPlannerView
+                data={data}
+                teamId={activeTeamId}
+                report={playoffReport}
+              />
+            )}
+          </>
+        ) : null}
+      </main>
+
+      {data && playoffReport && (
+        <>
+          <PlayerInspectorModal
+            player={inspectedPlayer}
+            data={data}
+            playoffReport={playoffReport}
+            note={inspectedPlayer ? (playerNotes[inspectedPlayer.id] ?? '') : ''}
+            isWatchlisted={
+              inspectedPlayer ? prefs.watchlistIds.includes(inspectedPlayer.id) : false
+            }
+            isCompared={
+              inspectedPlayer ? comparePlayerIds.includes(inspectedPlayer.id) : false
+            }
+            onClose={() => setInspectedPlayerId(null)}
+            onSaveNote={(pid, note) =>
+              setPlayerNotes((prev) => ({ ...prev, [pid]: note }))
+            }
+            onToggleWatchlist={handleToggleWatchlist}
+            onToggleCompare={handleToggleCompare}
+            onStageAdd={handleSimulateAdd}
+          />
+          <PlayerCompareModal
+            open={compareOpen}
+            playerIds={comparePlayerIds}
+            data={data}
+            playoffReport={playoffReport}
+            onClose={() => setCompareOpen(false)}
+            onAddPlayer={(pid) =>
+              setComparePlayerIds((prev) =>
+                prev.includes(pid) ? prev : [...prev.slice(-2), pid]
+              )
+            }
+            onRemovePlayer={(pid) =>
+              setComparePlayerIds((prev) => prev.filter((id) => id !== pid))
+            }
+          />
+        </>
+      )}
+
+      <ConnectModal
+        open={connectOpen}
+        onClose={() => setConnectOpen(false)}
+        currentLeagueId={prefs.leagueId}
+        currentSeasonId={prefs.seasonId}
+        demoMode={prefs.demoMode}
+        data={data}
+        rawBundle={rawBundle}
+        onConnect={(lid, sid, dm) => fetchLeague(lid, sid, dm, false)}
+        onImportSnapshot={handleImportSnapshot}
+      />
+
+      {/* Native-Style Mobile Bottom Tab Bar */}
+      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-slate-800 bg-[#0B0F17]/95 backdrop-blur-lg md:hidden">
+        {(
+          [
+            ['command', 'Home', LayoutDashboard],
+            ['matchup', 'Matchup', Swords],
+            ['planner', 'Plan', CalendarCheck2],
+            ['streaming', 'Waivers', Sparkles],
+            ['trade', 'Trade', Scale],
+            ['playoffs', 'Playoffs', CalendarRange],
+          ] as const
+        ).map(([key, label, Icon]) => (
+          <button
+            key={key}
+            onClick={() => setActiveTab(key)}
+            className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold ${
+              activeTab === key ? 'text-orange-400' : 'text-slate-400'
+            }`}
+          >
+            <Icon className="h-4 w-4" />
+            <span>{label}</span>
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}
