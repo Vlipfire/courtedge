@@ -55,7 +55,11 @@ function writeCache<T>(key: string, data: T): void {
 
 async function trackedFetchJson(url: string, init?: RequestInit): Promise<any> {
   sessionApiCalls += 1;
-  const res = await fetch(url, init);
+  const res = await fetch(url, {
+    mode: 'cors',
+    credentials: 'omit',
+    ...init,
+  });
   if (res.status === 401 || res.status === 403) {
     throw new Error('PRIVATE_LEAGUE');
   }
@@ -164,7 +168,9 @@ export async function loadLeagueData(options: LoadLeagueOptions = {}): Promise<L
       trackedFetchJson(leagueUrl),
       trackedFetchJson(faUrl, { headers: { 'X-Fantasy-Filter': faFilter } }),
       cachedSched ? Promise.resolve(cachedSched) : trackedFetchJson(schedUrl),
-      cachedSb ? Promise.resolve(cachedSb) : trackedFetchJson(sbUrl),
+      cachedSb
+        ? Promise.resolve(cachedSb)
+        : trackedFetchJson(sbUrl).catch(() => ({ events: [] })),
     ]);
 
     if (!cachedSched) writeCache(schedCacheKey, schedRaw);

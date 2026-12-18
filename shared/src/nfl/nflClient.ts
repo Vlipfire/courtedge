@@ -48,13 +48,26 @@ function writeNflCache<T>(key: string, data: T): void {
   }
 }
 
-async function trackedNflFetch(url: string, init?: RequestInit): Promise<any> {
+async function trackedNflFetch(
+  url: string,
+  init?: RequestInit,
+  label?: string
+): Promise<any> {
   nflSessionApiCalls += 1;
-  const res = await fetch(url, init);
-  if (res.status === 404) throw new Error('NOT_FOUND');
-  if (res.status === 401 || res.status === 403) throw new Error('PRIVATE_LEAGUE');
-  if (!res.ok) throw new Error(`HTTP_${res.status}`);
-  return res.json();
+  try {
+    const res = await fetch(url, {
+      mode: 'cors',
+      credentials: 'omit',
+      ...init,
+    });
+    if (res.status === 404) throw new Error('NOT_FOUND');
+    if (res.status === 401 || res.status === 403) throw new Error('PRIVATE_LEAGUE');
+    if (!res.ok) throw new Error(`HTTP_${res.status}`);
+    return await res.json();
+  } catch (err: any) {
+    const msg = err?.message ?? 'network';
+    throw new Error(label ? `${label}: ${msg}` : msg);
+  }
 }
 
 export function getEmbeddedSleeperSnapshot(): RawSleeperBundle {
@@ -125,48 +138,70 @@ export async function loadSleeperLeague(
 
   try {
     const league = await trackedNflFetch(
-      `https://api.sleeper.app/v1/league/${leagueId}`
+      `https://api.sleeper.app/v1/league/${leagueId}`,
+      undefined,
+      'league'
     );
     const currentWeek = Number(league?.settings?.leg ?? 15);
     const cachedSb = forceRefresh ? null : readNflCache<any>('nfl_sb', NFL_TTL_MS);
 
+    // Core 3 calls (league already fetched + rosters + users) are required;
+    // secondary endpoints fail gracefully so one blocked/rate-limited endpoint never aborts live mode!
     const [rosters, users, matchups, tradedPicks, trendingAdd, txCurr, scoreboard] =
       await Promise.all([
-        trackedNflFetch(`https://api.sleeper.app/v1/league/${leagueId}/rosters`),
-        trackedNflFetch(`https://api.sleeper.app/v1/league/${leagueId}/users`),
         trackedNflFetch(
-          `https://api.sleeper.app/v1/league/${leagueId}/matchups/${currentWeek}`
+          `https://api.sleeper.app/v1/league/${leagueId}/rosters`,
+          undefined,
+          'rosters'
         ),
         trackedNflFetch(
-          `https://api.sleeper.app/v1/league/${leagueId}/traded_picks`
+          `https://api.sleeper.app/v1/league/${leagueId}/users`,
+          undefined,
+          'users'
         ),
         trackedNflFetch(
-          `https://api.sleeper.app/v1/players/nfl/trending/add?lookback_hours=24&limit=50`
-        ),
+          `https://api.sleeper.app/v1/league/${leagueId}/matchups/${currentWeek}`,
+          undefined,
+          'matchups'
+        ).catch(() => []),
         trackedNflFetch(
-          `https://api.sleeper.app/v1/league/${leagueId}/transactions/${currentWeek}`
+          `https://api.sleeper.app/v1/league/${leagueId}/traded_picks`,
+          undefined,
+          'traded_picks'
+        ).catch(() => []),
+        trackedNflFetch(
+          `https://api.sleeper.app/v1/players/nfl/trending/add?lookback_hours=24&limit=50`,
+          undefined,
+          'trending'
+        ).catch(() => []),
+        trackedNflFetch(
+          `https://api.sleeper.app/v1/league/${leagueId}/transactions/${currentWeek}`,
+          undefined,
+          'transactions'
         ).catch(() => []),
         cachedSb
           ? Promise.resolve(cachedSb)
           : trackedNflFetch(
-              `https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard`
-            ),
+              `https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard`,
+              undefined,
+              'scoreboard'
+            ).catch(() => ({ events: [] })),
       ]);
 
-    if (!cachedSb) writeNflCache('nfl_sb', scoreboard);
+    if (!cachedSb && scoreboard?.events?.length) writeNflCache('nfl_sb', scoreboard);
 
     const bundle: RawSleeperBundle = {
       capturedAt: new Date().toISOString(),
       leagueId,
       currentWeek,
       league,
-      rosters,
-      users,
-      matchups,
-      tradedPicks,
-      trendingAdd,
+      rosters: Array.isArray(rosters) ? rosters : [],
+      users: Array.isArray(users) ? users : [],
+      matchups: Array.isArray(matchups) ? matchups : [],
+      tradedPicks: Array.isArray(tradedPicks) ? tradedPicks : [],
+      trendingAdd: Array.isArray(trendingAdd) ? trendingAdd : [],
       transactions: Array.isArray(txCurr) ? txCurr : [],
-      scoreboard,
+      scoreboard: scoreboard ?? { events: [] },
     };
     writeNflCache(cacheKey, bundle);
     const norm = normalizeSleeperBundle(bundle, 'live');

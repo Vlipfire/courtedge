@@ -116,19 +116,19 @@ export function normalizeSleeperBundle(
   const draftRounds = Number(settings.draft_rounds ?? 4);
 
   const userById = new Map<string, any>();
-  for (const u of bundle.users ?? []) {
-    userById.set(String(u.user_id), u);
+  for (const u of Array.isArray(bundle.users) ? bundle.users : []) {
+    if (u?.user_id != null) userById.set(String(u.user_id), u);
   }
 
   const trendingMap = new Map<string, number>();
-  for (const t of bundle.trendingAdd ?? []) {
-    trendingMap.set(String(t.player_id), Number(t.count ?? 0));
+  for (const t of Array.isArray(bundle.trendingAdd) ? bundle.trendingAdd : []) {
+    if (t?.player_id != null) trendingMap.set(String(t.player_id), Number(t.count ?? 0));
   }
 
   const rosteredIds = new Set<string>();
   const rosterOwnerName = new Map<number, string>();
 
-  const teams: NflNormalizedTeam[] = (bundle.rosters ?? []).map((r: any) => {
+  const teams: NflNormalizedTeam[] = (Array.isArray(bundle.rosters) ? bundle.rosters : []).map((r: any) => {
     const rosterId = Number(r.roster_id);
     const ownerId = String(r.owner_id ?? '');
     const u = userById.get(ownerId);
@@ -136,15 +136,15 @@ export function normalizeSleeperBundle(
     const teamName = String(u?.metadata?.team_name || ownerName).trim();
     rosterOwnerName.set(rosterId, teamName);
 
-    const startersSet = new Set<string>((r.starters ?? []).map(String));
-    const irSet = new Set<string>((r.reserve ?? []).map(String));
-    const taxiSet = new Set<string>((r.taxi ?? []).map(String));
+    const startersArr = Array.isArray(r.starters) ? r.starters.map(String) : [];
+    const irArr = Array.isArray(r.reserve) ? r.reserve.map(String) : [];
+    const taxiArr = Array.isArray(r.taxi) ? r.taxi.map(String) : [];
+    const playersArr = Array.isArray(r.players) ? r.players.map(String) : [];
+    const startersSet = new Set<string>(startersArr);
+    const irSet = new Set<string>(irArr);
+    const taxiSet = new Set<string>(taxiArr);
     const allIds = Array.from(
-      new Set<string>([
-        ...(r.players ?? []).map(String),
-        ...(r.taxi ?? []).map(String),
-        ...(r.reserve ?? []).map(String),
-      ])
+      new Set<string>([...playersArr, ...taxiArr, ...irArr])
     ).filter((id) => id && id !== '0');
 
     const players: NflNormalizedPlayer[] = allIds.map((pid) => {
@@ -254,15 +254,17 @@ export function normalizeSleeperBundle(
   }
 
   // Parse recent Sleeper transactions (trades + waivers + FAs)
-  const transactions = (bundle.transactions ?? [])
+  const transactions = (Array.isArray(bundle.transactions) ? bundle.transactions : [])
     .filter((tx: any) => tx && tx.status === 'complete')
     .sort((a: any, b: any) => Number(b.created ?? 0) - Number(a.created ?? 0))
     .slice(0, 20)
     .map((tx: any) => {
-      const rIds: number[] = (tx.roster_ids ?? []).map(Number);
+      const rIds: number[] = Array.isArray(tx.roster_ids) ? tx.roster_ids.map(Number) : [];
       const teamNames = rIds.map((rid) => rosterOwnerName.get(rid) ?? `Team ${rid}`);
-      const addsObj: Record<string, number> = tx.adds ?? {};
-      const dropsObj: Record<string, number> = tx.drops ?? {};
+      const addsObj: Record<string, number> =
+        tx.adds && typeof tx.adds === 'object' ? tx.adds : {};
+      const dropsObj: Record<string, number> =
+        tx.drops && typeof tx.drops === 'object' ? tx.drops : {};
       const addedNames = Object.keys(addsObj).map(
         (pid) => COMPACT_PLAYERS[pid]?.n ?? `Player #${pid}`
       );

@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'courtedge-shell-v1';
+const SHELL_CACHE = 'courtedge-shell-v2';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -26,8 +26,21 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  // Always bypass SW cache for external ESPN / Sleeper APIs so live data & localStorage TTL remain authoritative
+  // Always bypass SW cache for external ESPN / Sleeper APIs
   if (url.origin !== self.location.origin) {
+    return;
+  }
+  // Network-First for HTML/navigation so PWA updates always reach iPhone Safari
+  if (event.request.mode === 'navigate' || url.pathname.endsWith('.html')) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          const clone = res.clone();
+          caches.open(SHELL_CACHE).then((c) => c.put(event.request, clone)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match(event.request))
+    );
     return;
   }
   event.respondWith(
