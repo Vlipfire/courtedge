@@ -45,6 +45,30 @@ function parseNflScoreboard(sbRaw: any): NBALiveGame[] {
   });
 }
 
+export function scoreSleeperStatLine(
+  stats: Record<string, number> | undefined,
+  scoringSettings: Record<string, number>,
+  position: NflPosition
+): number {
+  if (!stats || typeof stats !== 'object') return 0;
+  let total = 0;
+  for (const [key, weight] of Object.entries(scoringSettings)) {
+    if (typeof weight !== 'number' || !Number.isFinite(weight) || weight === 0) continue;
+    const val = stats[key];
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      total += val * weight;
+    } else if (
+      key === 'bonus_rec_te' &&
+      position === 'TE' &&
+      stats.bonus_rec_te === undefined &&
+      typeof stats.rec === 'number'
+    ) {
+      total += stats.rec * weight;
+    }
+  }
+  return Number(Math.max(0, total).toFixed(2));
+}
+
 function makePlayerFromCompact(
   id: string,
   opts: {
@@ -53,18 +77,42 @@ function makePlayerFromCompact(
     isIR: boolean;
     isTaxi: boolean;
     trendingAdds: number;
+    scoringSettings: Record<string, number>;
+    seasonStats?: Record<string, number>;
+    weekProjection?: Record<string, number>;
   }
 ): NflNormalizedPlayer {
   const entry = COMPACT_PLAYERS[id];
+  const isTeamDef = !entry && /^[A-Z]{2,3}$/.test(id);
+  const position: NflPosition = isTeamDef ? 'DEF' : ((entry?.p ?? 'WR') as NflPosition);
   const injRaw = String(entry?.i ?? 'ACTIVE').toUpperCase();
   const injuryStatus = injRaw === 'NULL' || !injRaw ? 'ACTIVE' : injRaw;
   const playProb = NFL_INJURY_PLAY_PROB[injuryStatus] ?? 1.0;
 
+  const seasonFpts = scoreSleeperStatLine(opts.seasonStats, opts.scoringSettings, position);
+  const gamesPlayed = Number(opts.seasonStats?.gp ?? 0);
+  const seasonPpg = gamesPlayed > 0 ? Number((seasonFpts / gamesPlayed).toFixed(2)) : 0;
+  const rawWeekProj = scoreSleeperStatLine(opts.weekProjection, opts.scoringSettings, position);
+
+  let healthyWeeklyProjPts = 0;
+  let weeklyProjPts = 0;
+  let projSource: 'sleeper' | 'espn' | 'model' = 'model';
+
+  if (rawWeekProj > 0) {
+    healthyWeeklyProjPts = Number(rawWeekProj.toFixed(1));
+    weeklyProjPts = Number((rawWeekProj * playProb).toFixed(1));
+    projSource = 'sleeper';
+  } else if (seasonPpg > 0) {
+    healthyWeeklyProjPts = Number(seasonPpg.toFixed(1));
+    weeklyProjPts = Number((seasonPpg * playProb).toFixed(1));
+    projSource = 'sleeper';
+  }
+
   return {
     id,
-    fullName: entry?.n ?? `Player #${id}`,
-    position: (entry?.p ?? 'WR') as NflPosition,
-    team: entry?.t ?? 'FA',
+    fullName: entry?.n ?? (isTeamDef ? `${id} Defense` : `Player #${id}`),
+    position,
+    team: entry?.t ?? (isTeamDef ? id : 'FA'),
     age: entry?.a ?? null,
     yearsExp: entry?.e ?? 0,
     injuryStatus,
@@ -76,7 +124,14 @@ function makePlayerFromCompact(
     isTaxi: opts.isTaxi,
     ownerRosterId: opts.ownerRosterId,
     trendingAdds: opts.trendingAdds,
-    weeklyProjPts: 0,
+    healthyWeeklyProjPts,
+    weeklyProjPts,
+    seasonFpts,
+    gamesPlayed,
+    seasonPpg,
+    trend30Day: 0,
+    projSource,
+    valueSource: 'model',
     winNowValue: 0,
     dynastyValue: 0,
     ageCurveTier: 'PRIME',
@@ -92,6 +147,10 @@ export function normalizeSleeperBundle(
   const lg = bundle.league ?? {};
   const settings = lg.settings ?? {};
   const scoring = lg.scoring_settings ?? {};
+  const scoringSettings: Record<string, number> = {};
+  for (const [k, v] of Object.entries(scoring)) {
+    if (typeof v === 'number' && Number.isFinite(v)) scoringSettings[k] = v;
+  }
   const season = String(lg.season ?? '2026');
   const seasonNum = Number(season) || 2026;
   const currentWeek = Number(bundle.currentWeek ?? settings.leg ?? 15);
@@ -155,6 +214,9 @@ export function normalizeSleeperBundle(
         isIR: irSet.has(pid),
         isTaxi: taxiSet.has(pid),
         trendingAdds: trendingMap.get(pid) ?? 0,
+        scoringSettings,
+        seasonStats: bundle.seasonStats?.[pid],
+        weekProjection: bundle.weekProjections?.[pid],
       });
     });
 
@@ -249,6 +311,9 @@ export function normalizeSleeperBundle(
         isIR: false,
         isTaxi: false,
         trendingAdds: trendingMap.get(pid) ?? 0,
+        scoringSettings,
+        seasonStats: bundle.seasonStats?.[pid],
+        weekProjection: bundle.weekProjections?.[pid],
       })
     );
   }
@@ -314,6 +379,10 @@ export function normalizeSleeperBundle(
       };
     });
 
+  const hasSleeperExact =
+    teams.some((t) => t.players.some((p) => p.projSource === 'sleeper')) ||
+    freeAgents.some((p) => p.projSource === 'sleeper');
+
   return {
     platform: 'sleeper',
     leagueId: String(lg.league_id ?? bundle.leagueId),
@@ -331,6 +400,10 @@ export function normalizeSleeperBundle(
     taxiSlots,
     draftRounds,
     starterSlots,
+    scoringSettings,
+    fantasyCalc: bundle.fantasyCalc ?? null,
+    valuationSource: bundle.fantasyCalc ? 'fantasycalc' : 'model',
+    scoringSource: hasSleeperExact ? 'sleeper-exact' : 'model',
     teams,
     freeAgents,
     matchups: Array.from(matchupGroups.values()),
@@ -349,6 +422,7 @@ export function normalizeEspnFootballBundle(
     league: any;
     freeAgents: any;
     scoreboard: any;
+    fantasyCalc?: any;
   },
   source: NflNormalizedLeagueData['source'] = 'live'
 ): NflNormalizedLeagueData {
@@ -379,7 +453,23 @@ export function normalizeEspnFootballBundle(
   const mapEspnPlayer = (p: any, rosterId: number, slotId: number): NflNormalizedPlayer => {
     const pos = ESPN_FFL_DEFAULT_POS_MAP[Number(p?.defaultPositionId ?? 3)] ?? 'WR';
     const inj = String(p?.injuryStatus ?? 'ACTIVE').toUpperCase();
+    const playProb = NFL_INJURY_PLAY_PROB[inj] ?? 1.0;
     const pctOwned = Number(p?.ownership?.percentOwned ?? 0);
+    const statsArr: any[] = Array.isArray(p?.stats) ? p.stats : [];
+    const projEntry = statsArr.find(
+      (s) => Number(s.statSourceId) === 1 && Number(s.scoringPeriodId) === currentWeek
+    ) ?? statsArr.find((s) => Number(s.statSourceId) === 1 && Number(s.statSplitTypeId) === 0);
+    const actualEntry = statsArr.find(
+      (s) => Number(s.statSourceId) === 0 && Number(s.statSplitTypeId) === 0
+    );
+    const seasonFpts = Number(actualEntry?.appliedTotal ?? 0);
+    const seasonPpg = Number(actualEntry?.appliedAverage ?? 0);
+    const gamesPlayed = seasonPpg > 0 ? Math.round(seasonFpts / seasonPpg) : 0;
+    const rawProj = Number(projEntry?.appliedAverage ?? projEntry?.appliedTotal ?? 0);
+    const healthyWeeklyProjPts =
+      rawProj > 0 ? Number(rawProj.toFixed(1)) : seasonPpg > 0 ? Number(seasonPpg.toFixed(1)) : 0;
+    const projSource: 'espn' | 'model' = healthyWeeklyProjPts > 0 ? 'espn' : 'model';
+
     return {
       id: `espn-${p?.id ?? 0}`,
       fullName: String(p?.fullName ?? 'Unknown Player'),
@@ -388,7 +478,7 @@ export function normalizeEspnFootballBundle(
       age: null,
       yearsExp: 2,
       injuryStatus: inj,
-      playProbability: NFL_INJURY_PLAY_PROB[inj] ?? 1.0,
+      playProbability: playProb,
       depthOrder: pctOwned > 50 ? 1 : 2,
       searchRank: Math.max(1, Math.round(350 - pctOwned * 3.2)),
       isStarter: slotId !== 20 && slotId !== 21 && slotId >= 0,
@@ -396,7 +486,14 @@ export function normalizeEspnFootballBundle(
       isTaxi: false,
       ownerRosterId: rosterId,
       trendingAdds: 0,
-      weeklyProjPts: 0,
+      healthyWeeklyProjPts,
+      weeklyProjPts: Number((healthyWeeklyProjPts * playProb).toFixed(1)),
+      seasonFpts: Number(seasonFpts.toFixed(2)),
+      gamesPlayed,
+      seasonPpg: Number(seasonPpg.toFixed(2)),
+      trend30Day: 0,
+      projSource,
+      valueSource: 'model',
       winNowValue: 0,
       dynastyValue: 0,
       ageCurveTier: 'PRIME',
@@ -447,6 +544,10 @@ export function normalizeEspnFootballBundle(
       ],
     }));
 
+  const hasEspnExact =
+    teams.some((t) => t.players.some((p) => p.projSource === 'espn')) ||
+    freeAgents.some((p) => p.projSource === 'espn');
+
   return {
     platform: 'espn',
     leagueId: String(raw.leagueId),
@@ -463,6 +564,10 @@ export function normalizeEspnFootballBundle(
     taxiSlots: 0,
     draftRounds: 0,
     starterSlots,
+    scoringSettings: { rec: ppr, pass_td: passTdPts },
+    fantasyCalc: raw.fantasyCalc ?? null,
+    valuationSource: raw.fantasyCalc ? 'fantasycalc' : 'model',
+    scoringSource: hasEspnExact ? 'espn-exact' : 'model',
     teams,
     freeAgents,
     matchups,

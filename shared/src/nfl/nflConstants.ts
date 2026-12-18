@@ -89,15 +89,25 @@ export const NFL_INJURY_PLAY_PROB: Record<string, number> = {
   NA: 0.0,
 };
 
-// Base rookie draft pick values (KTC-style 0-10000 scale, 1QB base)
+// Base rookie draft pick values (calibrated to FantasyCalc 0-10000 1QB scale)
 export const BASE_ROOKIE_PICK_VALUES: Record<
   number,
   { EARLY: number; MID: number; LATE: number }
 > = {
-  1: { EARLY: 7200, MID: 5600, LATE: 4400 },
-  2: { EARLY: 3200, MID: 2500, LATE: 1950 },
-  3: { EARLY: 1450, MID: 1100, LATE: 850 },
-  4: { EARLY: 650, MID: 480, LATE: 350 },
+  1: { EARLY: 4400, MID: 3100, LATE: 2450 },
+  2: { EARLY: 1950, MID: 1550, LATE: 1250 },
+  3: { EARLY: 950, MID: 720, LATE: 550 },
+  4: { EARLY: 420, MID: 310, LATE: 220 },
+};
+
+// Position-specific weekly scoring volatility (coefficient of variation for Monte Carlo)
+export const NFL_POS_VARIANCE_CV: Record<NflPosition, number> = {
+  QB: 0.30,
+  RB: 0.42,
+  WR: 0.45,
+  TE: 0.48,
+  K: 0.35,
+  DEF: 0.50,
 };
 
 // Future-year discount multiplier for rookie picks (+1 yr = next draft, +2 yrs, +3 yrs)

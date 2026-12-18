@@ -1,3 +1,4 @@
+import { optimizeNflLineup } from './nflMatchupEngine';
 import type {
   NflNormalizedLeagueData,
   NflPositionalAudit,
@@ -15,25 +16,24 @@ export function buildNflRosterAudit(
   const teams = data.teams;
   const n = Math.max(1, teams.length);
 
-  // Compute league-wide power rows
+  // Compute league-wide power rows using each team's legal optimal starting lineup
   const rawRows = teams.map((t) => {
     const corePlayers = t.players.filter(
       (p) => p.position !== 'K' && p.position !== 'DEF'
     );
-    const topStarters = [...corePlayers]
-      .sort((a, b) => b.winNowValue - a.winNowValue)
-      .slice(0, Math.min(9, data.starterSlots.length));
+    const opt = optimizeNflLineup(t.players, data.starterSlots);
+    const legalCoreStarters = opt.assignments
+      .map((a) => a.player)
+      .filter((p): p is NonNullable<typeof p> => Boolean(p && p.position !== 'K' && p.position !== 'DEF'));
 
-    const winNowScore = Math.round(
-      topStarters.reduce((s, p) => s + p.winNowValue, 0)
-    );
+    const winNowScore = Number(opt.totalPts.toFixed(1));
     const dynastyScore = Math.round(
       corePlayers.reduce((s, p) => s + p.dynastyValue, 0)
     );
     const draftCapitalScore = Math.round(
       t.picks.reduce((s, pk) => s + pk.dynastyValue, 0)
     );
-    const aged = topStarters.filter((p) => p.age != null && p.age > 0);
+    const aged = legalCoreStarters.filter((p) => p.age != null && p.age > 0);
     const avgStarterAge =
       aged.length > 0
         ? Number(

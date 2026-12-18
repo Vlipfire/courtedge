@@ -29,6 +29,33 @@ export interface NflDraftPick {
   label: string; // e.g. "2027 Early 1st (orig. HobbitHunter)"
 }
 
+export interface FantasyCalcEntry {
+  sleeperId: string | null;
+  espnId: string | null;
+  name: string;
+  position: string;
+  dynastyValue: number;
+  redraftValue: number;
+  overallRank: number;
+  positionRank: number;
+  trend30Day: number;
+  age: number | null;
+  team: string | null;
+}
+
+export interface FantasyCalcMarketData {
+  fetchedAt: string;
+  numQbs: 1 | 2;
+  numTeams: number;
+  ppr: number;
+  maxDynastyValue: number;
+  maxRedraftValue: number;
+  bySleeperId: Record<string, FantasyCalcEntry>;
+  byEspnId: Record<string, FantasyCalcEntry>;
+  byName: Record<string, FantasyCalcEntry>;
+  picks: Record<string, number>; // e.g. "2027-R1-EARLY", "2028-R1-ANY"
+}
+
 export interface NflNormalizedPlayer {
   id: string;
   fullName: string;
@@ -45,8 +72,15 @@ export interface NflNormalizedPlayer {
   isTaxi: boolean;
   ownerRosterId: number; // 0 if FA
   trendingAdds: number;
-  // Populated by nflValuationEngine
+  // Populated by nflNormalizer & nflValuationEngine
+  healthyWeeklyProjPts: number;
   weeklyProjPts: number;
+  seasonFpts: number;
+  gamesPlayed: number;
+  seasonPpg: number;
+  trend30Day: number;
+  projSource: 'sleeper' | 'espn' | 'model';
+  valueSource: 'custom' | 'fantasycalc' | 'model';
   winNowValue: number; // 0..1000
   dynastyValue: number; // 0..10000
   ageCurveTier: NflAgeCurveTier;
@@ -116,6 +150,10 @@ export interface NflNormalizedLeagueData {
   taxiSlots: number;
   draftRounds: number;
   starterSlots: string[]; // e.g. ['QB','RB','RB','WR','WR','TE','FLEX','FLEX','FLEX','K','DEF']
+  scoringSettings: Record<string, number>;
+  fantasyCalc?: FantasyCalcMarketData | null;
+  valuationSource: 'custom' | 'fantasycalc' | 'model';
+  scoringSource: 'sleeper-exact' | 'espn-exact' | 'model';
   teams: NflNormalizedTeam[];
   freeAgents: NflNormalizedPlayer[];
   matchups: NflMatchup[];
@@ -137,6 +175,9 @@ export interface RawSleeperBundle {
   trendingAdd: Array<{ player_id: string; count: number }>;
   transactions?: any[];
   scoreboard: any;
+  seasonStats?: Record<string, Record<string, number>>;
+  weekProjections?: Record<string, Record<string, number>>;
+  fantasyCalc?: FantasyCalcMarketData | null;
 }
 
 export interface SleeperLeagueSummary {

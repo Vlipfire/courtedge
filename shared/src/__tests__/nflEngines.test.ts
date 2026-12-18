@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { getEmbeddedSleeperSnapshot } from '../nfl/nflClient';
+import { getEmbeddedSleeperSnapshot, parseFantasyCalcMarket } from '../nfl/nflClient';
 import { auditNflLineup, optimizeNflLineup, simulateNflMatchup } from '../nfl/nflMatchupEngine';
-import { convertNflToRedraftDemo, normalizeSleeperBundle } from '../nfl/nflNormalizer';
+import {
+  convertNflToRedraftDemo,
+  normalizeSleeperBundle,
+  scoreSleeperStatLine,
+} from '../nfl/nflNormalizer';
 import { buildNflRosterAudit } from '../nfl/nflRosterAuditEngine';
 import {
   buildByeWeekConflictMatrix,
@@ -106,7 +110,14 @@ describe('Sleeper Dynasty League 1334763363342774272 (Durin\'s Folk)', () => {
       isTaxi: false,
       ownerRosterId: 1,
       trendingAdds: 0,
+      healthyWeeklyProjPts: pts,
       weeklyProjPts: pts,
+      seasonFpts: pts * 10,
+      gamesPlayed: 10,
+      seasonPpg: pts,
+      trend30Day: 0,
+      projSource: 'sleeper',
+      valueSource: 'model',
       winNowValue: 700,
       dynastyValue: 6000,
       ageCurveTier: 'PRIME',
@@ -150,5 +161,155 @@ describe('Sleeper Dynasty League 1334763363342774272 (Durin\'s Folk)', () => {
     const byeMatrix = buildByeWeekConflictMatrix(valued.teams[0]);
     expect(byeMatrix.length).toBeGreaterThan(0);
     expect(ROOKIE_2027_TIER_BOARD.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('scores Sleeper stat lines using exact custom league rules without double-counting TEP', () => {
+    const scoring = {
+      pass_yd: 0.04,
+      pass_td: 5,
+      pass_int: -2,
+      rec: 1,
+      rec_yd: 0.1,
+      rec_td: 6,
+      bonus_rec_te: 0.5,
+      sack: 1,
+      int: 2,
+      pts_allow_21_27: 2,
+    };
+    // QB: 250 pass yds (10) + 2 pass TDs (10) + 1 INT (-2) = 18.0
+    expect(
+      scoreSleeperStatLine({ pass_yd: 250, pass_td: 2, pass_int: 1 }, scoring, 'QB')
+    ).toBeCloseTo(18.0, 2);
+    // TE with Sleeper-populated bonus_rec_te: 6 rec (6) + 60 yds (6) + 1 TD (6) + bonus_rec_te 6 (3) = 21.0
+    expect(
+      scoreSleeperStatLine({ rec: 6, rec_yd: 60, rec_td: 1, bonus_rec_te: 6 }, scoring, 'TE')
+    ).toBeCloseTo(21.0, 2);
+    // TE without bonus_rec_te key falls back to rec * 0.5 -> still 21.0
+    expect(
+      scoreSleeperStatLine({ rec: 6, rec_yd: 60, rec_td: 1 }, scoring, 'TE')
+    ).toBeCloseTo(21.0, 2);
+    // DEF: 3 sacks (3) + 1 int (2) + pts_allow_21_27 (2) = 7.0
+    expect(
+      scoreSleeperStatLine({ sack: 3, int: 1, pts_allow_21_27: 1 }, scoring, 'DEF')
+    ).toBeCloseTo(7.0, 2);
+  });
+
+  it('eliminates depthOrder penalties, ceiling ties, and 1QB inflation in valuation', () => {
+    const data = loadDurinsFolk();
+    const all = [...data.teams.flatMap((t) => t.players), ...data.freeAgents];
+    const gibbs = all.find((p) => p.fullName === 'Jahmyr Gibbs');
+    const bijan = all.find((p) => p.fullName === 'Bijan Robinson');
+    const allen = all.find((p) => p.fullName === 'Josh Allen');
+    expect(gibbs && bijan && allen).toBeTruthy();
+    // Gibbs (r: 1, d: 3) must NOT be penalized vs Bijan (r: 1, d: 1) by noisy depthOrder
+    expect(gibbs!.dynastyValue).toBe(bijan!.dynastyValue);
+    expect(gibbs!.rankDynasty).toBeLessThanOrEqual(10);
+    // In 1QB, Josh Allen should NOT be valued higher than #1 RB Jahmyr Gibbs
+    expect(allen!.dynastyValue).toBeLessThan(gibbs!.dynastyValue);
+    // No mass ceiling ties at 9999 or 10000
+    const atCap = all.filter((p) => p.dynastyValue >= 9999);
+    expect(atCap.length).toBeLessThanOrEqual(2);
+  });
+
+  it('maps FantasyCalc players and picks proportionally and handles redraftValue === 0 gracefully', () => {
+    const base = normalizeSleeperBundle(getEmbeddedSleeperSnapshot(), 'snapshot');
+    const allBefore = [...base.teams.flatMap((t) => t.players), ...base.freeAgents];
+    const gibbs = allBefore.find((p) => p.fullName === 'Jahmyr Gibbs')!;
+    const puka = allBefore.find((p) => p.fullName === 'Puka Nacua')!;
+    const bowers = allBefore.find((p) => p.fullName === 'Brock Bowers')!;
+
+    base.fantasyCalc = parseFantasyCalcMarket(
+      [
+        {
+          player: { name: 'Jahmyr Gibbs', sleeperId: gibbs.id, position: 'RB', maybeAge: 24, maybeTeam: 'DET' },
+          value: 11893,
+          redraftValue: 10292,
+          overallRank: 1,
+          positionRank: 1,
+          trend30Day: 646,
+        },
+        {
+          player: { name: 'Puka Nacua', sleeperId: puka.id, position: 'WR', maybeAge: 25, maybeTeam: 'LAR' },
+          value: 5860,
+          redraftValue: 0,
+          overallRank: 12,
+          positionRank: 5,
+          trend30Day: -120,
+        },
+        {
+          player: { name: 'Brock Bowers', sleeperId: bowers.id, position: 'TE', maybeAge: 24, maybeTeam: 'LV' },
+          value: 6894,
+          redraftValue: 6476,
+          overallRank: 7,
+          positionRank: 1,
+          trend30Day: 210,
+        },
+        {
+          player: { name: '2027 1st (Early)', sleeperId: 'FP_2027_early_0', position: 'PICK' },
+          value: 4892,
+        },
+        {
+          player: { name: '2027 1st (Mid)', sleeperId: 'FP_2027_mid_0', position: 'PICK' },
+          value: 3221,
+        },
+        {
+          player: { name: '2027 1st (Late)', sleeperId: 'FP_2027_late_0', position: 'PICK' },
+          value: 2540,
+        },
+      ],
+      { numQbs: 1, numTeams: 10, ppr: 1 }
+    );
+
+    const valued = applyNflValuations(base);
+    expect(valued.valuationSource).toBe('fantasycalc');
+    const allAfter = [...valued.teams.flatMap((t) => t.players), ...valued.freeAgents];
+    const gAfter = allAfter.find((p) => p.id === gibbs.id)!;
+    const pAfter = allAfter.find((p) => p.id === puka.id)!;
+    const bAfter = allAfter.find((p) => p.id === bowers.id)!;
+
+    expect(gAfter.dynastyValue).toBeLessThanOrEqual(10000);
+    expect(gAfter.trend30Day).toBe(646);
+    // Puka Nacua had redraftValue: 0 in FantasyCalc, must NOT collapse to 0 winNowValue
+    expect(pAfter.winNowValue).toBeGreaterThan(100);
+    // Bowers gets +0.5 TEP boost over raw FantasyCalc ratio
+    expect(bAfter.dynastyValue).toBeGreaterThan(Math.round((6894 / 11893) * 10000));
+  });
+
+  it('restores healthyWeeklyProjPts on IN override and computes winNowScore from legal starters', () => {
+    const data = loadDurinsFolk();
+    const team = data.teams[0];
+    const outPlayer = {
+      ...team.players[0],
+      id: 'test-out-qb',
+      position: 'QB' as const,
+      injuryStatus: 'OUT',
+      playProbability: 0,
+      healthyWeeklyProjPts: 24.5,
+      weeklyProjPts: 0,
+    };
+    const optOut = optimizeNflLineup([outPlayer], ['QB']);
+    expect(optOut.totalPts).toBe(0);
+    const optIn = optimizeNflLineup([outPlayer], ['QB'], { 'test-out-qb': 'IN' });
+    expect(optIn.totalPts).toBeCloseTo(24.5, 1);
+
+    // Adding 4 backup QBs to a 1QB team must NOT inflate winNowScore
+    const auditBefore = buildNflRosterAudit(team.rosterId, data);
+    const rowBefore = auditBefore.powerMatrix.find((r) => r.rosterId === team.rosterId)!;
+    const extraQbs: NflNormalizedPlayer[] = [1, 2, 3, 4].map((i) => ({
+      ...team.players[0],
+      id: `bench-qb-${i}`,
+      fullName: `Bench QB ${i}`,
+      position: 'QB',
+      healthyWeeklyProjPts: 15.0,
+      weeklyProjPts: 15.0,
+      playProbability: 1,
+      isIR: false,
+      isTaxi: false,
+      winNowValue: 500,
+    }));
+    team.players.push(...extraQbs);
+    const auditAfter = buildNflRosterAudit(team.rosterId, data);
+    const rowAfter = auditAfter.powerMatrix.find((r) => r.rosterId === team.rosterId)!;
+    expect(rowAfter.winNowScore).toBeCloseTo(rowBefore.winNowScore, 1);
   });
 });

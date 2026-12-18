@@ -227,6 +227,7 @@ export const NflWaiverView: React.FC<Props> = ({
                 <th className="py-2 pr-2 text-right">Age</th>
                 <th className="py-2 pr-2">Tag</th>
                 <th className="py-2 pr-2 text-right">Dynasty Val</th>
+                <th className="py-2 pr-2 text-right">PPG</th>
                 <th className="py-2 pr-2 text-right">Proj Pts</th>
                 <th className="py-2 text-right">Rec. FAAB Bid</th>
               </tr>
@@ -266,6 +267,9 @@ export const NflWaiverView: React.FC<Props> = ({
                   </td>
                   <td className="py-2.5 pr-2 text-right font-semibold text-slate-200">
                     {t.player.dynastyValue.toLocaleString()}
+                  </td>
+                  <td className="py-2.5 pr-2 text-right text-slate-400">
+                    {t.player.gamesPlayed > 0 ? t.player.seasonPpg.toFixed(1) : '—'}
                   </td>
                   <td className="py-2.5 pr-2 text-right text-slate-300">
                     {t.player.weeklyProjPts.toFixed(1)}

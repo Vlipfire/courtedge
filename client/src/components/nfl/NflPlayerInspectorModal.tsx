@@ -35,7 +35,7 @@ export const NflPlayerInspectorModal: React.FC<Props> = ({
     const m = getAgeMultiplier(player.position, futureAge).mult;
     const projVal = Math.max(
       50,
-      Math.min(9999, Math.round(player.dynastyValue * (m / Math.max(0.4, curMult))))
+      Math.min(10000, Math.round(player.dynastyValue * (m / Math.max(0.4, curMult))))
     );
     return {
       year: yr === 0 ? `Now (${baseAge}y)` : `+${yr}yr (${futureAge}y)`,
@@ -71,11 +71,28 @@ export const NflPlayerInspectorModal: React.FC<Props> = ({
               <span>
                 Win-Now: <strong className="text-amber-300">{player.winNowValue}</strong> (#{player.rankRedraft})
               </span>
+              {player.gamesPlayed > 0 && (
+                <span>
+                  PPG: <strong className="text-emerald-300">{player.seasonPpg.toFixed(1)}</strong> ({player.gamesPlayed}g)
+                </span>
+              )}
               <span>
                 Proj: <strong className="text-slate-100">{player.weeklyProjPts} pts/wk</strong>
               </span>
+              {player.trend30Day !== 0 && (
+                <span>
+                  30d:{' '}
+                  <strong className={player.trend30Day > 0 ? 'text-emerald-400' : 'text-rose-400'}>
+                    {player.trend30Day > 0 ? `+${player.trend30Day}` : player.trend30Day}
+                  </strong>
+                </span>
+              )}
               <span>
                 Status: <strong className="text-sky-300">{player.injuryStatus}</strong>
+              </span>
+              <span className="text-[11px] text-slate-400">
+                [{player.valueSource === 'fantasycalc' ? 'FantasyCalc' : player.valueSource === 'custom' ? 'Custom' : 'Model'} ·{' '}
+                {player.projSource === 'sleeper' ? 'Sleeper Exact' : player.projSource === 'espn' ? 'ESPN Exact' : 'Model'}]
               </span>
             </div>
           </div>

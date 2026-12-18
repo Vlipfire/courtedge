@@ -1,5 +1,5 @@
 import type { InjuryOverride } from '../types';
-import { SLEEPER_SLOT_ELIGIBILITY } from './nflConstants';
+import { NFL_POS_VARIANCE_CV, SLEEPER_SLOT_ELIGIBILITY } from './nflConstants';
 import type {
   NflLineupAudit,
   NflMatchupSimulation,
@@ -36,12 +36,18 @@ function effectiveNflProb(
   return p.playProbability;
 }
 
+function healthyBasePts(p: NflNormalizedPlayer): number {
+  if (typeof p.healthyWeeklyProjPts === 'number' && p.healthyWeeklyProjPts > 0) {
+    return p.healthyWeeklyProjPts;
+  }
+  return p.playProbability > 0 ? p.weeklyProjPts / p.playProbability : p.weeklyProjPts;
+}
+
 function effectiveWeeklyPts(
   p: NflNormalizedPlayer,
   overrides?: Record<string, InjuryOverride>
 ): number {
-  const base = p.playProbability > 0 ? p.weeklyProjPts / p.playProbability : p.weeklyProjPts;
-  return Number((base * effectiveNflProb(p, overrides)).toFixed(1));
+  return Number((healthyBasePts(p) * effectiveNflProb(p, overrides)).toFixed(1));
 }
 
 /**
@@ -278,17 +284,21 @@ export function simulateNflMatchup(
     for (const a of myOpt.assignments) {
       if (!a.player) continue;
       const prob = effectiveNflProb(a.player, opts?.injuryOverrides);
-      if (prob < 1 && rng() > prob) continue;
-      const std = Math.max(3.5, a.projectedPts * 0.42);
-      myTot += Math.max(0, sampleNormal(rng, a.projectedPts, std));
+      if (prob <= 0 || (prob < 1 && rng() > prob)) continue;
+      const mean = healthyBasePts(a.player);
+      const cv = NFL_POS_VARIANCE_CV[a.player.position] ?? 0.42;
+      const std = Math.max(2.5, mean * cv);
+      myTot += Math.max(0, sampleNormal(rng, mean, std));
     }
     let oppTot = 0;
     for (const a of oppOpt.assignments) {
       if (!a.player) continue;
       const prob = effectiveNflProb(a.player, opts?.injuryOverrides);
-      if (prob < 1 && rng() > prob) continue;
-      const std = Math.max(3.5, a.projectedPts * 0.42);
-      oppTot += Math.max(0, sampleNormal(rng, a.projectedPts, std));
+      if (prob <= 0 || (prob < 1 && rng() > prob)) continue;
+      const mean = healthyBasePts(a.player);
+      const cv = NFL_POS_VARIANCE_CV[a.player.position] ?? 0.42;
+      const std = Math.max(2.5, mean * cv);
+      oppTot += Math.max(0, sampleNormal(rng, mean, std));
     }
     if (myTot > oppTot + 0.05) wins++;
     else if (oppTot > myTot + 0.05) losses++;

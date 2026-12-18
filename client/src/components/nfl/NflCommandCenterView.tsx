@@ -217,6 +217,7 @@ export const NflCommandCenterView: React.FC<Props> = ({
                   <th className="py-2 pr-2">Player</th>
                   <th className="py-2 pr-2">NFL</th>
                   <th className="py-2 pr-2">Age</th>
+                  <th className="py-2 pr-2 text-right">PPG</th>
                   <th className="py-2 text-right">Proj Pts</th>
                 </tr>
               </thead>
@@ -233,6 +234,9 @@ export const NflCommandCenterView: React.FC<Props> = ({
                     </td>
                     <td className="py-2 pr-2 text-slate-400">{a.player?.team ?? '—'}</td>
                     <td className="py-2 pr-2 text-slate-400">{a.player?.age ?? '—'}</td>
+                    <td className="py-2 pr-2 text-right text-slate-300">
+                      {a.player && a.player.gamesPlayed > 0 ? a.player.seasonPpg.toFixed(1) : '—'}
+                    </td>
                     <td className="py-2 text-right font-bold text-slate-100">
                       {a.projectedPts.toFixed(1)}
                     </td>

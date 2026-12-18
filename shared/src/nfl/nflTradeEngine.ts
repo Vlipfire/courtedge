@@ -155,7 +155,7 @@ export function findSmartNflTrades(
       const matchingPick = myTeam.picks.find(
         (pk) =>
           targetVet &&
-          Math.abs(pk.dynastyValue - targetVet.dynastyValue) <= 1400
+          Math.abs(pk.dynastyValue - targetVet.dynastyValue) <= 900
       );
       if (targetVet && matchingPick) {
         suggestions.push({
@@ -175,7 +175,7 @@ export function findSmartNflTrades(
     if (audit.sellBeforeCliff.length > 0 && partnerTier === 'CONTENDER') {
       const vet = audit.sellBeforeCliff[0];
       const partnerPick = partner.picks.find(
-        (pk) => Math.abs(pk.dynastyValue - vet.dynastyValue) <= 1500
+        (pk) => Math.abs(pk.dynastyValue - vet.dynastyValue) <= 1000
       );
       if (partnerPick) {
         suggestions.push({

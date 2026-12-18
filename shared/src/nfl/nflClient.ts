@@ -1,20 +1,33 @@
+import compactPlayersRaw from './data/nflPlayersCompact.json';
 import embeddedSleeperSnapshot from './data/sleeper1334763363342774272Snapshot.json';
-import { DEFAULT_NFL_SEASON, DEFAULT_SLEEPER_LEAGUE_ID } from './nflConstants';
+import {
+  DEFAULT_NFL_SEASON,
+  DEFAULT_SLEEPER_LEAGUE_ID,
+  ESPN_NFL_PRO_TEAM_MAP,
+} from './nflConstants';
 import {
   convertNflToRedraftDemo,
   normalizeEspnFootballBundle,
   normalizeSleeperBundle,
 } from './nflNormalizer';
 import type {
+  FantasyCalcEntry,
+  FantasyCalcMarketData,
   NflLeagueMode,
   NflNormalizedLeagueData,
   RawSleeperBundle,
   SleeperLeagueSummary,
 } from './nflTypes';
 
-const NFL_CACHE_PREFIX = 'gridironedge_cache_v1_';
+const NFL_CACHE_PREFIX = 'gridironedge_cache_v2_';
 const NFL_TTL_MS = 5 * 60 * 1000;
+const NFL_STATS_TTL_MS = 6 * 60 * 60 * 1000;
+const NFL_PROJ_TTL_MS = 60 * 60 * 1000;
+const NFL_FC_TTL_MS = 6 * 60 * 60 * 1000;
 const NFL_COOLDOWN_MS = 30 * 1000;
+
+const COMPACT_PLAYER_IDS = Object.keys(compactPlayersRaw as Record<string, unknown>);
+const NFL_TEAM_ABBREVS = Object.values(ESPN_NFL_PRO_TEAM_MAP).filter((t) => t !== 'FA');
 
 let nflSessionApiCalls = 0;
 let lastNflForceRefreshAt = 0;
@@ -72,6 +85,125 @@ async function trackedNflFetch(
 
 export function getEmbeddedSleeperSnapshot(): RawSleeperBundle {
   return embeddedSleeperSnapshot as unknown as RawSleeperBundle;
+}
+
+export function parseFantasyCalcMarket(
+  raw: any[],
+  meta: { numQbs: 1 | 2; numTeams: number; ppr: number }
+): FantasyCalcMarketData {
+  const bySleeperId: Record<string, FantasyCalcEntry> = {};
+  const byEspnId: Record<string, FantasyCalcEntry> = {};
+  const byName: Record<string, FantasyCalcEntry> = {};
+  const picks: Record<string, number> = {};
+  let maxDynastyValue = 0;
+  let maxRedraftValue = 0;
+
+  for (const item of Array.isArray(raw) ? raw : []) {
+    const pl = item?.player;
+    if (!pl?.name) continue;
+    const val = Number(item.value ?? 0);
+    const rVal = Number(item.redraftValue ?? 0);
+    const pos = String(pl.position ?? '').toUpperCase();
+
+    if (pos === 'PICK') {
+      // Parse names like "2027 1st (Early)", "2027 1st (Mid)", "2027 1st (Late)", "2028 1st", "2029 2nd"
+      const m = String(pl.name).match(/(\d{4})\s+(\d)(?:st|nd|rd|th)(?:\s*\((Early|Mid|Late)\))?/i);
+      if (m && val > 0) {
+        const yr = m[1];
+        const rd = m[2];
+        const tier = m[3] ? m[3].toUpperCase() : 'ANY';
+        picks[`${yr}-R${rd}-${tier}`] = Math.round(val);
+      }
+      continue;
+    }
+
+    if (val > maxDynastyValue) maxDynastyValue = val;
+    if (rVal > maxRedraftValue) maxRedraftValue = rVal;
+
+    const entry: FantasyCalcEntry = {
+      sleeperId: pl.sleeperId ? String(pl.sleeperId) : null,
+      espnId: pl.espnId ? String(pl.espnId) : null,
+      name: String(pl.name),
+      position: pos,
+      dynastyValue: Math.round(val),
+      redraftValue: Math.round(rVal),
+      overallRank: Number(item.overallRank ?? 999),
+      positionRank: Number(item.positionRank ?? 999),
+      trend30Day: Math.round(Number(item.trend30Day ?? 0)),
+      age: pl.maybeAge != null && Number.isFinite(Number(pl.maybeAge)) ? Math.round(Number(pl.maybeAge)) : null,
+      team: pl.maybeTeam ? String(pl.maybeTeam) : null,
+    };
+
+    if (entry.sleeperId) bySleeperId[entry.sleeperId] = entry;
+    if (entry.espnId) byEspnId[entry.espnId] = entry;
+    byName[entry.name.toLowerCase()] = entry;
+  }
+
+  return {
+    fetchedAt: new Date().toISOString(),
+    numQbs: meta.numQbs,
+    numTeams: meta.numTeams,
+    ppr: meta.ppr,
+    maxDynastyValue: maxDynastyValue || 10000,
+    maxRedraftValue: maxRedraftValue || 10000,
+    bySleeperId,
+    byEspnId,
+    byName,
+    picks,
+  };
+}
+
+export async function fetchFantasyCalcCached(opts: {
+  numQbs: 1 | 2;
+  numTeams: number;
+  ppr: number;
+  forceRefresh?: boolean;
+}): Promise<FantasyCalcMarketData | null> {
+  const numTeams = Math.max(8, Math.min(16, Math.round(opts.numTeams || 10)));
+  const pprParam = opts.ppr >= 0.75 ? 1 : opts.ppr >= 0.25 ? 0.5 : 0;
+  const cacheKey = `fc_${opts.numQbs}qb_${numTeams}t_${pprParam}ppr`;
+  if (!opts.forceRefresh) {
+    const cached = readNflCache<FantasyCalcMarketData>(cacheKey, NFL_FC_TTL_MS);
+    if (cached) return cached;
+  }
+  try {
+    const url = `https://api.fantasycalc.com/values/current?isDynasty=true&numQbs=${opts.numQbs}&numTeams=${numTeams}&ppr=${pprParam}`;
+    const raw = await trackedNflFetch(url, undefined, 'fantasycalc');
+    if (!Array.isArray(raw) || raw.length === 0) return null;
+    const parsed = parseFantasyCalcMarket(raw, {
+      numQbs: opts.numQbs,
+      numTeams,
+      ppr: pprParam,
+    });
+    writeNflCache(cacheKey, parsed);
+    return parsed;
+  } catch {
+    return readNflCache<FantasyCalcMarketData>(cacheKey, 24 * 60 * 60 * 1000);
+  }
+}
+
+export function pruneSleeperStatMap(
+  raw: Record<string, any> | null | undefined,
+  keepPlayerIds: Set<string>,
+  scoringKeys: Set<string>
+): Record<string, Record<string, number>> {
+  const out: Record<string, Record<string, number>> = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const pid of keepPlayerIds) {
+    const src = raw[pid];
+    if (!src || typeof src !== 'object') continue;
+    const slim: Record<string, number> = {};
+    let hasAny = false;
+    for (const k of scoringKeys) {
+      const v = src[k];
+      if (typeof v === 'number' && v !== 0) {
+        slim[k] = v;
+        hasAny = true;
+      }
+    }
+    if (hasAny) out[pid] = slim;
+  }
+  return out;
 }
 
 export async function lookupSleeperUserLeagues(
@@ -143,52 +275,133 @@ export async function loadSleeperLeague(
       'league'
     );
     const currentWeek = Number(league?.settings?.leg ?? 15);
+    const season = String(league?.season ?? DEFAULT_NFL_SEASON);
+    const projWeek = Math.max(1, Math.min(18, currentWeek));
+    const rawSlots: string[] = Array.isArray(league?.roster_positions)
+      ? league.roster_positions
+      : [];
+    const starterSlots = rawSlots.filter((s) => s !== 'BN' && s !== 'IR' && s !== 'TAXI');
+    const isSuperflex =
+      starterSlots.includes('SUPER_FLEX') ||
+      starterSlots.filter((s) => s === 'QB').length >= 2;
+    const numQbs: 1 | 2 = isSuperflex ? 2 : 1;
+    const numTeams = Number(league?.total_rosters ?? 10);
+    const ppr = Number(league?.scoring_settings?.rec ?? 1.0);
+
     const cachedSb = forceRefresh ? null : readNflCache<any>('nfl_sb', NFL_TTL_MS);
+    const statsCacheKey = `sleeper_stats_${season}`;
+    const projCacheKey = `sleeper_proj_${season}_w${projWeek}`;
+    const cachedStats = forceRefresh
+      ? null
+      : readNflCache<Record<string, Record<string, number>>>(statsCacheKey, NFL_STATS_TTL_MS);
+    const cachedProj = forceRefresh
+      ? null
+      : readNflCache<Record<string, Record<string, number>>>(projCacheKey, NFL_PROJ_TTL_MS);
 
     // Core 3 calls (league already fetched + rosters + users) are required;
     // secondary endpoints fail gracefully so one blocked/rate-limited endpoint never aborts live mode!
-    const [rosters, users, matchups, tradedPicks, trendingAdd, txCurr, scoreboard] =
-      await Promise.all([
-        trackedNflFetch(
-          `https://api.sleeper.app/v1/league/${leagueId}/rosters`,
-          undefined,
-          'rosters'
-        ),
-        trackedNflFetch(
-          `https://api.sleeper.app/v1/league/${leagueId}/users`,
-          undefined,
-          'users'
-        ),
-        trackedNflFetch(
-          `https://api.sleeper.app/v1/league/${leagueId}/matchups/${currentWeek}`,
-          undefined,
-          'matchups'
-        ).catch(() => []),
-        trackedNflFetch(
-          `https://api.sleeper.app/v1/league/${leagueId}/traded_picks`,
-          undefined,
-          'traded_picks'
-        ).catch(() => []),
-        trackedNflFetch(
-          `https://api.sleeper.app/v1/players/nfl/trending/add?lookback_hours=24&limit=50`,
-          undefined,
-          'trending'
-        ).catch(() => []),
-        trackedNflFetch(
-          `https://api.sleeper.app/v1/league/${leagueId}/transactions/${currentWeek}`,
-          undefined,
-          'transactions'
-        ).catch(() => []),
-        cachedSb
-          ? Promise.resolve(cachedSb)
-          : trackedNflFetch(
-              `https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard`,
-              undefined,
-              'scoreboard'
-            ).catch(() => ({ events: [] })),
-      ]);
+    const [
+      rosters,
+      users,
+      matchups,
+      tradedPicks,
+      trendingAdd,
+      txCurr,
+      scoreboard,
+      rawSeasonStats,
+      rawWeekProj,
+      fantasyCalc,
+    ] = await Promise.all([
+      trackedNflFetch(
+        `https://api.sleeper.app/v1/league/${leagueId}/rosters`,
+        undefined,
+        'rosters'
+      ),
+      trackedNflFetch(
+        `https://api.sleeper.app/v1/league/${leagueId}/users`,
+        undefined,
+        'users'
+      ),
+      trackedNflFetch(
+        `https://api.sleeper.app/v1/league/${leagueId}/matchups/${currentWeek}`,
+        undefined,
+        'matchups'
+      ).catch(() => []),
+      trackedNflFetch(
+        `https://api.sleeper.app/v1/league/${leagueId}/traded_picks`,
+        undefined,
+        'traded_picks'
+      ).catch(() => []),
+      trackedNflFetch(
+        `https://api.sleeper.app/v1/players/nfl/trending/add?lookback_hours=24&limit=50`,
+        undefined,
+        'trending'
+      ).catch(() => []),
+      trackedNflFetch(
+        `https://api.sleeper.app/v1/league/${leagueId}/transactions/${currentWeek}`,
+        undefined,
+        'transactions'
+      ).catch(() => []),
+      cachedSb
+        ? Promise.resolve(cachedSb)
+        : trackedNflFetch(
+            `https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard`,
+            undefined,
+            'scoreboard'
+          ).catch(() => ({ events: [] })),
+      cachedStats
+        ? Promise.resolve(null)
+        : trackedNflFetch(
+            `https://api.sleeper.app/v1/stats/nfl/regular/${season}`,
+            undefined,
+            'stats'
+          ).catch(() => null),
+      cachedProj
+        ? Promise.resolve(null)
+        : trackedNflFetch(
+            `https://api.sleeper.app/v1/projections/nfl/regular/${season}/${projWeek}`,
+            undefined,
+            'projections'
+          ).catch(() => null),
+      fetchFantasyCalcCached({ numQbs, numTeams, ppr, forceRefresh }),
+    ]);
 
     if (!cachedSb && scoreboard?.events?.length) writeNflCache('nfl_sb', scoreboard);
+
+    // Prune Sleeper stats & projections to keep localStorage well under Safari's 5 MB quota
+    const keepIds = new Set<string>([...COMPACT_PLAYER_IDS, ...NFL_TEAM_ABBREVS]);
+    for (const r of Array.isArray(rosters) ? rosters : []) {
+      for (const arr of [r?.players, r?.taxi, r?.reserve]) {
+        if (Array.isArray(arr)) {
+          for (const pid of arr) if (pid) keepIds.add(String(pid));
+        }
+      }
+    }
+    for (const t of Array.isArray(trendingAdd) ? trendingAdd : []) {
+      if (t?.player_id) keepIds.add(String(t.player_id));
+    }
+    const scoringKeys = new Set<string>([
+      'gp',
+      'rec',
+      'pts_ppr',
+      'pts_half_ppr',
+      'pts_std',
+      ...Object.keys(league?.scoring_settings ?? {}),
+    ]);
+
+    const seasonStats =
+      cachedStats ??
+      (rawSeasonStats ? pruneSleeperStatMap(rawSeasonStats, keepIds, scoringKeys) : undefined);
+    const weekProjections =
+      cachedProj ??
+      (rawWeekProj ? pruneSleeperStatMap(rawWeekProj, keepIds, scoringKeys) : undefined);
+
+    if (!cachedStats && seasonStats && Object.keys(seasonStats).length > 0) {
+      writeNflCache(statsCacheKey, seasonStats);
+    }
+    if (!cachedProj && weekProjections && Object.keys(weekProjections).length > 0) {
+      writeNflCache(projCacheKey, weekProjections);
+    }
 
     const bundle: RawSleeperBundle = {
       capturedAt: new Date().toISOString(),
@@ -202,6 +415,9 @@ export async function loadSleeperLeague(
       trendingAdd: Array.isArray(trendingAdd) ? trendingAdd : [],
       transactions: Array.isArray(txCurr) ? txCurr : [],
       scoreboard: scoreboard ?? { events: [] },
+      seasonStats,
+      weekProjections,
+      fantasyCalc,
     };
     writeNflCache(cacheKey, bundle);
     const norm = normalizeSleeperBundle(bundle, 'live');
@@ -241,10 +457,16 @@ export async function loadEspnFootballLeague(
     },
   });
 
-  const [league, freeAgents, scoreboard] = await Promise.all([
-    trackedNflFetch(leagueUrl),
-    trackedNflFetch(faUrl, { headers: { 'X-Fantasy-Filter': faFilter } }),
-    trackedNflFetch(sbUrl),
+  const [league, freeAgents, scoreboard, fantasyCalc] = await Promise.all([
+    trackedNflFetch(leagueUrl, undefined, 'espn-league'),
+    trackedNflFetch(faUrl, { headers: { 'X-Fantasy-Filter': faFilter } }, 'espn-fa'),
+    trackedNflFetch(sbUrl, undefined, 'scoreboard').catch(() => ({ events: [] })),
+    fetchFantasyCalcCached({
+      numQbs: 1,
+      numTeams: 10,
+      ppr: 1,
+      forceRefresh: opts?.forceRefresh,
+    }),
   ]);
 
   const raw = {
@@ -254,6 +476,7 @@ export async function loadEspnFootballLeague(
     league,
     freeAgents,
     scoreboard,
+    fantasyCalc,
   };
   writeNflCache(cacheKey, raw);
   return { data: normalizeEspnFootballBundle(raw, 'live') };

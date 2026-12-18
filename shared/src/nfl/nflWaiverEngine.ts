@@ -16,12 +16,16 @@ export function buildNflWaiverReport(
     .filter((p) => p.position !== 'K' && p.position !== 'DEF')
     .map((p) => {
       const age = p.age ?? 25;
-      const youthBonus = age <= 23 ? 1800 : age <= 25 ? 900 : 0;
-      const trendBonus = Math.min(2000, Math.round(Math.log10(Math.max(1, p.trendingAdds)) * 350));
+      const youthBonus = age <= 23 ? 450 : age <= 25 ? 200 : 0;
+      const trendBonus = Math.min(750, Math.round(Math.log10(Math.max(1, p.trendingAdds)) * 180));
       const stashScore = Math.round(p.dynastyValue + youthBonus + trendBonus);
-      const winNowScore = Math.round(p.winNowValue + trendBonus * 0.25);
+      const winNowScore = Math.round(p.winNowValue + trendBonus * 0.15);
 
-      const isHandcuff = p.position === 'RB' && p.depthOrder === 2;
+      const isHandcuff =
+        p.position === 'RB' &&
+        p.team !== 'FA' &&
+        p.healthyWeeklyProjPts >= 3 &&
+        p.healthyWeeklyProjPts < 11;
       const isTaxiGem = age <= 23 && p.yearsExp <= 1;
       const tag: NflWaiverTarget['tag'] = isTaxiGem
         ? 'TAXI_GEM'
@@ -33,11 +37,11 @@ export function buildNflWaiverReport(
 
       // Recommended FAAB % scaled to league's actual FAAB budget (e.g. $250 in Durin's Folk)
       const pctRaw =
-        stashScore >= 4500 || winNowScore >= 450
+        p.dynastyValue >= 2400 || p.weeklyProjPts >= 11
           ? 22
-          : stashScore >= 3000 || winNowScore >= 320
+          : p.dynastyValue >= 1400 || p.weeklyProjPts >= 8.5
             ? 12
-            : stashScore >= 1800 || winNowScore >= 200
+            : p.dynastyValue >= 700 || p.weeklyProjPts >= 6.0
               ? 6
               : 2;
       const recommendedFaabPct = pctRaw;
@@ -48,8 +52,9 @@ export function buildNflWaiverReport(
 
       const parts: string[] = [];
       if (p.trendingAdds > 0) parts.push(`🔥 ${p.trendingAdds.toLocaleString()} adds (24h)`);
+      if (p.gamesPlayed > 0) parts.push(`${p.seasonPpg} PPG (${p.gamesPlayed}g)`);
       if (p.age) parts.push(`Age ${p.age}`);
-      if (isHandcuff) parts.push('RB2 Handcuff');
+      if (isHandcuff) parts.push('RB Handcuff');
       else if (isTaxiGem) parts.push('Young Upside / Taxi');
 
       return {

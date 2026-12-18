@@ -243,9 +243,27 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
                 )}
               </div>
               {data && (
-                <div className="text-xs text-slate-400">
-                  {data.name} · Wk {data.currentWeek}
-                  {data.tePremium > 0 ? ` · ${1 + data.tePremium}PPR TEP` : ''}
+                <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-slate-400">
+                  <span>
+                    {data.name} · Wk {data.currentWeek}
+                    {data.tePremium > 0 ? ` · ${1 + data.tePremium}PPR TEP` : ''}
+                  </span>
+                  <span className="rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                    Values:{' '}
+                    {data.valuationSource === 'custom'
+                      ? 'Custom CSV'
+                      : data.valuationSource === 'fantasycalc'
+                        ? 'FantasyCalc'
+                        : 'Model'}
+                  </span>
+                  <span className="rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
+                    Scoring:{' '}
+                    {data.scoringSource === 'sleeper-exact'
+                      ? 'Sleeper Exact'
+                      : data.scoringSource === 'espn-exact'
+                        ? 'ESPN Exact'
+                        : 'Model'}
+                  </span>
                 </div>
               )}
             </div>
