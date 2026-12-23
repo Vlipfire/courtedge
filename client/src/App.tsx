@@ -2,6 +2,7 @@ import {
   Activity,
   CalendarCheck2,
   CalendarRange,
+  ClipboardCheck,
   GitCompare,
   LayoutDashboard,
   RefreshCw,
@@ -38,6 +39,7 @@ import type {
 } from '../../shared/src/types';
 import { CommandCenterView } from './components/CommandCenterView';
 import { ConnectModal } from './components/ConnectModal';
+import { LineupEditorView } from './components/LineupEditorView';
 import { MatchupWarRoomView } from './components/MatchupWarRoomView';
 import { MobileInstallBanner } from './components/MobileInstallBanner';
 import { PlayerCompareModal } from './components/PlayerCompareModal';
@@ -47,11 +49,11 @@ import type { StagedRosterSwap } from './components/RosterSwapSandbox';
 import { StreamingOptimizerView } from './components/StreamingOptimizerView';
 import { TradeLabView } from './components/TradeLabView';
 import { WeekPlannerView } from './components/WeekPlannerView';
-import { findMyTeamId } from './native/espnNative';
+import { findMyMembership, isNativeApp } from './native/espnNative';
 import { NflWorkspace } from './components/nfl/NflWorkspace';
 
 type SportKey = 'nba' | 'nfl';
-type TabKey = 'command' | 'matchup' | 'planner' | 'streaming' | 'trade' | 'playoffs';
+type TabKey = 'lineup' | 'command' | 'matchup' | 'planner' | 'streaming' | 'trade' | 'playoffs';
 
 const PREFS_KEY = 'courtedge_prefs_v1';
 const SPORT_KEY = 'courtedge_active_sport_v1';
@@ -281,9 +283,9 @@ export default function App() {
   useEffect(() => {
     if (!selectMyTeam || !rawBundle) return;
     setSelectMyTeam(false);
-    findMyTeamId(rawBundle)
-      .then((teamId) => {
-        if (teamId != null) setPrefs((prev) => ({ ...prev, selectedTeamId: teamId }));
+    findMyMembership(rawBundle)
+      .then((me) => {
+        if (me) setPrefs((prev) => ({ ...prev, selectedTeamId: me.teamId }));
       })
       .catch(() => {
         // Keep the current team if ownership can't be determined
@@ -596,6 +598,7 @@ export default function App() {
           {(
             [
               ['command', 'Command Center', LayoutDashboard],
+              ...(isNativeApp ? ([['lineup', 'Set Lineup', ClipboardCheck]] as const) : []),
               ['matchup', 'Matchup War Room', Swords],
               ['planner', 'Week Planner', CalendarCheck2],
               ['streaming', 'Streaming & Waivers', Sparkles],
@@ -681,6 +684,20 @@ export default function App() {
                 onSimulateAdd={handleSimulateAdd}
                 onInspectPlayer={(pid) => setInspectedPlayerId(pid)}
                 onToggleCompare={handleToggleCompare}
+              />
+            )}
+            {activeTab === 'lineup' && rawBundle && (
+              <LineupEditorView
+                key={`${data.leagueId}-${activeTeamId}`}
+                data={data}
+                rawBundle={rawBundle}
+                teamId={activeTeamId}
+                injuryOverrides={injuryOverrides}
+                onOpenLeague={() => setConnectOpen(true)}
+                onSaved={() => {
+                  clearLeagueCache();
+                  void fetchLeague(prefs.leagueId, prefs.seasonId, prefs.demoMode, false);
+                }}
               />
             )}
             {activeTab === 'matchup' && (
@@ -853,10 +870,11 @@ export default function App() {
       />
 
       {/* Native-Style Mobile Bottom Tab Bar */}
-      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-slate-800 bg-[#0B0F17]/95 backdrop-blur-lg md:hidden">
+      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col border-t border-slate-800 bg-[#0B0F17]/95 backdrop-blur-lg md:hidden">
         {(
           [
             ['command', 'Home', LayoutDashboard],
+            ...(isNativeApp ? ([['lineup', 'Lineup', ClipboardCheck]] as const) : []),
             ['matchup', 'Matchup', Swords],
             ['planner', 'Plan', CalendarCheck2],
             ['streaming', 'Waivers', Sparkles],

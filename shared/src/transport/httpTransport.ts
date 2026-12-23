@@ -4,8 +4,9 @@
  */
 export interface HttpRequest {
   url: string;
-  method?: 'GET';
+  method?: 'GET' | 'POST';
   headers?: Record<string, string>;
+  body?: string;
 }
 
 export interface HttpResponse {
@@ -22,6 +23,7 @@ export interface HttpTransport {
 export const fetchTransport: HttpTransport = {
   supportsEspnLogin: false,
   async request({ url, method = 'GET', headers }) {
+    if (method !== 'GET') throw new Error('Changes to ESPN need the Android app.');
     const res = await fetch(url, { method, headers, mode: 'cors', credentials: 'omit' });
     return { status: res.status, body: await res.text() };
   },

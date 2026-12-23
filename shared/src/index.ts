@@ -8,6 +8,8 @@ export * from './analytics/nbaMatchupFactors';
 export * from './analytics/valuationEngine';
 export * from './analytics/lineupEngine';
 export * from './analytics/matchupEngine';
+export * from './write/lineupPlan';
+export * from './write/espnWriteClient';
 export * from './analytics/seasonSimEngine';
 export * from './analytics/streamingEngine';
 export * from './analytics/tradeEngine';

@@ -13,8 +13,10 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 import okhttp3.Call
 import okhttp3.Callback
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 
 @CapacitorPlugin(name = "EspnNative")
@@ -26,6 +28,9 @@ class EspnNativePlugin : Plugin() {
         .followRedirects(false)
         .callTimeout(30, TimeUnit.SECONDS)
         .build()
+
+    // OkHttp may silently resend a request after a connection failure. A lineup change must go out at most once.
+    private val writeHttp = http.newBuilder().retryOnConnectionFailure(false).build()
 
     override fun load() {
         store = EspnSessionStore(context)
@@ -65,7 +70,10 @@ class EspnNativePlugin : Plugin() {
     @PluginMethod
     fun request(pluginCall: PluginCall) {
         val url = pluginCall.getString("url").orEmpty()
-        val approved = EspnRequestPolicy.check(url, pluginCall.getString("method", "GET").orEmpty())
+        val method = pluginCall.getString("method", "GET").orEmpty()
+        val body = pluginCall.getString("body")
+        val session = store.load()
+        val approved = EspnRequestPolicy.check(url, method, body, session?.swid)
             ?: return pluginCall.reject("Request not allowed", "NOT_ALLOWED")
         val request = try {
             Request.Builder().url(url).apply {
@@ -73,19 +81,21 @@ class EspnNativePlugin : Plugin() {
                 for (name in headers.keys()) {
                     if (EspnRequestPolicy.headerAllowed(name)) header(name, headers.getString(name).orEmpty())
                 }
-                if (approved.attachSession) store.load()?.let { header("Cookie", it.cookieHeader) }
+                if (approved.attachSession && session != null) header("Cookie", session.cookieHeader)
+                if (approved.isWrite) post(body!!.toRequestBody("application/json".toMediaType()))
             }.build()
         } catch (e: IllegalArgumentException) {
             return pluginCall.reject("Invalid request", "INVALID")
         }
 
-        http.newCall(request).enqueue(object : Callback {
+        val client = if (approved.isWrite) writeHttp else http
+        client.newCall(request).enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) = pluginCall.reject("Network error", "NETWORK")
 
             override fun onResponse(call: Call, response: Response) {
                 try {
-                    val body = response.use { it.body.string() }
-                    pluginCall.resolve(JSObject().put("status", response.code).put("body", body))
+                    val text = response.use { it.body.string() }
+                    pluginCall.resolve(JSObject().put("status", response.code).put("body", text))
                 } catch (e: IOException) {
                     pluginCall.reject("Network error", "NETWORK")
                 }

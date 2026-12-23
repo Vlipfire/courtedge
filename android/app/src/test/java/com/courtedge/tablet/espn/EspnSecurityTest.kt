@@ -11,22 +11,52 @@ class EspnSecurityTest {
     private val s2 = "AEBabcdefghijklmnop%2Bqrs"
     private val swid = "{12345678-ABCD-1234-ABCD-1234567890AB}"
 
+    private val writeUrl =
+        "https://lm-api-writes.fantasy.espn.com/apis/v3/games/fba/seasons/2027/segments/0/leagues/174724/transactions/"
+
+    private fun lineup(type: String = "ROSTER", member: String = swid, lm: Boolean = false, item: String = "LINEUP", extra: String = "") =
+        """{"isLeagueManager":$lm,"teamId":5,"type":"$type","memberId":"$member","scoringPeriodId":65,""" +
+            """"executionType":"EXECUTE","items":[{"playerId":1,"type":"$item","fromLineupSlotId":0,"toLineupSlotId":12$extra}]}"""
+
+    private fun get(url: String) = EspnRequestPolicy.check(url, "GET", null, swid)
+    private fun post(body: String?, url: String = writeUrl, member: String? = swid) =
+        EspnRequestPolicy.check(url, "POST", body, member)
+
     @Test fun sessionGoesOnlyToTheFantasyApi() {
-        assertTrue(EspnRequestPolicy.check("https://lm-api-reads.fantasy.espn.com/apis/v3/x?a=1", "GET")!!.attachSession)
-        assertFalse(EspnRequestPolicy.check("https://site.api.espn.com/apis/site/v2/x", "GET")!!.attachSession)
+        assertTrue(get("https://lm-api-reads.fantasy.espn.com/apis/v3/x?a=1")!!.attachSession)
+        assertFalse(get("https://site.api.espn.com/apis/site/v2/x")!!.attachSession)
     }
 
-    @Test fun rejectsOtherHostsSchemesAndMethods() {
+    @Test fun rejectsOtherHostsAndSchemes() {
         listOf(
             "http://lm-api-reads.fantasy.espn.com/x",
             "https://lm-api-reads.fantasy.espn.com.evil.com/x",
             "https://lm-api-reads.fantasy.espn.com@evil.com/x",
             "https://lm-api-reads.fantasy.espn.com:8443/x",
             "https://evil.com/lm-api-reads.fantasy.espn.com",
-            "https://lm-api-writes.fantasy.espn.com/x",
             "file:///data/x",
-        ).forEach { assertNull(it, EspnRequestPolicy.check(it, "GET")) }
-        assertNull(EspnRequestPolicy.check("https://lm-api-reads.fantasy.espn.com/x", "POST"))
+            writeUrl,
+        ).forEach { assertNull(it, get(it)) }
+    }
+
+    @Test fun allowsOwnLineupChanges() {
+        assertTrue(post(lineup())!!.isWrite)
+        assertNotNull(post(lineup(type = "FUTURE_ROSTER")))
+    }
+
+    @Test fun rejectsEveryOtherWrite() {
+        assertNull(post(lineup(type = "FREEAGENT")))
+        assertNull(post(lineup(item = "DROP")))
+        assertNull(post(lineup(item = "ADD")))
+        assertNull(post(lineup(lm = true)))
+        assertNull(post(lineup(member = "{00000000-0000-0000-0000-000000000000}")))
+        assertNull(post(lineup(extra = ""","toTeamId":3""")))
+        assertNull(post(lineup(), member = null))
+        assertNull(post(null))
+        assertNull(post("not json"))
+        assertNull(post(lineup(), url = writeUrl.replace("transactions/", "settings/")))
+        assertNull(post(lineup(), url = writeUrl.replace("writes", "reads")))
+        assertNull(post(lineup(), url = "$writeUrl?x=1"))
     }
 
     @Test fun webLayerCannotSetCookies() {
