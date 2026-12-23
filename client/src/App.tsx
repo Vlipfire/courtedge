@@ -13,7 +13,7 @@ import {
   Sparkles,
   Swords,
 } from 'lucide-react';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { auditDailyLineup } from '../../shared/src/analytics/lineupEngine';
 import { simulateMatchup } from '../../shared/src/analytics/matchupEngine';
 import { buildPlayoffScheduleReport } from '../../shared/src/analytics/playoffEngine';
@@ -55,7 +55,13 @@ import type { StagedRosterSwap } from './components/RosterSwapSandbox';
 import { StreamingOptimizerView } from './components/StreamingOptimizerView';
 import { TradeLabView } from './components/TradeLabView';
 import { WeekPlannerView } from './components/WeekPlannerView';
-import { findMyMembership, isNativeApp, type EspnMembership } from './native/espnNative';
+import {
+  EspnNative,
+  findMyMembership,
+  isNativeApp,
+  type EspnMembership,
+  type OpenTarget,
+} from './native/espnNative';
 import { usePullToRefresh } from './native/usePullToRefresh';
 import { NflWorkspace } from './components/nfl/NflWorkspace';
 
@@ -145,6 +151,7 @@ export default function App() {
   const [warning, setWarning] = useState<string>('');
   const [apiCalls, setApiCalls] = useState<number>(0);
   const [me, setMe] = useState<EspnMembership | null | undefined>(undefined);
+  const [fixToday, setFixToday] = useState<boolean>(false);
   const [espnMove, setEspnMove] = useState<StagedRosterSwap | null>(null);
   const [selectMyTeam, setSelectMyTeam] = useState<boolean>(false);
   const [connectOpen, setConnectOpen] = useState<boolean>(false);
@@ -325,6 +332,50 @@ export default function App() {
     setSelectMyTeam(false);
     setPrefs((prev) => ({ ...prev, selectedTeamId: me.teamId }));
   }, [selectMyTeam, me]);
+
+  // Alerts and the widget follow the signed-in user's own team, whichever one is on screen.
+  useEffect(() => {
+    if (!isNativeApp || !me || !rawData || rawData.source === 'snapshot') return;
+    void EspnNative.setTeam({
+      leagueId: rawData.leagueId,
+      seasonId: rawData.seasonId,
+      teamId: me.teamId,
+      isPoints: rawData.settings.isPointsLeague,
+    }).catch(() => {});
+  }, [me, rawData]);
+
+  const openTarget = async (target: OpenTarget) => {
+    setSport('nba');
+    if (target === 'account') return setConnectOpen(true);
+    if (target === 'live') return setActiveTab('live');
+    // The app may have been open since yesterday, so load today before suggesting a fix.
+    await reloadFromEspn();
+    setSelectMyTeam(true);
+    setActiveTab('lineup');
+    setFixToday(true);
+  };
+
+  const onResume = () => {
+    const age = rawData ? Date.now() - Date.parse(rawData.capturedAt) : 0;
+    if (age > 10 * 60 * 1000 && rawData?.source !== 'snapshot' && !loading) {
+      void fetchLeague(prefs.leagueId, prefs.seasonId, prefs.demoMode, false);
+    }
+  };
+
+  const latest = useRef({ openTarget, onResume });
+  latest.current = { openTarget, onResume };
+  useEffect(() => {
+    if (!isNativeApp) return;
+    const handle = EspnNative.addListener('openTarget', (e) => void latest.current.openTarget(e.target));
+    const onVisible = () => {
+      if (!document.hidden) latest.current.onResume();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      void handle.then((h) => h.remove());
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
 
   // The live view refreshes itself.
   const pull = usePullToRefresh(
@@ -732,9 +783,11 @@ export default function App() {
             )}
             {activeTab === 'lineup' && (
               <LineupEditorView
-                key={`${data.leagueId}-${activeTeamId}`}
+                key={`${data.leagueId}-${activeTeamId}-${data.currentScoringPeriodId}`}
                 data={data}
                 me={me}
+                fixToday={fixToday}
+                onFixTodayHandled={() => setFixToday(false)}
                 teamId={activeTeamId}
                 injuryOverrides={injuryOverrides}
                 onOpenLeague={() => setConnectOpen(true)}
@@ -928,6 +981,7 @@ export default function App() {
         onConnect={(lid, sid, dm) => fetchLeague(lid, sid, dm, false)}
         onImportSnapshot={handleImportSnapshot}
         onEspnSessionChange={handleEspnSessionChange}
+        hasTeam={Boolean(me)}
       />
 
     </div>

@@ -1,4 +1,4 @@
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import {
   fetchTransport,
   setHttpTransport,
@@ -10,6 +10,15 @@ export interface EspnAuthStatus {
   signedIn: boolean;
   savedAt?: number;
 }
+
+export interface AlertStatus {
+  enabled: boolean;
+  /** Epoch milliseconds, or 0 when nothing is scheduled yet. */
+  nextCheckAt: number;
+}
+
+/** What a tapped notification or widget asks the app to show. */
+export type OpenTarget = 'lineup-fix' | 'live' | 'account';
 
 export type HapticKind = 'tick' | 'confirm' | 'reject';
 
@@ -25,6 +34,20 @@ interface EspnNativePlugin {
     headers: Record<string, string>;
     body?: string;
   }): Promise<{ status: number; body: string }>;
+  setTeam(options: {
+    leagueId: number;
+    seasonId: number;
+    teamId: number;
+    isPoints: boolean;
+  }): Promise<void>;
+  getAlertStatus(): Promise<AlertStatus>;
+  setAlerts(options: { enabled: boolean }): Promise<AlertStatus>;
+  checkLineupNow(): Promise<{ problems: string[]; gamesLeft: boolean }>;
+  addWidget(): Promise<{ supported: boolean }>;
+  addListener(
+    event: 'openTarget',
+    listener: (e: { target: OpenTarget }) => void
+  ): Promise<PluginListenerHandle>;
   haptic(options: { kind: HapticKind }): Promise<void>;
   saveTextFile(options: { fileName: string; text: string }): Promise<{ saved: boolean }>;
 }

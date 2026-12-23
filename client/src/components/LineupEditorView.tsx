@@ -30,6 +30,9 @@ interface Props {
   injuryOverrides: Record<number, InjuryOverride>;
   onOpenLeague: () => void;
   onSaved: () => void;
+  /** Set when a lineup alert was tapped: optimize today and open the review. */
+  fixToday: boolean;
+  onFixTodayHandled: () => void;
 }
 
 interface Row {
@@ -45,6 +48,8 @@ export const LineupEditorView: React.FC<Props> = ({
   injuryOverrides,
   onOpenLeague,
   onSaved,
+  fixToday,
+  onFixTodayHandled,
 }) => {
   const spNow = data.currentScoringPeriodId;
   const days = useMemo(
@@ -104,6 +109,23 @@ export const LineupEditorView: React.FC<Props> = ({
     const team = data.teams.find((t) => t.id === teamId);
     return new Map<number, NormalizedPlayer>((team?.roster ?? []).map((p) => [p.id, p]));
   }, [data, teamId]);
+
+  useEffect(() => {
+    const today = rosters[spNow];
+    if (!fixToday || !today) return;
+    onFixTodayHandled();
+    setSp(spNow);
+    try {
+      const target = optimizeDay(today, playersById, data, Date.now(), injuryOverrides);
+      const diff = diffLineup(today, target, data, Date.now());
+      setDrafts((prev) => ({ ...prev, [spNow]: target }));
+      if (diff.moves.length > 0) setPlan([{ day: today, diff }]);
+      else setMessage("Your bench can't improve today's lineup. Check Waivers for a pickup.");
+    } catch (e: any) {
+      setMessage(e.message);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fixToday, rosters]);
 
   const day = rosters[sp];
   const draft = drafts[sp] ?? {};

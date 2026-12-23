@@ -4,4 +4,6 @@
     <string name="title_activity_main">CourtEdge</string>
     <string name="package_name">com.courtedge.tablet</string>
     <string name="custom_url_scheme">com.courtedge.tablet</string>
+    <string name="widget_description">Your fantasy matchup score and who is playing now</string>
+    <string name="widget_refresh">Refresh score</string>
 </resources>

@@ -6,6 +6,7 @@ import {
 } from '../../../shared/src/constants';
 import { parseLeagueUrlOrId } from '../../../shared/src/espnBrowserClient';
 import { saveTextFile } from '../native/espnNative';
+import { AlertsPanel } from './AlertsPanel';
 import { EspnAccountPanel } from './EspnAccountPanel';
 import type { NormalizedLeagueData, RawEspnBundle } from '../../../shared/src/types';
 
@@ -20,6 +21,7 @@ interface Props {
   onConnect: (leagueId: number, seasonId: number, demoMode: 'none' | '9cat') => void;
   onImportSnapshot: (bundle: RawEspnBundle) => void;
   onEspnSessionChange: () => void;
+  hasTeam: boolean;
 }
 
 export const ConnectModal: React.FC<Props> = ({
@@ -33,6 +35,7 @@ export const ConnectModal: React.FC<Props> = ({
   onConnect,
   onImportSnapshot,
   onEspnSessionChange,
+  hasTeam,
 }) => {
   const [input, setInput] = useState<string>(String(currentLeagueId || DEFAULT_LEAGUE_ID));
   const [season, setSeason] = useState<number>(currentSeasonId || DEFAULT_SEASON_ID);
@@ -103,6 +106,7 @@ export const ConnectModal: React.FC<Props> = ({
         </div>
 
         <EspnAccountPanel onSessionChange={onEspnSessionChange} />
+        <AlertsPanel hasTeam={hasTeam} />
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
           <div>
