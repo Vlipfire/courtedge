@@ -31,6 +31,7 @@ import { applyNflValuations } from '../../../../shared/src/nfl/nflValuationEngin
 import { buildNflWaiverReport } from '../../../../shared/src/nfl/nflWaiverEngine';
 import type { InjuryOverride } from '../../../../shared/src/types';
 import { MobileInstallBanner } from '../MobileInstallBanner';
+import { NavRail, type NavItem } from '../NavRail';
 import { NflCommandCenterView } from './NflCommandCenterView';
 import { NflConnectModal } from './NflConnectModal';
 import { NflDynastyAuditView } from './NflDynastyAuditView';
@@ -40,6 +41,14 @@ import { NflTradeLabView } from './NflTradeLabView';
 import { NflWaiverView } from './NflWaiverView';
 
 type NflTab = 'command' | 'audit' | 'trade' | 'matchup' | 'waiver';
+
+const NFL_NAV_ITEMS: NavItem<NflTab>[] = [
+  { key: 'command', label: 'Home', icon: LayoutDashboard },
+  { key: 'audit', label: 'Audit', icon: Compass },
+  { key: 'trade', label: 'Trades', icon: Scale },
+  { key: 'matchup', label: 'Matchup', icon: Swords },
+  { key: 'waiver', label: 'Waivers', icon: Sparkles },
+];
 const NFL_PREFS_KEY = 'gridironedge_prefs_v1';
 const NFL_CUSTOM_VALS_KEY = 'gridironedge_custom_vals_v1';
 const NFL_NOTES_KEY = 'gridironedge_notes_v1';
@@ -226,9 +235,10 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
   );
 
   return (
-    <div className="min-h-screen bg-[#0B0F17] text-slate-100">
+    <div className="min-h-screen bg-[#0B0F17] text-slate-100 md:pl-22">
+      <NavRail items={NFL_NAV_ITEMS} active={activeTab} onSelect={setActiveTab} accent="emerald" />
       <header className="safe-top sticky top-0 z-30 border-b border-slate-800 bg-[#0B0F17]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
             {sportSwitcher}
             <div>
@@ -347,33 +357,9 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
           </div>
         </div>
 
-        <div className="mx-auto hidden max-w-7xl items-center gap-1 overflow-x-auto px-4 md:flex">
-          {(
-            [
-              ['command', 'Command Center', LayoutDashboard],
-              ['audit', 'Dynasty Audit & Picks', Compass],
-              ['trade', 'Trade & Pick Lab', Scale],
-              ['matchup', 'Weekly Matchup', Swords],
-              ['waiver', 'Waivers & Stashes', Sparkles],
-            ] as const
-          ).map(([key, label, Icon]) => (
-            <button
-              key={key}
-              onClick={() => setActiveTab(key)}
-              className={`flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors ${
-                activeTab === key
-                  ? 'border-emerald-500 text-emerald-400'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {label}
-            </button>
-          ))}
-        </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-3 py-4 pb-24 md:px-4 md:py-5 md:pb-8">
+      <main className="mx-auto max-w-[1600px] px-3 py-4 pb-24 md:px-4 md:py-5 md:pb-8">
         <MobileInstallBanner />
         {warning && (
           <div className="mb-4 rounded-lg border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
@@ -467,29 +453,6 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
         onClearCustomValues={() => setCustomMarketValues({})}
       />
 
-      {/* Native-Style Mobile Bottom Tab Bar (NFL) */}
-      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-800 bg-[#0B0F17]/95 backdrop-blur-lg md:hidden">
-        {(
-          [
-            ['command', 'Home', LayoutDashboard],
-            ['audit', 'Audit', Compass],
-            ['trade', 'Trade', Scale],
-            ['matchup', 'Matchup', Swords],
-            ['waiver', 'Waivers', Sparkles],
-          ] as const
-        ).map(([key, label, Icon]) => (
-          <button
-            key={key}
-            onClick={() => setActiveTab(key)}
-            className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold ${
-              activeTab === key ? 'text-emerald-400' : 'text-slate-400'
-            }`}
-          >
-            <Icon className="h-4 w-4" />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
     </div>
   );
 };

@@ -269,6 +269,26 @@ function normalizeMatchupSide(side: any): MatchupTeamSide | undefined {
   };
 }
 
+export function normalizeScoreboard(raw: any): NBALiveGame[] {
+  return (raw?.events ?? []).map((ev: any) => {
+    const comp = ev.competitions?.[0];
+    const home = comp?.competitors?.find((c: any) => c.homeAway === 'home');
+    const away = comp?.competitors?.find((c: any) => c.homeAway === 'away');
+    const state = ev.status?.type?.state;
+    return {
+      id: String(ev.id ?? ''),
+      date: String(ev.date ?? ''),
+      shortName: String(ev.shortName ?? ev.name ?? ''),
+      statusState: state === 'in' || state === 'post' ? state : 'pre',
+      statusDetail: String(ev.status?.type?.shortDetail ?? ev.status?.type?.description ?? ''),
+      homeAbbrev: String(home?.team?.abbreviation ?? ''),
+      homeScore: String(home?.score ?? '0'),
+      awayAbbrev: String(away?.team?.abbreviation ?? ''),
+      awayScore: String(away?.score ?? '0'),
+    };
+  });
+}
+
 export function normalizeEspnBundle(
   bundle: RawEspnBundle,
   source: NormalizedLeagueData['source'] = 'live'
@@ -481,23 +501,7 @@ export function normalizeEspnBundle(
   }
 
   // Scoreboard
-  const scoreboard: NBALiveGame[] = (bundle.scoreboard?.events ?? []).map((ev: any) => {
-    const comp = ev.competitions?.[0];
-    const home = comp?.competitors?.find((c: any) => c.homeAway === 'home');
-    const away = comp?.competitors?.find((c: any) => c.homeAway === 'away');
-    const state = ev.status?.type?.state;
-    return {
-      id: String(ev.id ?? ''),
-      date: String(ev.date ?? ''),
-      shortName: String(ev.shortName ?? ev.name ?? ''),
-      statusState: state === 'in' || state === 'post' ? state : 'pre',
-      statusDetail: String(ev.status?.type?.shortDetail ?? ev.status?.type?.description ?? ''),
-      homeAbbrev: String(home?.team?.abbreviation ?? ''),
-      homeScore: String(home?.score ?? '0'),
-      awayAbbrev: String(away?.team?.abbreviation ?? ''),
-      awayScore: String(away?.score ?? '0'),
-    };
-  });
+  const scoreboard = normalizeScoreboard(bundle.scoreboard);
 
   // Transactions (from mTransactions2 if present)
   const teamNameById = new Map(teams.map((t) => [t.id, t.name]));

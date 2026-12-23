@@ -5,6 +5,7 @@ import {
   ClipboardCheck,
   GitCompare,
   LayoutDashboard,
+  Radio,
   RefreshCw,
   Scale,
   Settings2,
@@ -39,7 +40,10 @@ import type {
 } from '../../shared/src/types';
 import { CommandCenterView } from './components/CommandCenterView';
 import { ConnectModal } from './components/ConnectModal';
+import { AddDropModal } from './components/AddDropModal';
 import { LineupEditorView } from './components/LineupEditorView';
+import { LiveGameDayView } from './components/LiveGameDayView';
+import { NavRail, type NavItem } from './components/NavRail';
 import { MatchupWarRoomView } from './components/MatchupWarRoomView';
 import { MobileInstallBanner } from './components/MobileInstallBanner';
 import { PlayerCompareModal } from './components/PlayerCompareModal';
@@ -49,11 +53,23 @@ import type { StagedRosterSwap } from './components/RosterSwapSandbox';
 import { StreamingOptimizerView } from './components/StreamingOptimizerView';
 import { TradeLabView } from './components/TradeLabView';
 import { WeekPlannerView } from './components/WeekPlannerView';
-import { findMyMembership, isNativeApp } from './native/espnNative';
+import { findMyMembership, isNativeApp, type EspnMembership } from './native/espnNative';
+import { usePullToRefresh } from './native/usePullToRefresh';
 import { NflWorkspace } from './components/nfl/NflWorkspace';
 
 type SportKey = 'nba' | 'nfl';
-type TabKey = 'lineup' | 'command' | 'matchup' | 'planner' | 'streaming' | 'trade' | 'playoffs';
+type TabKey = 'live' | 'lineup' | 'command' | 'matchup' | 'planner' | 'streaming' | 'trade' | 'playoffs';
+
+const NAV_ITEMS: NavItem<TabKey>[] = [
+  { key: 'command', label: 'Home', icon: LayoutDashboard },
+  { key: 'live', label: 'Live', icon: Radio },
+  ...(isNativeApp ? [{ key: 'lineup' as const, label: 'Lineup', icon: ClipboardCheck }] : []),
+  { key: 'matchup', label: 'Matchup', icon: Swords },
+  { key: 'planner', label: 'Planner', icon: CalendarCheck2 },
+  { key: 'streaming', label: 'Waivers', icon: Sparkles },
+  { key: 'trade', label: 'Trades', icon: Scale },
+  { key: 'playoffs', label: 'Playoffs', icon: CalendarRange },
+];
 
 const PREFS_KEY = 'courtedge_prefs_v1';
 const SPORT_KEY = 'courtedge_active_sport_v1';
@@ -125,6 +141,8 @@ export default function App() {
   const [error, setError] = useState<string>('');
   const [warning, setWarning] = useState<string>('');
   const [apiCalls, setApiCalls] = useState<number>(0);
+  const [me, setMe] = useState<EspnMembership | null | undefined>(undefined);
+  const [espnMove, setEspnMove] = useState<StagedRosterSwap | null>(null);
   const [selectMyTeam, setSelectMyTeam] = useState<boolean>(false);
   const [connectOpen, setConnectOpen] = useState<boolean>(false);
 
@@ -273,24 +291,43 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const reloadFromEspn = () => {
+    clearLeagueCache();
+    return fetchLeague(prefs.leagueId, prefs.seasonId, prefs.demoMode, false);
+  };
+
   // After signing in or out, drop cached (possibly private) data, reload, and select the user's team.
   const handleEspnSessionChange = async () => {
-    clearLeagueCache();
-    await fetchLeague(prefs.leagueId, prefs.seasonId, prefs.demoMode, false);
+    setMe(undefined);
+    await reloadFromEspn();
     setSelectMyTeam(true);
   };
 
+  // Which team the signed-in user owns. undefined until known, null when not signed in or not a member.
   useEffect(() => {
-    if (!selectMyTeam || !rawBundle) return;
-    setSelectMyTeam(false);
+    if (!rawBundle) return;
+    let stale = false;
     findMyMembership(rawBundle)
-      .then((me) => {
-        if (me) setPrefs((prev) => ({ ...prev, selectedTeamId: me.teamId }));
-      })
-      .catch(() => {
-        // Keep the current team if ownership can't be determined
+      .catch(() => null)
+      .then((found) => {
+        if (!stale) setMe(found);
       });
-  }, [selectMyTeam, rawBundle]);
+    return () => {
+      stale = true;
+    };
+  }, [rawBundle, selectMyTeam]);
+
+  useEffect(() => {
+    if (!selectMyTeam || !me) return;
+    setSelectMyTeam(false);
+    setPrefs((prev) => ({ ...prev, selectedTeamId: me.teamId }));
+  }, [selectMyTeam, me]);
+
+  // The live view refreshes itself.
+  const pull = usePullToRefresh(
+    () => void fetchLeague(prefs.leagueId, prefs.seasonId, prefs.demoMode, true),
+    sport === 'nba' && !loading && activeTab !== 'live'
+  );
 
   // Apply valuations reactively when puntStats, extraFreeAgents, or rawData changes
   const data = useMemo(() => {
@@ -496,15 +533,29 @@ export default function App() {
     }));
   };
 
+  const espnMoveAdd = data?.freeAgents.find((p) => p.id === espnMove?.addPlayerId);
+  const espnMoveDrop = data?.teams
+    .find((t) => t.id === me?.teamId)
+    ?.roster.find((p) => p.id === espnMove?.dropPlayerId);
+
   if (sport === 'nfl') {
     return <NflWorkspace sportSwitcher={sportSwitcher} />;
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0F17] text-slate-100">
-      {/* Top Navigation Bar */}
+    <div className="min-h-screen bg-[#0B0F17] text-slate-100 md:pl-22">
+      <NavRail items={NAV_ITEMS} active={activeTab} onSelect={setActiveTab} accent="orange" />
+      {pull > 0 && (
+        <div className="pointer-events-none fixed inset-x-0 top-24 z-50 flex justify-center">
+          <RefreshCw
+            className={`h-9 w-9 rounded-full bg-slate-800 p-2 ${pull === 1 ? 'text-orange-300' : 'text-slate-400'}`}
+            style={{ transform: `rotate(${pull * 270}deg)` }}
+          />
+        </div>
+      )}
+      {/* Top Bar */}
       <header className="safe-top sticky top-0 z-30 border-b border-slate-800 bg-[#0B0F17]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
             {sportSwitcher}
             <div>
@@ -555,7 +606,7 @@ export default function App() {
             {/* API Call Budget Badge */}
             <div
               className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#121824] px-2.5 py-1.5 text-[11px] text-slate-400 tabular-nums"
-              title="Strict low-API-call mode: cache-first, zero auto-polling, max 4 GETs per live refresh"
+              title="ESPN requests since launch, not counting the Live tab"
             >
               <Activity className="h-3.5 w-3.5 text-emerald-400" />
               <span>API: {apiCalls}</span>
@@ -593,38 +644,10 @@ export default function App() {
           </div>
         </div>
 
-        {/* Navigation Tabs (Desktop) */}
-        <div className="mx-auto hidden max-w-7xl items-center gap-1 overflow-x-auto px-4 md:flex">
-          {(
-            [
-              ['command', 'Command Center', LayoutDashboard],
-              ...(isNativeApp ? ([['lineup', 'Set Lineup', ClipboardCheck]] as const) : []),
-              ['matchup', 'Matchup War Room', Swords],
-              ['planner', 'Week Planner', CalendarCheck2],
-              ['streaming', 'Streaming & Waivers', Sparkles],
-              ['trade', 'Trade Lab & Intel', Scale],
-              ['playoffs', 'Playoff Planner', CalendarRange],
-            ] as const
-          ).map(([key, label, Icon]) => (
-            <button
-              key={key}
-              onClick={() => setActiveTab(key)}
-              className={`flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors ${
-                activeTab === key
-                  ? 'border-orange-500 text-orange-400'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {label}
-            </button>
-          ))}
-        </div>
-
         {/* Punt Bar (auto-shown for Category / Roto leagues) */}
         {data && !data.settings.isPointsLeague && (
           <div className="border-t border-slate-800/80 bg-[#0E1420]">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-1.5 px-4 py-2 text-xs">
+            <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-1.5 px-4 py-2 text-xs">
               <span className="mr-1 font-semibold uppercase tracking-wider text-slate-400">
                 Punt Categories:
               </span>
@@ -650,7 +673,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-3 py-4 pb-24 md:px-4 md:py-5 md:pb-8">
+      <main className="mx-auto max-w-[1600px] px-3 py-4 pb-24 md:px-4 md:py-5 md:pb-8">
         <MobileInstallBanner />
         {warning && (
           <div className="mb-4 rounded-lg border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
@@ -686,18 +709,24 @@ export default function App() {
                 onToggleCompare={handleToggleCompare}
               />
             )}
-            {activeTab === 'lineup' && rawBundle && (
+            {activeTab === 'live' && (
+              <LiveGameDayView
+                key={`${data.leagueId}-${activeTeamId}`}
+                data={data}
+                teamId={activeTeamId}
+                matchup={baseMatchup}
+                onInspectPlayer={(pid) => setInspectedPlayerId(pid)}
+              />
+            )}
+            {activeTab === 'lineup' && (
               <LineupEditorView
                 key={`${data.leagueId}-${activeTeamId}`}
                 data={data}
-                rawBundle={rawBundle}
+                me={me}
                 teamId={activeTeamId}
                 injuryOverrides={injuryOverrides}
                 onOpenLeague={() => setConnectOpen(true)}
-                onSaved={() => {
-                  clearLeagueCache();
-                  void fetchLeague(prefs.leagueId, prefs.seasonId, prefs.demoMode, false);
-                }}
+                onSaved={() => void reloadFromEspn()}
               />
             )}
             {activeTab === 'matchup' && (
@@ -787,6 +816,7 @@ export default function App() {
                 comparePlayerIds={comparePlayerIds}
                 searchingEspn={searchingEspn}
                 onDropWaiverOnRoster={handleDropWaiverOnRoster}
+                onSendSwapToEspn={me?.teamId === activeTeamId ? setEspnMove : undefined}
                 onRemoveSwap={(idx) =>
                   setStagedSwaps((prev) => prev.filter((_, i) => i !== idx))
                 }
@@ -856,6 +886,25 @@ export default function App() {
         </>
       )}
 
+      {espnMove && me && data && espnMoveAdd && espnMoveDrop && (
+        <AddDropModal
+          data={data}
+          me={me}
+          add={espnMoveAdd}
+          drop={espnMoveDrop}
+          onClose={(sent) => {
+            setEspnMove(null);
+            if (!sent) return;
+            setStagedSwaps((prev) =>
+              prev.filter(
+                (x) => x.addPlayerId !== espnMove.addPlayerId || x.dropPlayerId !== espnMove.dropPlayerId
+              )
+            );
+            void reloadFromEspn();
+          }}
+        />
+      )}
+
       <ConnectModal
         open={connectOpen}
         onClose={() => setConnectOpen(false)}
@@ -869,31 +918,6 @@ export default function App() {
         onEspnSessionChange={handleEspnSessionChange}
       />
 
-      {/* Native-Style Mobile Bottom Tab Bar */}
-      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col border-t border-slate-800 bg-[#0B0F17]/95 backdrop-blur-lg md:hidden">
-        {(
-          [
-            ['command', 'Home', LayoutDashboard],
-            ...(isNativeApp ? ([['lineup', 'Lineup', ClipboardCheck]] as const) : []),
-            ['matchup', 'Matchup', Swords],
-            ['planner', 'Plan', CalendarCheck2],
-            ['streaming', 'Waivers', Sparkles],
-            ['trade', 'Trade', Scale],
-            ['playoffs', 'Playoffs', CalendarRange],
-          ] as const
-        ).map(([key, label, Icon]) => (
-          <button
-            key={key}
-            onClick={() => setActiveTab(key)}
-            className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold ${
-              activeTab === key ? 'text-orange-400' : 'text-slate-400'
-            }`}
-          >
-            <Icon className="h-4 w-4" />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
     </div>
   );
 }

@@ -6,7 +6,6 @@ import type {
   InjuryOverride,
   NormalizedLeagueData,
   NormalizedPlayer,
-  RawEspnBundle,
 } from '../../../shared/src/types';
 import { fetchDayRoster } from '../../../shared/src/write/espnWriteClient';
 import {
@@ -20,12 +19,13 @@ import {
   type DayRoster,
   type LineupTarget,
 } from '../../../shared/src/write/lineupPlan';
-import { findMyMembership, type EspnMembership } from '../native/espnNative';
+import { haptic, type EspnMembership } from '../native/espnNative';
 import { LineupConfirmModal, type PlannedDay } from './LineupConfirmModal';
 
 interface Props {
   data: NormalizedLeagueData;
-  rawBundle: RawEspnBundle;
+  /** undefined while the sign-in check is running. */
+  me: EspnMembership | null | undefined;
   teamId: number;
   injuryOverrides: Record<number, InjuryOverride>;
   onOpenLeague: () => void;
@@ -40,7 +40,7 @@ interface Row {
 
 export const LineupEditorView: React.FC<Props> = ({
   data,
-  rawBundle,
+  me,
   teamId,
   injuryOverrides,
   onOpenLeague,
@@ -52,7 +52,6 @@ export const LineupEditorView: React.FC<Props> = ({
     [data, spNow]
   );
 
-  const [me, setMe] = useState<EspnMembership | null | undefined>(undefined);
   const [sp, setSp] = useState(days[0] ?? spNow);
   const [rosters, setRosters] = useState<Record<number, DayRoster>>({});
   const [drafts, setDrafts] = useState<Record<number, LineupTarget>>({});
@@ -62,10 +61,6 @@ export const LineupEditorView: React.FC<Props> = ({
   const [plan, setPlan] = useState<PlannedDay[] | null>(null);
   const [nowMs, setNowMs] = useState(Date.now());
   const dragId = useRef<number | null>(null);
-
-  useEffect(() => {
-    findMyMembership(rawBundle).then(setMe, () => setMe(null));
-  }, [rawBundle]);
 
   // Locks depend on the clock, so re-evaluate them while the screen is open.
   useEffect(() => {
@@ -164,9 +159,11 @@ export const LineupEditorView: React.FC<Props> = ({
     const res = movePlayer(day, draft, playerId, row.slotId, row.player?.playerId ?? null, data, Date.now());
     if ('error' in res) {
       setMessage(res.error);
+      haptic('reject');
       return;
     }
     setMessage('');
+    haptic('tick');
     setDrafts((prev) => ({ ...prev, [sp]: res.target }));
   };
 

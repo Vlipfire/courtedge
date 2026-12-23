@@ -2,10 +2,10 @@ import { getHttpTransport } from '../transport/httpTransport';
 import type { NormalizedLeagueData } from '../types';
 import { diffLineup, type DayRoster, type LineupMove } from './lineupPlan';
 
-const READS = 'https://lm-api-reads.fantasy.espn.com';
+export const READS = 'https://lm-api-reads.fantasy.espn.com';
 const WRITES = 'https://lm-api-writes.fantasy.espn.com';
 
-const leaguePath = (seasonId: number, leagueId: number) =>
+export const leaguePath = (seasonId: number, leagueId: number) =>
   `/apis/v3/games/fba/seasons/${seasonId}/segments/0/leagues/${leagueId}`;
 
 export async function fetchDayRoster(
@@ -78,7 +78,30 @@ export interface LineupWriteResult {
 }
 
 /** Member IDs identify people, so keep them out of anything shown or copied. */
-const redact = (text: string) => text.replace(/\{[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\}/gi, '{member}');
+export const redact = (text: string) => text.replace(/\{[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\}/gi, '{member}');
+
+/** Sends a transaction once. A missing status means no reply, so the change may or may not have gone through. */
+export async function postTransaction(
+  seasonId: number,
+  leagueId: number,
+  payload: unknown
+): Promise<{ status?: number; response: string }> {
+  try {
+    const res = await getHttpTransport().request({
+      url: `${WRITES}${leaguePath(seasonId, leagueId)}/transactions/`,
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Fantasy-Source': 'kona',
+        'X-Fantasy-Platform': 'kona-PROD',
+      },
+      body: JSON.stringify(payload),
+    });
+    return { status: res.status, response: redact(res.body).slice(0, 4000) };
+  } catch {
+    return { response: 'No response' };
+  }
+}
 
 /**
  * Sends one day's confirmed moves. Re-reads ESPN first so a lineup or lock that changed since the
@@ -125,24 +148,7 @@ export async function applyLineupMoves(
     return result('dry-run', 'All checks passed. Nothing was sent to ESPN.', { request });
   }
 
-  let status: number | undefined;
-  let response = '';
-  try {
-    const res = await getHttpTransport().request({
-      url: `${WRITES}${leaguePath(seasonId, leagueId)}/transactions/`,
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Fantasy-Source': 'kona',
-        'X-Fantasy-Platform': 'kona-PROD',
-      },
-      body: JSON.stringify(payload),
-    });
-    status = res.status;
-    response = redact(res.body).slice(0, 4000);
-  } catch {
-    response = 'No response';
-  }
+  const { status, response } = await postTransaction(seasonId, leagueId, payload);
   const diagnostics = { request, status, response };
 
   // The roster itself is the only proof, whatever the response said.
@@ -165,7 +171,7 @@ export async function applyLineupMoves(
   );
 }
 
-function espnMessage(body: string): string {
+export function espnMessage(body: string): string {
   try {
     const parsed = JSON.parse(body);
     return String(parsed.details?.[0]?.message ?? parsed.messages?.[0] ?? '');

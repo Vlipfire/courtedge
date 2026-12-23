@@ -2,6 +2,8 @@ package com.courtedge.tablet.espn
 
 import android.app.Activity
 import android.content.Intent
+import android.os.Build
+import android.view.HapticFeedbackConstants
 import androidx.activity.result.ActivityResult
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
@@ -101,6 +103,18 @@ class EspnNativePlugin : Plugin() {
                 }
             }
         })
+    }
+
+    @PluginMethod
+    fun haptic(call: PluginCall) {
+        val modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+        val effect = when (call.getString("kind")) {
+            "confirm" -> if (modern) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY
+            "reject" -> if (modern) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS
+            else -> HapticFeedbackConstants.CLOCK_TICK
+        }
+        activity.runOnUiThread { bridge.webView.performHapticFeedback(effect) }
+        call.resolve()
     }
 
     @PluginMethod

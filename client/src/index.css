@@ -50,3 +50,27 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #334155;
 }
+
+/* Side rail clears the status bar and taskbar; as a bottom bar it only needs the latter. */
+.nav-rail {
+  padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 768px) {
+  .nav-rail {
+    padding-top: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 0.75rem);
+  }
+}
+
+/* Android app: larger touch targets and readable small print at arm's length. */
+.native header :is(button, select) {
+  min-height: 2.75rem;
+}
+.native .text-\[10px\],
+.native .text-\[11px\] {
+  font-size: 0.75rem;
+}
+/* Blurring behind the sticky header costs frames while scrolling. */
+.native header {
+  backdrop-filter: none;
+  background-color: #0B0F17;
+}

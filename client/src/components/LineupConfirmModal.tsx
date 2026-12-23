@@ -9,6 +9,7 @@ import {
   type LineupWriteType,
 } from '../../../shared/src/write/espnWriteClient';
 import { slotName, type DayRoster, type LineupDiff } from '../../../shared/src/write/lineupPlan';
+import { haptic } from '../native/espnNative';
 
 export interface PlannedDay {
   day: DayRoster;
@@ -64,6 +65,7 @@ export const LineupConfirmModal: React.FC<Props> = ({ days, data, memberId, onCl
       const res = await applyLineupMoves(day, diff.moves, memberId, data, { dryRun });
       setResults((prev) => [...prev, res]);
       if (dryRun) continue;
+      haptic(res.outcome === 'verified' ? 'confirm' : 'reject');
       if (res.outcome !== 'blocked') setSentDays((prev) => [...prev, res.scoringPeriodId]);
       if (res.outcome === 'verified' && res.writeType) known.add(res.writeType);
       // Stop at the first problem instead of repeating it across the week.

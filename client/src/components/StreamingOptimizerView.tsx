@@ -31,6 +31,7 @@ interface Props {
   comparePlayerIds: number[];
   searchingEspn: boolean;
   onDropWaiverOnRoster: (addPlayerId: number, dropPlayerId: number) => void;
+  onSendSwapToEspn?: (swap: StagedRosterSwap) => void;
   onRemoveSwap: (index: number) => void;
   onResetSwaps: () => void;
   onSearchEspnFreeAgents: (query: string) => void;
@@ -64,6 +65,7 @@ export const StreamingOptimizerView: React.FC<Props> = ({
   comparePlayerIds,
   searchingEspn,
   onDropWaiverOnRoster,
+  onSendSwapToEspn,
   onRemoveSwap,
   onResetSwaps,
   onSearchEspnFreeAgents,
@@ -165,6 +167,7 @@ export const StreamingOptimizerView: React.FC<Props> = ({
         playoffReport={playoffReport}
         swaps={swaps}
         onDropWaiverOnRoster={onDropWaiverOnRoster}
+        onSendSwapToEspn={onSendSwapToEspn}
         onRemoveSwap={onRemoveSwap}
         onResetSwaps={onResetSwaps}
         onInspectPlayer={onInspectPlayer}

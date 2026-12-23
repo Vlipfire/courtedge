@@ -59,6 +59,24 @@ class EspnSecurityTest {
         assertNull(post(lineup(), url = "$writeUrl?x=1"))
     }
 
+    private fun move(items: String, type: String = "FREEAGENT", member: String = swid) =
+        """{"isLeagueManager":false,"teamId":5,"type":"$type","memberId":"$member","scoringPeriodId":65,"executionType":"EXECUTE","items":[$items]}"""
+
+    @Test fun allowsOneAddWithAtMostOneDropOnTheSameTeam() {
+        val add = """{"playerId":1,"type":"ADD","toTeamId":5}"""
+        val drop = """{"playerId":2,"type":"DROP","fromTeamId":5}"""
+        assertNotNull(post(move("$add,$drop")))
+        assertNotNull(post(move("$add,$drop", type = "WAIVER")))
+        assertNotNull(post(move(add)))
+        assertNull(post(move(drop)))
+        assertNull(post(move("$add,$drop,$drop")))
+        assertNull(post(move("$add,$add")))
+        assertNull(post(move(add.replace(":5", ":6"))))
+        assertNull(post(move("$add,${drop.replace(":5", ":6")}")))
+        assertNull(post(move("$add,$drop", type = "TRADE_PROPOSAL")))
+        assertNull(post(move("$add,$drop", type = "ROSTER")))
+    }
+
     @Test fun webLayerCannotSetCookies() {
         assertFalse(EspnRequestPolicy.headerAllowed("Cookie"))
         assertFalse(EspnRequestPolicy.headerAllowed("Host"))

@@ -11,6 +11,8 @@ export interface EspnAuthStatus {
   savedAt?: number;
 }
 
+export type HapticKind = 'tick' | 'confirm' | 'reject';
+
 /** The ESPN session cookies stay in native code; nothing here ever returns them. */
 interface EspnNativePlugin {
   login(): Promise<EspnAuthStatus>;
@@ -23,6 +25,7 @@ interface EspnNativePlugin {
     headers: Record<string, string>;
     body?: string;
   }): Promise<{ status: number; body: string }>;
+  haptic(options: { kind: HapticKind }): Promise<void>;
   saveTextFile(options: { fileName: string; text: string }): Promise<{ saved: boolean }>;
 }
 
@@ -51,7 +54,13 @@ const nativeTransport: HttpTransport = {
 };
 
 export function installNativeTransport(): void {
-  if (isNativeApp) setHttpTransport(nativeTransport);
+  if (!isNativeApp) return;
+  setHttpTransport(nativeTransport);
+  document.documentElement.classList.add('native');
+}
+
+export function haptic(kind: HapticKind): void {
+  if (isNativeApp) void EspnNative.haptic({ kind }).catch(() => {});
 }
 
 export interface EspnMembership {

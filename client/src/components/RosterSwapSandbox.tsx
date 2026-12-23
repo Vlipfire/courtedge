@@ -20,6 +20,8 @@ interface Props {
   playoffReport: PlayoffScheduleReport;
   swaps: StagedRosterSwap[];
   onDropWaiverOnRoster: (addPlayerId: number, dropPlayerId: number) => void;
+  /** Present only when the signed-in user owns this team. */
+  onSendSwapToEspn?: (swap: StagedRosterSwap) => void;
   onRemoveSwap: (index: number) => void;
   onResetSwaps: () => void;
   onInspectPlayer: (playerId: number) => void;
@@ -33,6 +35,7 @@ export const RosterSwapSandbox: React.FC<Props> = ({
   playoffReport,
   swaps,
   onDropWaiverOnRoster,
+  onSendSwapToEspn,
   onRemoveSwap,
   onResetSwaps,
   onInspectPlayer,
@@ -100,6 +103,14 @@ export const RosterSwapSandbox: React.FC<Props> = ({
                     <span className="text-rose-300 line-through">{dropP?.fullName ?? s.dropPlayerId}</span>
                     <span className="text-slate-500">→</span>
                     <span className="font-bold text-emerald-300">{addP?.fullName ?? s.addPlayerId}</span>
+                    {onSendSwapToEspn && (
+                      <button
+                        onClick={() => onSendSwapToEspn(s)}
+                        className="min-h-9 rounded bg-orange-500 px-2.5 font-bold text-slate-950"
+                      >
+                        Do it on ESPN
+                      </button>
+                    )}
                     <button
                       onClick={() => onRemoveSwap(idx)}
                       className="text-slate-400 hover:text-slate-100"
