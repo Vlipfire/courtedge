@@ -1,6 +1,7 @@
 export * from './constants';
 export * from './types';
 export * from './normalizer';
+export * from './transport/httpTransport';
 export * from './espnBrowserClient';
 export * from './analytics/scheduleUtils';
 export * from './analytics/nbaMatchupFactors';

@@ -22,6 +22,7 @@ import {
   DEFAULT_SEASON_ID,
 } from '../../shared/src/constants';
 import {
+  clearLeagueCache,
   getSessionApiCalls,
   loadLeagueData,
   searchEspnFreeAgentsByName,
@@ -46,6 +47,7 @@ import type { StagedRosterSwap } from './components/RosterSwapSandbox';
 import { StreamingOptimizerView } from './components/StreamingOptimizerView';
 import { TradeLabView } from './components/TradeLabView';
 import { WeekPlannerView } from './components/WeekPlannerView';
+import { findMyTeamId } from './native/espnNative';
 import { NflWorkspace } from './components/nfl/NflWorkspace';
 
 type SportKey = 'nba' | 'nfl';
@@ -121,6 +123,7 @@ export default function App() {
   const [error, setError] = useState<string>('');
   const [warning, setWarning] = useState<string>('');
   const [apiCalls, setApiCalls] = useState<number>(0);
+  const [selectMyTeam, setSelectMyTeam] = useState<boolean>(false);
   const [connectOpen, setConnectOpen] = useState<boolean>(false);
 
   // Interactive What-If, Week Planner, Monte Carlo, Search, Inspector & Compare state
@@ -267,6 +270,25 @@ export default function App() {
     fetchLeague(prefs.leagueId, prefs.seasonId, prefs.demoMode, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // After signing in or out, drop cached (possibly private) data, reload, and select the user's team.
+  const handleEspnSessionChange = async () => {
+    clearLeagueCache();
+    await fetchLeague(prefs.leagueId, prefs.seasonId, prefs.demoMode, false);
+    setSelectMyTeam(true);
+  };
+
+  useEffect(() => {
+    if (!selectMyTeam || !rawBundle) return;
+    setSelectMyTeam(false);
+    findMyTeamId(rawBundle)
+      .then((teamId) => {
+        if (teamId != null) setPrefs((prev) => ({ ...prev, selectedTeamId: teamId }));
+      })
+      .catch(() => {
+        // Keep the current team if ownership can't be determined
+      });
+  }, [selectMyTeam, rawBundle]);
 
   // Apply valuations reactively when puntStats, extraFreeAgents, or rawData changes
   const data = useMemo(() => {
@@ -827,6 +849,7 @@ export default function App() {
         rawBundle={rawBundle}
         onConnect={(lid, sid, dm) => fetchLeague(lid, sid, dm, false)}
         onImportSnapshot={handleImportSnapshot}
+        onEspnSessionChange={handleEspnSessionChange}
       />
 
       {/* Native-Style Mobile Bottom Tab Bar */}

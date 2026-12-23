@@ -5,6 +5,8 @@ import {
   DEFAULT_SEASON_ID,
 } from '../../../shared/src/constants';
 import { parseLeagueUrlOrId } from '../../../shared/src/espnBrowserClient';
+import { saveTextFile } from '../native/espnNative';
+import { EspnAccountPanel } from './EspnAccountPanel';
 import type { NormalizedLeagueData, RawEspnBundle } from '../../../shared/src/types';
 
 interface Props {
@@ -17,6 +19,7 @@ interface Props {
   rawBundle: RawEspnBundle | null;
   onConnect: (leagueId: number, seasonId: number, demoMode: 'none' | '9cat') => void;
   onImportSnapshot: (bundle: RawEspnBundle) => void;
+  onEspnSessionChange: () => void;
 }
 
 export const ConnectModal: React.FC<Props> = ({
@@ -29,6 +32,7 @@ export const ConnectModal: React.FC<Props> = ({
   rawBundle,
   onConnect,
   onImportSnapshot,
+  onEspnSessionChange,
 }) => {
   const [input, setInput] = useState<string>(String(currentLeagueId || DEFAULT_LEAGUE_ID));
   const [season, setSeason] = useState<number>(currentSeasonId || DEFAULT_SEASON_ID);
@@ -48,17 +52,16 @@ export const ConnectModal: React.FC<Props> = ({
     onClose();
   };
 
-  const handleExport = () => {
+  const handleExport = async () => {
     if (!rawBundle) return;
-    const blob = new Blob([JSON.stringify(rawBundle, null, 2)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `courtedge-league-${rawBundle.leagueId}-snapshot.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    try {
+      await saveTextFile(
+        `courtedge-league-${rawBundle.leagueId}-snapshot.json`,
+        JSON.stringify(rawBundle, null, 2)
+      );
+    } catch {
+      setErr('Could not save the snapshot file.');
+    }
   };
 
   const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -83,7 +86,7 @@ export const ConnectModal: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-lg rounded-2xl border border-slate-700 bg-[#121824] p-5 shadow-2xl">
+      <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-[#121824] p-5 shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <Link2 className="h-4 w-4 text-orange-400" />
@@ -99,10 +102,12 @@ export const ConnectModal: React.FC<Props> = ({
           </button>
         </div>
 
+        <EspnAccountPanel onSessionChange={onEspnSessionChange} />
+
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Public ESPN League ID or URL
+              ESPN League ID or URL
             </label>
             <input
               type="text"
@@ -130,7 +135,7 @@ export const ConnectModal: React.FC<Props> = ({
                 type="submit"
                 className="w-full rounded-lg bg-orange-500 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-orange-400"
               >
-                Connect Live Public League
+                Connect Live League
               </button>
             </div>
           </div>

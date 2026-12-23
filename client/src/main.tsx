@@ -3,6 +3,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
+import { installNativeTransport } from './native/espnNative';
+
+installNativeTransport();
 
 // The native app ships its own assets, so a service worker would only serve stale ones.
 if (

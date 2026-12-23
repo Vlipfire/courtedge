@@ -5,6 +5,7 @@ import {
   normalizeEspnBundle,
   normalizeSingleEspnPlayer,
 } from './normalizer';
+import { getHttpTransport } from './transport/httpTransport';
 import type { NormalizedLeagueData, NormalizedPlayer, RawEspnBundle } from './types';
 
 const CACHE_PREFIX = 'courtedge_cache_v1_';
@@ -53,27 +54,42 @@ function writeCache<T>(key: string, data: T): void {
   }
 }
 
-async function trackedFetchJson(url: string, init?: RequestInit): Promise<any> {
+async function trackedFetchJson(
+  url: string,
+  init: { headers?: Record<string, string> } = {}
+): Promise<any> {
   sessionApiCalls += 1;
-  const res = await fetch(url, {
-    mode: 'cors',
-    credentials: 'omit',
-    ...init,
-  });
+  const res = await getHttpTransport().request({ url, headers: init.headers });
   if (res.status === 401 || res.status === 403) {
     throw new Error('PRIVATE_LEAGUE');
   }
   if (res.status === 404) {
     throw new Error('LEAGUE_NOT_FOUND');
   }
-  if (!res.ok) {
+  if (res.status < 200 || res.status >= 300) {
     throw new Error(`HTTP_${res.status}`);
   }
-  const text = await res.text();
   try {
-    return JSON.parse(text);
+    return JSON.parse(res.body);
   } catch {
     throw new Error('PRIVATE_LEAGUE');
+  }
+}
+
+/** Removes cached league data, which may come from a private league. */
+export function clearLeagueCache(): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    for (const key of Object.keys(localStorage)) {
+      if (
+        key.startsWith(`${CACHE_PREFIX}league_`) ||
+        key.startsWith('gridironedge_cache_v2_espn_ffl_')
+      ) {
+        localStorage.removeItem(key);
+      }
+    }
+  } catch {
+    // Ignore restricted storage
   }
 }
 
@@ -196,7 +212,9 @@ export async function loadLeagueData(options: LoadLeagueOptions = {}): Promise<L
     const code = String(err?.message ?? 'NETWORK_ERROR');
     if (code === 'PRIVATE_LEAGUE') {
       throw new Error(
-        `League ${leagueId} appears to be Private. Make it Public in ESPN League Settings to fetch live data without cookies.`
+        getHttpTransport().supportsEspnLogin
+          ? `League ${leagueId} is private, or your ESPN session has expired. Open League and sign in with an ESPN account that belongs to it.`
+          : `League ${leagueId} appears to be Private. Make it Public in ESPN League Settings to fetch live data without cookies.`
       );
     }
     if (code === 'LEAGUE_NOT_FOUND') {

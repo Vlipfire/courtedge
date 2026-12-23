@@ -18,6 +18,7 @@ import type {
   RawSleeperBundle,
   SleeperLeagueSummary,
 } from './nflTypes';
+import { getHttpTransport } from '../transport/httpTransport';
 
 const NFL_CACHE_PREFIX = 'gridironedge_cache_v2_';
 const NFL_TTL_MS = 5 * 60 * 1000;
@@ -63,20 +64,16 @@ function writeNflCache<T>(key: string, data: T): void {
 
 async function trackedNflFetch(
   url: string,
-  init?: RequestInit,
+  init: { headers?: Record<string, string> } = {},
   label?: string
 ): Promise<any> {
   nflSessionApiCalls += 1;
   try {
-    const res = await fetch(url, {
-      mode: 'cors',
-      credentials: 'omit',
-      ...init,
-    });
+    const res = await getHttpTransport().request({ url, headers: init.headers });
     if (res.status === 404) throw new Error('NOT_FOUND');
     if (res.status === 401 || res.status === 403) throw new Error('PRIVATE_LEAGUE');
-    if (!res.ok) throw new Error(`HTTP_${res.status}`);
-    return await res.json();
+    if (res.status < 200 || res.status >= 300) throw new Error(`HTTP_${res.status}`);
+    return JSON.parse(res.body);
   } catch (err: any) {
     const msg = err?.message ?? 'network';
     throw new Error(label ? `${label}: ${msg}` : msg);
