@@ -24,6 +24,7 @@ interface Props {
   lineupAudit: NflLineupAudit;
   matchup: NflMatchupSimulation;
   waiver: NflWaiverReport;
+  onInspectPlayer: (playerId: string) => void;
   onNavigate: (tab: 'audit' | 'trade' | 'matchup' | 'waiver') => void;
 }
 
@@ -35,6 +36,7 @@ export const NflCommandCenterView: React.FC<Props> = ({
   lineupAudit,
   matchup,
   waiver,
+  onInspectPlayer,
   onNavigate,
 }) => {
   const team = data.teams.find((t) => t.rosterId === rosterId) ?? data.teams[0];
@@ -230,7 +232,7 @@ export const NflCommandCenterView: React.FC<Props> = ({
                       </span>
                     </td>
                     <td className="py-2 pr-2 font-semibold text-slate-100">
-                      {a.player ? a.player.fullName : <span className="italic text-slate-500">Empty</span>}
+                      {a.player ? <button onClick={() => onInspectPlayer(a.player!.id)} className="min-h-9 text-left hover:text-emerald-300">{a.player.fullName}</button> : <span className="italic text-slate-500">Empty</span>}
                     </td>
                     <td className="py-2 pr-2 text-slate-400">{a.player?.team ?? '—'}</td>
                     <td className="py-2 pr-2 text-slate-400">{a.player?.age ?? '—'}</td>

@@ -2,6 +2,7 @@ import {
   Activity,
   Compass,
   LayoutDashboard,
+  Newspaper,
   RefreshCw,
   Scale,
   Settings2,
@@ -36,14 +37,21 @@ import { NflCommandCenterView } from './NflCommandCenterView';
 import { NflConnectModal } from './NflConnectModal';
 import { NflDynastyAuditView } from './NflDynastyAuditView';
 import { NflMatchupView } from './NflMatchupView';
+import {
+  fetchNflStatuses,
+  withLiveStatus,
+  type NflPlayerStatus,
+} from '../../../../shared/src/nfl/nflScouting';
+import { NflNewsView } from './NflNewsView';
 import { NflPlayerInspectorModal } from './NflPlayerInspectorModal';
 import { NflTradeLabView } from './NflTradeLabView';
 import { NflWaiverView } from './NflWaiverView';
 
-type NflTab = 'command' | 'audit' | 'trade' | 'matchup' | 'waiver';
+type NflTab = 'command' | 'news' | 'audit' | 'trade' | 'matchup' | 'waiver';
 
 const NFL_NAV_ITEMS: NavItem<NflTab>[] = [
   { key: 'command', label: 'Home', icon: LayoutDashboard },
+  { key: 'news', label: 'News', icon: Newspaper },
   { key: 'audit', label: 'Audit', icon: Compass },
   { key: 'trade', label: 'Trades', icon: Scale },
   { key: 'matchup', label: 'Matchup', icon: Swords },
@@ -181,19 +189,39 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Live injury status for the two teams in this week's matchup.
+  const [liveStatus, setLiveStatus] = useState<Record<string, NflPlayerStatus>>({});
+  useEffect(() => {
+    if (!rawData || rawData.platform !== 'sleeper') return;
+    let stale = false;
+    const mine = rawData.teams.some((t) => t.rosterId === prefs.selectedRosterId)
+      ? prefs.selectedRosterId
+      : rawData.teams[0]?.rosterId;
+    const sides = rawData.matchups.find((m) => m.sides.some((s) => s.rosterId === mine))?.sides ?? [];
+    const rosters = new Set([mine, ...sides.map((s) => s.rosterId)]);
+    const players = rawData.teams.filter((t) => rosters.has(t.rosterId)).flatMap((t) => t.players);
+    fetchNflStatuses(rawData, players).then(
+      (r) => !stale && setLiveStatus((prev) => ({ ...prev, ...r })),
+      () => {} // keep the bundled status; the News tab reports the problem
+    );
+    return () => {
+      stale = true;
+    };
+  }, [rawData, prefs.selectedRosterId]);
+
   const data = useMemo(() => {
     if (!rawData) return null;
     const cloned: NflNormalizedLeagueData = {
       ...rawData,
       teams: rawData.teams.map((t) => ({
         ...t,
-        players: t.players.map((p) => ({ ...p })),
+        players: t.players.map((p) => ({ ...withLiveStatus(p, liveStatus[p.id]) })),
         picks: t.picks.map((pk) => ({ ...pk })),
       })),
       freeAgents: rawData.freeAgents.map((p) => ({ ...p })),
     };
     return applyNflValuations(cloned, customMarketValues);
-  }, [rawData, customMarketValues]);
+  }, [rawData, customMarketValues, liveStatus]);
 
   const inspectedPlayer = useMemo(() => {
     if (!data || !inspectedPlayerId) return null;
@@ -238,7 +266,7 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
     <div className="min-h-screen bg-[#0B0F17] text-slate-100 md:pl-22">
       <NavRail items={NFL_NAV_ITEMS} active={activeTab} onSelect={setActiveTab} accent="emerald" />
       <header className="safe-top sticky top-0 z-30 border-b border-slate-800 bg-[#0B0F17]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-3 py-2 md:gap-3 md:px-4 md:py-3">
           <div className="flex items-center gap-3">
             {sportSwitcher}
             <div>
@@ -247,7 +275,7 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
                   GridironEdge
                 </h1>
                 {data && (
-                  <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                  <span className="whitespace-nowrap rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
                     {data.mode} · {data.platform.toUpperCase()}
                   </span>
                 )}
@@ -258,7 +286,7 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
                     {data.name} · Wk {data.currentWeek}
                     {data.tePremium > 0 ? ` · ${1 + data.tePremium}PPR TEP` : ''}
                   </span>
-                  <span className="rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                  <span className="hidden rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 md:inline">
                     Values:{' '}
                     {data.valuationSource === 'custom'
                       ? 'Custom CSV'
@@ -266,7 +294,7 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
                         ? 'FantasyCalc'
                         : 'Model'}
                   </span>
-                  <span className="rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
+                  <span className="hidden rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300 md:inline">
                     Scoring:{' '}
                     {data.scoringSource === 'sleeper-exact'
                       ? 'Sleeper Exact'
@@ -279,7 +307,7 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">
             {/* Dynasty / Redraft Lens Switch */}
             <div className="flex rounded-lg border border-slate-700 bg-[#121824] p-0.5 text-[11px] font-bold">
               <button
@@ -314,7 +342,7 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
                     selectedRosterId: Number(e.target.value),
                   }))
                 }
-                className="rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-100"
+                className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-100 md:min-h-0 md:flex-none"
               >
                 {data.teams.map((t) => (
                   <option key={t.rosterId} value={t.rosterId}>
@@ -324,7 +352,7 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
               </select>
             )}
 
-            <div className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#121824] px-2.5 py-1.5 text-[11px] text-slate-400 tabular-nums">
+            <div className="hidden items-center gap-1.5 rounded-lg border border-slate-800 bg-[#121824] md:flex px-2.5 py-1.5 text-[11px] text-slate-400 tabular-nums">
               <Activity className="h-3.5 w-3.5 text-emerald-400" />
               <span>API: {apiCalls}</span>
               {data && <span className="uppercase text-slate-500">· {data.source}</span>}
@@ -341,25 +369,27 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
                 )
               }
               disabled={loading}
-              className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300"
+              aria-label="Refresh"
+              className="flex min-h-11 min-w-11 justify-center md:min-h-0 md:min-w-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-              Refresh
+              <span className="hidden md:inline">Refresh</span>
             </button>
 
             <button
               onClick={() => setConnectOpen(true)}
-              className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300"
+              aria-label="League settings"
+              className="flex min-h-11 min-w-11 justify-center md:min-h-0 md:min-w-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300"
             >
               <Settings2 className="h-3.5 w-3.5" />
-              League
+              <span className="hidden md:inline">League</span>
             </button>
           </div>
         </div>
 
       </header>
 
-      <main className="mx-auto max-w-[1600px] px-3 py-4 pb-24 md:px-4 md:py-5 md:pb-8">
+      <main className="mx-auto max-w-[1600px] px-3 py-4 pb-28 md:px-4 md:py-5 md:pb-8">
         <MobileInstallBanner />
         {warning && (
           <div className="mb-4 rounded-lg border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
@@ -389,6 +419,15 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
                 matchup={matchup}
                 waiver={waiver}
                 onNavigate={(t) => setActiveTab(t)}
+                onInspectPlayer={setInspectedPlayerId}
+              />
+            )}
+            {activeTab === 'news' && (
+              <NflNewsView
+                key={`${data.leagueId}-${activeRosterId}`}
+                data={data}
+                rosterId={activeRosterId}
+                onInspectPlayer={setInspectedPlayerId}
               />
             )}
             {activeTab === 'audit' && (
@@ -416,6 +455,7 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
                   setInjuryOverrides((prev) => ({ ...prev, [pid]: mode }))
                 }
                 onClearOverrides={() => setInjuryOverrides({})}
+                onInspectPlayer={setInspectedPlayerId}
               />
             )}
             {activeTab === 'waiver' && (
@@ -433,6 +473,7 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
 
       <NflPlayerInspectorModal
         player={inspectedPlayer}
+        data={data}
         note={inspectedPlayer ? (nflNotes[inspectedPlayer.id] ?? '') : ''}
         onClose={() => setInspectedPlayerId(null)}
         onSaveNote={(pid, note) =>

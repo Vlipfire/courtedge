@@ -11,10 +11,12 @@ import {
 } from 'recharts';
 import { getAgeMultiplier } from '../../../../shared/src/nfl/nflConstants';
 import { NFL_TEAM_BYE_WEEK } from '../../../../shared/src/nfl/nflRookieBoard';
-import type { NflNormalizedPlayer } from '../../../../shared/src/nfl/nflTypes';
+import type { NflNormalizedLeagueData, NflNormalizedPlayer } from '../../../../shared/src/nfl/nflTypes';
+import { NflScoutingReport } from './NflScoutingReport';
 
 interface Props {
   player: NflNormalizedPlayer | null;
+  data: NflNormalizedLeagueData | null;
   note: string;
   onClose: () => void;
   onSaveNote: (playerId: string, note: string) => void;
@@ -22,6 +24,7 @@ interface Props {
 
 export const NflPlayerInspectorModal: React.FC<Props> = ({
   player,
+  data,
   note,
   onClose,
   onSaveNote,
@@ -47,7 +50,7 @@ export const NflPlayerInspectorModal: React.FC<Props> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-700 bg-[#121824] p-5 shadow-2xl">
+      <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-700 bg-[#121824] p-4 shadow-2xl md:p-5">
         <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -98,11 +101,14 @@ export const NflPlayerInspectorModal: React.FC<Props> = ({
           </div>
           <button
             onClick={onClose}
-            className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+            aria-label="Close"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded text-slate-400 hover:bg-slate-800 hover:text-slate-100"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
+
+        {data && <NflScoutingReport key={player.id} player={player} data={data} />}
 
         {/* 3-Year Age-Curve Value Projection */}
         <div className="mt-4 rounded-xl border border-slate-800 bg-[#0E1420] p-3">

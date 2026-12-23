@@ -28,13 +28,13 @@ export interface PlayerInsight {
 }
 
 const FANTASY = 'https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons';
-const NEWS = 'https://site.api.espn.com/apis/fantasy/v2/games/fba/news/players';
+const NEWS = 'https://site.api.espn.com/apis/fantasy/v2/games';
 const OUT = new Set(['OUT', 'INJURY_RESERVE', 'SUSPENSION']);
 const CACHE_MS = 10 * 60 * 1000;
 const cache = new Map<string, { at: number; value: Promise<any> }>();
 
 /** Shares repeat lookups for ten minutes; failures aren't kept. */
-function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
+export function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.value;
   const value = load();
@@ -43,13 +43,22 @@ function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
   return value;
 }
 
-async function getJson(url: string, filter?: unknown): Promise<any> {
+export async function getJson(url: string, filter?: unknown): Promise<any> {
   const res = await getHttpTransport().request({
     url,
     headers: filter ? { 'X-Fantasy-Filter': JSON.stringify(filter) } : undefined,
   });
   if (res.status !== 200) throw new Error(`HTTP_${res.status}`);
   return JSON.parse(res.body);
+}
+
+const ENTITIES: Record<string, string> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ' };
+
+/** ESPN leaves HTML entities in some headlines. */
+function plain(text: string): string {
+  return text.replace(/&(?:#(\d{1,6})|(\w+));/g, (all, code, name) =>
+    code ? String.fromCodePoint(Math.min(Number(code), 0x10ffff)) : (ENTITIES[name] ?? all)
+  );
 }
 
 export function parseNews(raw: any): NewsItem[] {
@@ -64,9 +73,9 @@ export function parseNews(raw: any): NewsItem[] {
         playerId: Number(a.playerId ?? 0),
         kind: note ? 'note' : 'article',
         publishedAt: Date.parse(a.published ?? '') || 0,
-        headline: String(a.headline ?? ''),
+        headline: plain(String(a.headline ?? '')),
         // Full articles stay on ESPN; only player notes are short enough to show whole.
-        body: String((note ? a.story : a.description) ?? ''),
+        body: plain(String((note ? a.story : a.description) ?? '')),
         url: !note && /^https:\/\/([\w-]+\.)*espn\.com\//.test(link) ? link : null,
       };
     })
@@ -74,11 +83,11 @@ export function parseNews(raw: any): NewsItem[] {
     .sort((a: NewsItem, b: NewsItem) => b.publishedAt - a.publishedAt);
 }
 
-export function fetchNews(playerIds: number[], limit = 40): Promise<NewsItem[]> {
+export function fetchNews(playerIds: number[], limit = 40, game: 'fba' | 'ffl' = 'fba'): Promise<NewsItem[]> {
   if (playerIds.length === 0) return Promise.resolve([]);
   const query = [...playerIds].sort((a, b) => a - b).map((id) => `playerId=${id}`).join('&');
-  return cached(`news:${query}:${limit}`, async () =>
-    parseNews(await getJson(`${NEWS}?limit=${limit}&${query}`))
+  return cached(`news:${game}:${query}:${limit}`, async () =>
+    parseNews(await getJson(`${NEWS}/${game}/news/players?limit=${limit}&${query}`))
   );
 }
 

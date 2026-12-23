@@ -3,6 +3,7 @@ import React from 'react';
 import type {
   NflMatchupSimulation,
   NflNormalizedLeagueData,
+  NflNormalizedPlayer,
 } from '../../../../shared/src/nfl/nflTypes';
 import type { InjuryOverride } from '../../../../shared/src/types';
 
@@ -13,6 +14,7 @@ interface Props {
   injuryOverrides: Record<string, InjuryOverride>;
   onToggleOverride: (playerId: string, mode: InjuryOverride) => void;
   onClearOverrides: () => void;
+  onInspectPlayer: (playerId: string) => void;
 }
 
 export const NflMatchupView: React.FC<Props> = ({
@@ -22,6 +24,7 @@ export const NflMatchupView: React.FC<Props> = ({
   injuryOverrides,
   onToggleOverride,
   onClearOverrides,
+  onInspectPlayer,
 }) => {
   const myTeam = data.teams.find((t) => t.rosterId === rosterId) ?? data.teams[0];
   const oppTeam = data.teams.find((t) => t.rosterId === matchup.oppRosterId);
@@ -124,17 +127,13 @@ export const NflMatchupView: React.FC<Props> = ({
                       </span>
                     </td>
                     <td className="py-2 font-semibold text-slate-100">
-                      {slot.player
-                        ? `${slot.player.fullName} (${slot.player.team})`
-                        : '—'}
+                      <PlayerName player={slot.player} onInspect={onInspectPlayer} />
                     </td>
                     <td className="py-2 text-right font-bold text-emerald-300">
                       {slot.projectedPts.toFixed(1)}
                     </td>
                     <td className="py-2 pl-4 font-semibold text-slate-200">
-                      {oppSlot?.player
-                        ? `${oppSlot.player.fullName} (${oppSlot.player.team})`
-                        : '—'}
+                      <PlayerName player={oppSlot?.player ?? null} onInspect={onInspectPlayer} />
                     </td>
                     <td className="py-2 text-right font-bold text-sky-300">
                       {(oppSlot?.projectedPts ?? 0).toFixed(1)}
@@ -210,3 +209,15 @@ export const NflMatchupView: React.FC<Props> = ({
     </div>
   );
 };
+
+const PlayerName: React.FC<{ player: NflNormalizedPlayer | null; onInspect: (id: string) => void }> = ({
+  player,
+  onInspect,
+}) =>
+  player ? (
+    <button onClick={() => onInspect(player.id)} className="min-h-9 text-left hover:text-emerald-300">
+      {player.fullName} ({player.team})
+    </button>
+  ) : (
+    <>—</>
+  );
