@@ -10,6 +10,7 @@ import type {
   PlayoffScheduleReport,
   StatLine,
 } from '../../../shared/src/types';
+import { PlayerInsightPanel } from './PlayerInsightPanel';
 
 interface Props {
   player: NormalizedPlayer | null;
@@ -181,6 +182,8 @@ export const PlayerInspectorModal: React.FC<Props> = ({
             </button>
           </div>
         </div>
+
+        <PlayerInsightPanel key={player.id} player={player} data={data} />
 
         {/* 5-Window Stat Splits Table */}
         <div className="mt-4">

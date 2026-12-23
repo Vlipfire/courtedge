@@ -12,6 +12,8 @@ export * from './write/lineupPlan';
 export * from './write/espnWriteClient';
 export * from './write/addDrop';
 export * from './live/liveMatchup';
+export * from './insights/streak';
+export * from './insights/playerNews';
 export * from './analytics/seasonSimEngine';
 export * from './analytics/streamingEngine';
 export * from './analytics/tradeEngine';

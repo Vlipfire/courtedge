@@ -5,6 +5,7 @@ import {
   ClipboardCheck,
   GitCompare,
   LayoutDashboard,
+  Newspaper,
   Radio,
   RefreshCw,
   Scale,
@@ -44,6 +45,7 @@ import { AddDropModal } from './components/AddDropModal';
 import { LineupEditorView } from './components/LineupEditorView';
 import { LiveGameDayView } from './components/LiveGameDayView';
 import { NavRail, type NavItem } from './components/NavRail';
+import { NewsView } from './components/NewsView';
 import { MatchupWarRoomView } from './components/MatchupWarRoomView';
 import { MobileInstallBanner } from './components/MobileInstallBanner';
 import { PlayerCompareModal } from './components/PlayerCompareModal';
@@ -58,12 +60,13 @@ import { usePullToRefresh } from './native/usePullToRefresh';
 import { NflWorkspace } from './components/nfl/NflWorkspace';
 
 type SportKey = 'nba' | 'nfl';
-type TabKey = 'live' | 'lineup' | 'command' | 'matchup' | 'planner' | 'streaming' | 'trade' | 'playoffs';
+type TabKey = 'live' | 'news' | 'lineup' | 'command' | 'matchup' | 'planner' | 'streaming' | 'trade' | 'playoffs';
 
 const NAV_ITEMS: NavItem<TabKey>[] = [
   { key: 'command', label: 'Home', icon: LayoutDashboard },
   { key: 'live', label: 'Live', icon: Radio },
   ...(isNativeApp ? [{ key: 'lineup' as const, label: 'Lineup', icon: ClipboardCheck }] : []),
+  { key: 'news', label: 'News', icon: Newspaper },
   { key: 'matchup', label: 'Matchup', icon: Swords },
   { key: 'planner', label: 'Planner', icon: CalendarCheck2 },
   { key: 'streaming', label: 'Waivers', icon: Sparkles },
@@ -715,6 +718,15 @@ export default function App() {
                 data={data}
                 teamId={activeTeamId}
                 matchup={baseMatchup}
+                onInspectPlayer={(pid) => setInspectedPlayerId(pid)}
+              />
+            )}
+            {activeTab === 'news' && (
+              <NewsView
+                key={`${data.leagueId}-${activeTeamId}`}
+                data={data}
+                teamId={activeTeamId}
+                watchlistIds={prefs.watchlistIds}
                 onInspectPlayer={(pid) => setInspectedPlayerId(pid)}
               />
             )}
