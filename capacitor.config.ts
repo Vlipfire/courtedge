@@ -8,6 +8,13 @@ const config: CapacitorConfig = {
   android: {
     path: 'android',
   },
+  plugins: {
+    SystemBars: {
+      insetsHandling: 'css',
+      initialViewportFitValueHint: 'cover',
+      style: 'DARK',
+    },
+  },
 };
 
 export default config;
