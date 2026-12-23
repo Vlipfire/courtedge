@@ -1,9 +1,12 @@
+import { Capacitor } from '@capacitor/core';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 
+// The native app ships its own assets, so a service worker would only serve stale ones.
 if (
+  !Capacitor.isNativePlatform() &&
   typeof window !== 'undefined' &&
   'serviceWorker' in navigator &&
   window.location.protocol.startsWith('http')

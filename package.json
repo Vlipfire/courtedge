@@ -12,9 +12,14 @@
     "build:server": "tsc -p server/tsconfig.json",
     "build:client": "vite build --config client/vite.config.ts",
     "build:standalone": "vite build --config client/vite.config.standalone.ts && node scripts/finalize-standalone.mjs",
+    "android:sync": "npm run build:client && cap sync android",
+    "android:build": "npm run android:sync && node scripts/gradle.mjs assembleDebug",
+    "android:install": "node scripts/gradle.mjs installDebug",
     "build": "npm run typecheck && npm run build:server && npm run build:client && npm run build:standalone"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "lucide-react": "^0.511.0",
@@ -23,6 +28,7 @@
     "recharts": "^2.15.3"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@tailwindcss/vite": "^4.1.4",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.1",
