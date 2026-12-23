@@ -38,7 +38,7 @@ export const PlayerInsightPanel: React.FC<Props> = ({ player, data }) => {
   }, [player.id]);
 
   return (
-    <div className="mt-4 grid gap-4 lg:grid-cols-2">
+    <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
       <section className="rounded-lg border border-slate-800 bg-[#0E1420] p-4">
         <h3 className="mb-3 text-sm font-bold text-slate-200">What's behind recent form</h3>
         {insight === null && <p className="text-sm text-slate-400">Reading game logs...</p>}

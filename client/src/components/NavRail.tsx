@@ -34,7 +34,7 @@ export function NavRail<K extends string>({ items, active, onSelect, accent }: P
             window.scrollTo(0, 0);
           }}
           aria-current={active === key ? 'page' : undefined}
-          className={`flex min-h-14 min-w-16 flex-1 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold md:flex-none md:rounded-xl md:py-2.5 ${
+          className={`flex min-h-14 min-w-11 flex-1 flex-col items-center justify-center gap-1 px-0.5 text-[10px] font-semibold md:px-1 md:text-xs md:flex-none md:rounded-xl md:py-2.5 ${
             active === key ? ACCENT[accent] : 'text-slate-400'
           }`}
         >

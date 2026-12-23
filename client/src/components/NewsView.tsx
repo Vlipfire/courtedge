@@ -61,7 +61,7 @@ export const NewsView: React.FC<Props> = ({ data, teamId, watchlistIds, onInspec
   const checked = players.filter((p) => p.id in streaks).length;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <section className="self-start rounded-xl border border-slate-800 bg-[#121824] p-4">
         <h2 className="text-base font-bold text-slate-100">Hot and cold</h2>
         <p className="mb-2 text-sm text-slate-400">

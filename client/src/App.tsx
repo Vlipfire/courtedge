@@ -120,10 +120,10 @@ export default function App() {
   }, [sport]);
 
   const sportSwitcher = (
-    <div className="flex rounded-xl border border-slate-700 bg-[#121824] p-0.5 text-xs font-extrabold">
+    <div className="flex shrink-0 rounded-xl border border-slate-700 bg-[#121824] p-0.5 text-xs font-extrabold">
       <button
         onClick={() => setSport('nba')}
-        className={`rounded-lg px-2.5 py-1.5 transition-colors ${
+        className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 transition-colors ${
           sport === 'nba'
             ? 'bg-orange-500 text-slate-950'
             : 'text-slate-400 hover:text-slate-200'
@@ -133,7 +133,7 @@ export default function App() {
       </button>
       <button
         onClick={() => setSport('nfl')}
-        className={`rounded-lg px-2.5 py-1.5 transition-colors ${
+        className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 transition-colors ${
           sport === 'nfl'
             ? 'bg-emerald-500 text-slate-950'
             : 'text-slate-400 hover:text-slate-200'
@@ -365,14 +365,16 @@ export default function App() {
   const latest = useRef({ openTarget, onResume });
   latest.current = { openTarget, onResume };
   useEffect(() => {
-    if (!isNativeApp) return;
-    const handle = EspnNative.addListener('openTarget', (e) => void latest.current.openTarget(e.target));
+    // A Home Screen web app also stays open for days, so both versions refresh when reopened.
+    const handle = isNativeApp
+      ? EspnNative.addListener('openTarget', (e) => void latest.current.openTarget(e.target))
+      : null;
     const onVisible = () => {
       if (!document.hidden) latest.current.onResume();
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => {
-      void handle.then((h) => h.remove());
+      void handle?.then((h) => h.remove());
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, []);
@@ -609,7 +611,7 @@ export default function App() {
       )}
       {/* Top Bar */}
       <header className="safe-top sticky top-0 z-30 border-b border-slate-800 bg-[#0B0F17]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-3 py-2 md:gap-3 md:px-4 md:py-3">
           <div className="flex items-center gap-3">
             {sportSwitcher}
             <div>
@@ -631,7 +633,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full items-center gap-2 md:w-auto md:flex-wrap">
             {/* Team Perspective Switcher */}
             {data && (
               <select
@@ -647,7 +649,7 @@ export default function App() {
                   setDailyLineupOverrides({});
                   setExtraWhatIfAddIds([]);
                 }}
-                className="rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-100 focus:border-orange-500 focus:outline-none"
+                className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-100 md:min-h-0 md:flex-none focus:border-orange-500 focus:outline-none"
               >
                 {data.teams.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -659,7 +661,7 @@ export default function App() {
 
             {/* API Call Budget Badge */}
             <div
-              className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#121824] px-2.5 py-1.5 text-[11px] text-slate-400 tabular-nums"
+              className="hidden items-center gap-1.5 rounded-lg border border-slate-800 bg-[#121824] px-2.5 md:flex py-1.5 text-[11px] text-slate-400 tabular-nums"
               title="ESPN requests since launch, not counting the Live tab"
             >
               <Activity className="h-3.5 w-3.5 text-emerald-400" />
@@ -674,26 +676,30 @@ export default function App() {
                 fetchLeague(prefs.leagueId, prefs.seasonId, prefs.demoMode, true)
               }
               disabled={loading}
-              className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-orange-500/50 hover:text-orange-300 disabled:opacity-50"
+              aria-label="Refresh"
+              className="flex min-h-11 min-w-11 shrink-0 justify-center md:min-h-0 md:min-w-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-orange-500/50 hover:text-orange-300 disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-              Refresh
+              <span className="hidden md:inline">Refresh</span>
             </button>
 
             <button
               onClick={() => setCompareOpen(true)}
-              className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-sky-300 hover:border-sky-500/50"
+              aria-label="Compare players"
+              className="flex min-h-11 min-w-11 shrink-0 justify-center md:min-h-0 md:min-w-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-sky-300 hover:border-sky-500/50"
             >
               <GitCompare className="h-3.5 w-3.5" />
-              Compare ({comparePlayerIds.length})
+              <span className="hidden md:inline">Compare ({comparePlayerIds.length})</span>
+              {comparePlayerIds.length > 0 && <span className="md:hidden">{comparePlayerIds.length}</span>}
             </button>
 
             <button
               onClick={() => setConnectOpen(true)}
-              className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-orange-500/50 hover:text-orange-300"
+              aria-label="League settings"
+              className="flex min-h-11 min-w-11 shrink-0 justify-center md:min-h-0 md:min-w-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-orange-500/50 hover:text-orange-300"
             >
               <Settings2 className="h-3.5 w-3.5" />
-              League
+              <span className="hidden md:inline">League</span>
             </button>
           </div>
         </div>
@@ -727,7 +733,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-[1600px] px-3 py-4 pb-24 md:px-4 md:py-5 md:pb-8">
+      <main className="mx-auto max-w-[1600px] px-3 py-4 pb-28 md:px-4 md:py-5 md:pb-8">
         <MobileInstallBanner />
         {warning && (
           <div className="mb-4 rounded-lg border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">

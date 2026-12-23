@@ -53,6 +53,7 @@
 
 /* Side rail clears the status bar and taskbar; as a bottom bar it only needs the latter. */
 .nav-rail {
+  scrollbar-width: none;
   padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
 }
 @media (min-width: 768px) {

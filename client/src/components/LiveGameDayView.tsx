@@ -169,14 +169,15 @@ export const LiveGameDayView: React.FC<Props> = ({ data, teamId, matchup, onInsp
         )}
       </section>
 
-      <div className="flex flex-wrap items-center gap-3 text-sm text-slate-400">
+      <div className="flex items-center gap-2 text-sm text-slate-400 sm:gap-3">
         <span role="status">
           Updated {new Date(live.fetchedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}
           {failures > 0 && <span className="text-amber-300"> · Update failed, retrying</span>}
         </span>
         <label className="ml-auto flex items-center gap-2">
-          Refresh
+          <span className="hidden sm:inline">Refresh</span>
           <select
+            aria-label="How often to refresh"
             value={seconds}
             onChange={(e) => {
               setSeconds(Number(e.target.value));
@@ -193,7 +194,7 @@ export const LiveGameDayView: React.FC<Props> = ({ data, teamId, matchup, onInsp
           onClick={refresh}
           disabled={busy}
           aria-label="Refresh live scores"
-          className="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-700 bg-[#121824] text-slate-200"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-[#121824] text-slate-200"
         >
           <RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />
         </button>
@@ -206,7 +207,7 @@ export const LiveGameDayView: React.FC<Props> = ({ data, teamId, matchup, onInsp
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Roster side={live.me} name={teamName(live.me.teamId)} onCourt={onCourt} onInspect={onInspectPlayer} />
         {live.opponent && (
           <Roster side={live.opponent} name={teamName(live.opponent.teamId)} onCourt={onCourt} onInspect={onInspectPlayer} />
@@ -284,10 +285,15 @@ const Roster: React.FC<{
               {PRO_TEAM_MAP[p.proTeamId] ?? 'FA'} · {p.game ? p.game.statusDetail : 'No game'}
               {p.injuryStatus !== 'ACTIVE' && ` · ${p.injuryStatus.replace(/_/g, ' ')}`}
             </span>
+            {hasStats && (
+              <span className="block text-xs text-slate-300 sm:hidden">
+                {STAT_COLUMNS.map(([id, label]) => `${Math.round(p.stats[id] ?? 0)} ${label}`).join(' · ')}
+              </span>
+            )}
           </button>
         </td>
         {STAT_COLUMNS.map(([id]) => (
-          <td key={id} className="px-1 py-1.5 text-right text-slate-300">
+          <td key={id} className="hidden px-1 py-1.5 text-right text-slate-300 sm:table-cell">
             {hasStats ? Math.round(p.stats[id] ?? 0) : ''}
           </td>
         ))}
@@ -306,7 +312,7 @@ const Roster: React.FC<{
             <th className="w-9" />
             <th className="w-full text-left font-medium">Player</th>
             {STAT_COLUMNS.map(([id, label]) => (
-              <th key={id} className="px-1 text-right font-medium">{label}</th>
+              <th key={id} className="hidden px-1 text-right font-medium sm:table-cell">{label}</th>
             ))}
             <th className="pl-2 text-right font-medium">FP</th>
           </tr>
