@@ -23,6 +23,8 @@ interface Props {
   data: NormalizedLeagueData;
   teamId: number;
   streaming: StreamingPlanResult;
+  hideInjured: boolean;
+  onHideInjuredChange: (hide: boolean) => void;
   baseMatchup: MatchupSimulationResult;
   stagedMatchup: MatchupSimulationResult;
   playoffReport: PlayoffScheduleReport;
@@ -57,6 +59,8 @@ export const StreamingOptimizerView: React.FC<Props> = ({
   data,
   teamId,
   streaming,
+  hideInjured,
+  onHideInjuredChange,
   baseMatchup,
   stagedMatchup,
   playoffReport,
@@ -373,6 +377,15 @@ export const StreamingOptimizerView: React.FC<Props> = ({
                 className="accent-orange-500"
               />
               Usable
+            </label>
+            <label className="ml-1.5 flex cursor-pointer items-center gap-1 text-slate-300">
+              <input
+                type="checkbox"
+                checked={hideInjured}
+                onChange={(e) => onHideInjuredChange(e.target.checked)}
+                className="accent-orange-500"
+              />
+              Hide injured
             </label>
             <label className="ml-1.5 flex cursor-pointer items-center gap-1 text-slate-300">
               <input

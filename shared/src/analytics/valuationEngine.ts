@@ -34,7 +34,7 @@ export function applyValuations(
 ): NormalizedLeagueData {
   const puntSet = new Set(puntStats);
   const allPlayers: NormalizedPlayer[] = [
-    ...data.teams.flatMap((t) => t.roster),
+    ...data.teams.flatMap((t) => [...t.roster, ...(t.pendingMoves?.added ?? [])]),
     ...data.freeAgents,
   ];
 

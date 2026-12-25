@@ -192,6 +192,11 @@ export async function loadLeagueData(options: LoadLeagueOptions = {}): Promise<L
     if (!cachedSched) writeCache(schedCacheKey, schedRaw);
     if (!cachedSb) writeCache(sbCacheKey, sbRaw);
 
+    const nextPeriod = Number(leagueRaw?.scoringPeriodId) + 1;
+    const upcomingRosters = await trackedFetchJson(
+      `https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/${seasonId}/segments/0/leagues/${leagueId}?view=mRoster&scoringPeriodId=${nextPeriod}`
+    ).catch(() => undefined);
+
     const rawBundle: RawEspnBundle = {
       capturedAt: new Date().toISOString(),
       leagueId,
@@ -200,6 +205,7 @@ export async function loadLeagueData(options: LoadLeagueOptions = {}): Promise<L
       freeAgents: faRaw,
       proSchedule: schedRaw,
       scoreboard: sbRaw,
+      upcomingRosters,
     };
 
     writeCache(leagueCacheKey, rawBundle);

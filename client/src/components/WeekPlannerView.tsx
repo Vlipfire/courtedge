@@ -1,3 +1,4 @@
+import { rosterFor } from '../../../shared/src/pendingMoves';
 import {
   AlertTriangle,
   ArrowDown,
@@ -108,12 +109,12 @@ export const WeekPlannerView: React.FC<Props> = ({
   const rosterOnSelectedDay = useMemo(
     () =>
       getRosterForScoringPeriod(
-        team.roster,
+        rosterFor(team, activeSp, data.currentScoringPeriodId),
         data.freeAgents,
         activeSp,
         scheduledMoves
       ),
-    [team.roster, data.freeAgents, activeSp, scheduledMoves]
+    [team, data.currentScoringPeriodId, data.freeAgents, activeSp, scheduledMoves]
   );
 
   // Optimal lineup baseline for selected day (used when no custom override exists)
@@ -316,7 +317,7 @@ export const WeekPlannerView: React.FC<Props> = ({
     scheduledMoves.length > 0 || Object.keys(dailyLineupOverrides).length > 0;
 
   const findAnyPlayer = (id: number): NormalizedPlayer | undefined =>
-    team.roster.find((p) => p.id === id) ?? data.freeAgents.find((p) => p.id === id);
+    [...team.roster, ...(team.pendingMoves?.added ?? [])].find((p) => p.id === id) ?? data.freeAgents.find((p) => p.id === id);
 
   return (
     <div className="space-y-5">

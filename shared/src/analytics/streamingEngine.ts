@@ -1,3 +1,4 @@
+import { rosterFor } from '../pendingMoves';
 import { OFF_NIGHT_MAX_GAMES } from '../constants';
 import type {
   InjuryOverride,
@@ -30,6 +31,8 @@ export function buildStreamingPlan(
     battlegroundStatIds?: string[];
     injuryOverrides?: Record<number, InjuryOverride>;
     nowMs?: number;
+    /** Suggest only players with no injury designation. */
+    hideInjured?: boolean;
   }
 ): StreamingPlanResult {
   const team = data.teams.find((t) => t.id === teamId) ?? data.teams[0];
@@ -56,7 +59,7 @@ export function buildStreamingPlan(
         data.scoreboard
       );
       const opt = optimizeDailyLineup(
-        team.roster,
+        rosterFor(team, sp, spNow),
         sp,
         settings,
         data.proSchedule,
@@ -85,7 +88,7 @@ export function buildStreamingPlan(
   const baselineBySp: Record<number, { value: number; starts: number }> = {};
   for (const sp of thisWeekSps) {
     const opt = optimizeDailyLineup(
-      team.roster,
+      rosterFor(team, sp, spNow),
       sp,
       settings,
       data.proSchedule,
@@ -99,7 +102,7 @@ export function buildStreamingPlan(
   }
 
   // Score drop candidates on current roster
-  const dropCandidates = team.roster
+  const dropCandidates = rosterFor(team, Infinity, spNow)
     .map((p) => {
       let remGames = 0;
       for (const sp of thisWeekSps) {
@@ -129,16 +132,18 @@ export function buildStreamingPlan(
     .sort((a, b) => b.dropScore - a.dropScore);
 
   const primaryDrop = dropCandidates[0]?.player ?? null;
-  const rosterWithoutDrop = primaryDrop
-    ? team.roster.filter((p) => p.id !== primaryDrop.id)
-    : [...team.roster];
+  const rosterWithoutDrop = (sp: number) =>
+    rosterFor(team, sp, spNow).filter((p) => p.id !== primaryDrop?.id);
 
   const battlegroundSet = new Set(opts?.battlegroundStatIds ?? []);
   const puntSet = new Set(opts?.puntStats ?? []);
 
   // Score every available free agent / waiver player
   const rankedFreeAgents: StreamerCandidate[] = data.freeAgents
-    .filter((fa) => getEffectivePlayProb(fa, opts?.injuryOverrides) > 0)
+    .filter((fa) => {
+      const playProb = getEffectivePlayProb(fa, opts?.injuryOverrides);
+      return opts?.hideInjured ? playProb >= 1 : playProb > 0;
+    })
     .map((fa) => {
       const gameSps: number[] = [];
       const usableSps: number[] = [];
@@ -170,7 +175,7 @@ export function buildStreamingPlan(
 
         // Exact delta in optimal team lineup value when adding this FA (in place of primaryDrop)
         const withFa = optimizeDailyLineup(
-          [...rosterWithoutDrop, { ...fa, lineupSlotId: 12 }],
+          [...rosterWithoutDrop(sp), { ...fa, lineupSlotId: 12 }],
           sp,
           settings,
           data.proSchedule,

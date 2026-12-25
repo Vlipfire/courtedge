@@ -449,9 +449,31 @@ export function normalizeEspnBundle(
     };
   });
 
+  // Moves that take effect next scoring period
+  const incoming = new Set<number>();
+  for (const raw of bundle.upcomingRosters?.teams ?? []) {
+    const team = teams.find((t) => t.id === Number(raw.id));
+    const entries: any[] = raw.roster?.entries ?? [];
+    if (!team || entries.length === 0) continue;
+    const nextIds = new Set(entries.map((e) => Number(e.playerId)));
+    const todayIds = new Set(team.roster.map((p) => p.id));
+    const added = entries
+      .filter((e) => !todayIds.has(Number(e.playerId)))
+      .map((e) =>
+        normalizePlayer(e.playerPoolEntry?.player, seasonId, {
+          lineupSlotId: BENCH_SLOT_ID,
+          onTeamId: team.id,
+          status: 'ONTEAM',
+        })
+      );
+    const dropped = team.roster.filter((p) => !nextIds.has(p.id));
+    if (added.length || dropped.length) team.pendingMoves = { added, dropped };
+    added.forEach((p) => incoming.add(p.id));
+  }
+
   // Free Agents
   const freeAgents: NormalizedPlayer[] = (bundle.freeAgents?.players ?? [])
-    .filter((entry: any) => entry?.player)
+    .filter((entry: any) => entry?.player && !incoming.has(Number(entry.player.id)))
     .map((entry: any) =>
       normalizePlayer(entry.player, seasonId, {
         lineupSlotId: -1,
@@ -507,7 +529,7 @@ export function normalizeEspnBundle(
   const teamNameById = new Map(teams.map((t) => [t.id, t.name]));
   const playerNameById = new Map<number, string>();
   for (const t of teams) {
-    for (const p of t.roster) playerNameById.set(p.id, p.fullName);
+    for (const p of [...t.roster, ...(t.pendingMoves?.added ?? [])]) playerNameById.set(p.id, p.fullName);
   }
   for (const p of freeAgents) playerNameById.set(p.id, p.fullName);
 

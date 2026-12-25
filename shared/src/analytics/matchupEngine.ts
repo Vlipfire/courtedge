@@ -1,3 +1,4 @@
+import { rosterFor } from '../pendingMoves';
 import {
   OFF_NIGHT_MAX_GAMES,
   PERCENTAGE_STAT_COMPONENTS,
@@ -194,23 +195,18 @@ export function simulateMatchup(
   }
 
   // Apply optional What-If adds/drops to my roster
-  let myRoster: NormalizedPlayer[] = [...myTeam.roster];
-  if (input.whatIfDropPlayerIds?.length) {
-    const dropSet = new Set(input.whatIfDropPlayerIds);
-    myRoster = myRoster.filter((p) => !dropSet.has(p.id));
-  }
-  if (input.whatIfAddPlayerIds?.length) {
-    for (const addId of input.whatIfAddPlayerIds) {
+  const myRosterOn = (sp: number): NormalizedPlayer[] => {
+    const dropSet = new Set(input.whatIfDropPlayerIds ?? []);
+    const roster = rosterFor(myTeam, sp, spNow).filter((p) => !dropSet.has(p.id));
+    for (const addId of input.whatIfAddPlayerIds ?? []) {
       const fa = data.freeAgents.find((p) => p.id === addId);
-      if (fa && !myRoster.some((p) => p.id === fa.id)) {
-        myRoster.push({ ...fa, lineupSlotId: 12 });
-      }
+      if (fa && !roster.some((p) => p.id === fa.id)) roster.push({ ...fa, lineupSlotId: 12 });
     }
-  }
+    return roster;
+  };
   const oppBenchSet = new Set(input.opponentBenchPlayerIds ?? []);
-  const oppRoster: NormalizedPlayer[] = oppTeam.roster.filter(
-    (p) => !oppBenchSet.has(p.id)
-  );
+  const oppRosterOn = (sp: number): NormalizedPlayer[] =>
+    rosterFor(oppTeam, sp, spNow).filter((p) => !oppBenchSet.has(p.id));
   const useMatchupFactors = input.useMatchupFactors !== false;
 
   const weekSps = data.settings.matchupPeriods[mp] ?? [
@@ -275,7 +271,7 @@ export function simulateMatchup(
       scoreboard: data.scoreboard,
     };
     const myRosterForSp = getRosterForScoringPeriod(
-      myRoster,
+      myRosterOn(sp),
       data.freeAgents,
       sp,
       input.scheduledMoves
@@ -355,7 +351,7 @@ export function simulateMatchup(
     }
 
     const oppOpt = optimizeDailyLineup(
-      oppRoster,
+      oppRosterOn(sp),
       sp,
       data.settings,
       data.proSchedule,

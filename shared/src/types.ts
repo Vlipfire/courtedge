@@ -93,6 +93,8 @@ export interface TeamRecord {
 }
 
 export interface NormalizedTeam {
+  /** Set when the next scoring period's roster differs from today's. */
+  pendingMoves?: { added: NormalizedPlayer[]; dropped: NormalizedPlayer[] };
   id: number;
   abbrev: string;
   name: string;
@@ -184,6 +186,8 @@ export interface RawEspnBundle {
   freeAgents: any;
   proSchedule: any;
   scoreboard: any;
+  /** mRoster for the next scoring period, to pick up moves that have not taken effect yet. */
+  upcomingRosters?: any;
 }
 
 // --- Analytics Engine Outputs ---
@@ -519,6 +523,8 @@ export interface PlayoffScheduleReport {
 }
 
 export interface UserPreferences {
+  /** Leave injured players out of waiver suggestions. On unless switched off. */
+  hideInjured?: boolean;
   leagueId: number;
   seasonId: number;
   selectedTeamId: number;

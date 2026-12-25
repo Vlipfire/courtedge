@@ -1,3 +1,4 @@
+import { withPendingMoves } from '../../shared/src/pendingMoves';
 import {
   Activity,
   CalendarCheck2,
@@ -400,11 +401,18 @@ export default function App() {
       teams: rawData.teams.map((t) => ({
         ...t,
         roster: t.roster.map((p) => ({ ...p })),
+        pendingMoves: t.pendingMoves && {
+          added: t.pendingMoves.added.map((p) => ({ ...p })),
+          dropped: t.pendingMoves.dropped,
+        },
       })),
       freeAgents: mergedFAs,
     };
     return applyValuations(cloned, prefs.puntStats);
   }, [rawData, extraFreeAgents, prefs.puntStats]);
+
+  // Waivers, trades and playoff tools plan ahead, so they see rosters with pending moves applied.
+  const planningData = useMemo(() => data && withPendingMoves(data), [data]);
 
   const activeTeamId = useMemo(() => {
     if (!data) return prefs.selectedTeamId;
@@ -412,6 +420,10 @@ export default function App() {
       ? prefs.selectedTeamId
       : (data.teams[0]?.id ?? 1);
   }, [data, prefs.selectedTeamId]);
+
+  const pendingMoves = data?.teams.find((t) => t.id === activeTeamId)?.pendingMoves;
+
+  const otherMoves = data?.teams.filter((t) => t.id !== activeTeamId && t.pendingMoves) ?? [];
 
   const audit = useMemo(
     () => (data ? auditDailyLineup(activeTeamId, data, injuryOverrides) : null),
@@ -470,13 +482,13 @@ export default function App() {
   );
 
   const playoffReport = useMemo(
-    () => (data ? buildPlayoffScheduleReport(data) : null),
-    [data]
+    () => (planningData ? buildPlayoffScheduleReport(planningData) : null),
+    [planningData]
   );
 
   const seasonSim = useMemo(() => {
-    if (!data || !playoffReport) return null;
-    const myTeam = data.teams.find((t) => t.id === activeTeamId);
+    if (!data || !planningData || !playoffReport) return null;
+    const myTeam = planningData.teams.find((t) => t.id === activeTeamId);
     let rosterOverrides: Record<number, NormalizedPlayer[]> | undefined;
     if (myTeam && (whatIfAddIds.length > 0 || whatIfDropIds.length > 0)) {
       const dropSet = new Set(whatIfDropIds);
@@ -488,13 +500,13 @@ export default function App() {
         ],
       };
     }
-    return simulateSeasonAndPlayoffs(data, {
+    return simulateSeasonAndPlayoffs(planningData, {
       trials: 1500,
       seed: 202799 + data.leagueId + mcSeedOffset,
       rosterOverrides,
       playoffReport,
     });
-  }, [data, playoffReport, activeTeamId, whatIfAddIds, whatIfDropIds, mcSeedOffset]);
+  }, [data, planningData, playoffReport, activeTeamId, whatIfAddIds, whatIfDropIds, mcSeedOffset]);
 
   const streaming = useMemo(
     () =>
@@ -503,14 +515,15 @@ export default function App() {
             puntStats: prefs.puntStats,
             battlegroundStatIds: matchup.battlegroundStatIds,
             injuryOverrides,
+            hideInjured: prefs.hideInjured ?? true,
           })
         : null,
-    [data, matchup, activeTeamId, prefs.puntStats, injuryOverrides]
+    [prefs.hideInjured, data, matchup, activeTeamId, prefs.puntStats, injuryOverrides]
   );
 
   const inspectedPlayer = useMemo(() => {
     if (!data || inspectedPlayerId == null) return null;
-    for (const t of data.teams) {
+    for (const t of [...data.teams, ...(planningData?.teams ?? [])]) {
       const found = t.roster.find((p) => p.id === inspectedPlayerId);
       if (found) return found;
     }
@@ -590,7 +603,7 @@ export default function App() {
   };
 
   const espnMoveAdd = data?.freeAgents.find((p) => p.id === espnMove?.addPlayerId);
-  const espnMoveDrop = data?.teams
+  const espnMoveDrop = planningData?.teams
     .find((t) => t.id === me?.teamId)
     ?.roster.find((p) => p.id === espnMove?.dropPlayerId);
 
@@ -741,6 +754,33 @@ export default function App() {
           </div>
         )}
 
+        {pendingMoves && (
+          <div className="mb-4 rounded-lg border border-sky-500/35 bg-sky-500/10 px-4 py-2.5 text-xs text-sky-100">
+            <strong>Pending moves</strong> (not in today's lineup yet):{' '}
+            {[
+              ...pendingMoves.added.map((p) => `+ ${p.fullName}`),
+              ...pendingMoves.dropped.map((p) => `- ${p.fullName}`),
+            ].join(', ')}
+            . Future days, waivers and trades already include them.
+          </div>
+        )}
+        {otherMoves.length > 0 && (
+          <details className="mb-4 rounded-lg border border-slate-700 bg-[#121824] px-4 py-2.5 text-xs text-slate-300">
+            <summary className="cursor-pointer">
+              Pending moves by other teams ({otherMoves.length}). Win odds already include them.
+            </summary>
+            {otherMoves.map((t) => (
+              <div key={t.id} className="mt-1">
+                <strong>{t.name}:</strong>{' '}
+                {[
+                  ...t.pendingMoves!.added.map((p) => `+ ${p.fullName}`),
+                  ...t.pendingMoves!.dropped.map((p) => `- ${p.fullName}`),
+                ].join(', ')}
+              </div>
+            ))}
+          </details>
+        )}
+
         {error && (
           <div className="mb-4 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
             <strong>Connection Error:</strong> {error}
@@ -876,9 +916,11 @@ export default function App() {
             )}
             {activeTab === 'streaming' && (
               <StreamingOptimizerView
-                data={data}
+                data={planningData ?? data}
                 teamId={activeTeamId}
                 streaming={streaming}
+                hideInjured={prefs.hideInjured ?? true}
+                onHideInjuredChange={(hideInjured) => setPrefs((prev) => ({ ...prev, hideInjured }))}
                 baseMatchup={baseMatchup}
                 stagedMatchup={matchup}
                 playoffReport={playoffReport}
@@ -901,7 +943,7 @@ export default function App() {
             )}
             {activeTab === 'trade' && (
               <TradeLabView
-                data={data}
+                data={planningData ?? data}
                 teamId={activeTeamId}
                 playoffReport={playoffReport}
                 onInspectPlayer={(pid) => setInspectedPlayerId(pid)}
@@ -909,7 +951,7 @@ export default function App() {
             )}
             {activeTab === 'playoffs' && (
               <PlayoffPlannerView
-                data={data}
+                data={planningData ?? data}
                 teamId={activeTeamId}
                 report={playoffReport}
               />
