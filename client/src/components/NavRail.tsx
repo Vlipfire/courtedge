@@ -14,42 +14,54 @@ interface Props<K extends string> {
   accent: 'orange' | 'emerald';
 }
 
-const ACCENT = {
-  orange: 'bg-[#FDF1EC] text-[#C84B24]',
-  emerald: 'bg-[#ECF7F1] text-[#1B6B4A]',
-};
-
-/** Floating pill dock on phones with clean bottom scrim, crisp white side rail on tablets and desktops. */
-export function NavRail<K extends string>({ items, active, onSelect, accent }: Props<K>) {
+/** Floating warm tonal pill dock on phones, serene editorial rail on tablets and desktops. */
+export function NavRail<K extends string>({ items, active, onSelect }: Props<K>) {
   return (
     <>
-      {/* Soft warm-paper bottom fade so scrolling card content never peeks awkwardly below the floating dock */}
+      {/* Ambient bottom fade matching the active parchment/dark canvas so rows never peek below the dock */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-24 bg-gradient-to-t from-[#F4F3EF] via-[#F4F3EF]/92 to-transparent md:hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-24 md:hidden"
+        style={{
+          background:
+            'linear-gradient(to top, var(--ce-bg) 42%, color-mix(in srgb, var(--ce-bg) 82%, transparent) 72%, transparent 100%)',
+        }}
       />
       <nav
         aria-label="Main"
-        className="nav-rail fixed inset-x-2.5 bottom-0 z-40 flex overflow-x-auto rounded-2xl bg-white/95 p-1 shadow-[0_10px_32px_-6px_rgba(15,23,42,0.18)] ring-1 ring-black/[0.08] backdrop-blur-xl md:inset-x-auto md:inset-y-0 md:left-0 md:w-22 md:flex-col md:gap-1 md:overflow-y-auto md:rounded-none md:border-r md:border-black/[0.06] md:bg-white md:px-1.5 md:shadow-[2px_0_16px_rgba(15,23,42,0.03)] md:ring-0"
+        className="nav-rail fixed inset-x-3 bottom-0 z-40 flex overflow-x-auto rounded-full p-1.5 shadow-[0_10px_30px_-8px_rgba(38,33,24,0.22)] backdrop-blur-xl md:inset-x-auto md:inset-y-0 md:left-0 md:w-22 md:flex-col md:gap-1 md:overflow-y-auto md:rounded-none md:px-1.5 md:shadow-none"
+        style={{
+          backgroundColor: 'var(--ce-surface-solid)',
+          border: '1px solid var(--ce-border)',
+        }}
       >
-        {items.map(({ key, label, icon: Icon }) => (
-          <button
-            key={key}
-            onClick={() => {
-              onSelect(key);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            aria-current={active === key ? 'page' : undefined}
-            className={`flex min-h-12 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] font-semibold transition-colors md:min-h-0 md:flex-none md:gap-1 md:px-1 md:py-2.5 md:text-xs ${
-              active === key
-                ? ACCENT[accent]
-                : 'text-[#5B616E] hover:bg-[#F6F5F0] hover:text-[#16181D]'
-            }`}
-          >
-            <Icon className="h-[19px] w-[19px]" />
-            <span>{label}</span>
-          </button>
-        ))}
+        {items.map(({ key, label, icon: Icon }) => {
+          const isActive = active === key;
+          return (
+            <button
+              key={key}
+              onClick={() => {
+                onSelect(key);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              aria-current={isActive ? 'page' : undefined}
+              className="flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-semibold transition-all md:min-h-0 md:flex-none md:gap-1 md:rounded-2xl md:px-1 md:py-2.5 md:text-xs"
+              style={
+                isActive
+                  ? {
+                      backgroundColor: 'var(--ce-accent-soft)',
+                      color: 'var(--ce-accent-ink)',
+                    }
+                  : {
+                      color: 'var(--ce-ink-secondary)',
+                    }
+              }
+            >
+              <Icon className="h-[18px] w-[18px]" />
+              <span>{label}</span>
+            </button>
+          );
+        })}
       </nav>
     </>
   );

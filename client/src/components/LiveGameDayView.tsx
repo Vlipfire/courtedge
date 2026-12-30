@@ -227,8 +227,8 @@ const Score: React.FC<{ side: LiveSide; name: string; pace: number | null; leadi
   right,
 }) => (
   <div className={`min-w-0 ${right ? 'text-right' : ''}`}>
-    <div className="truncate text-sm font-semibold text-[#3F4552]">{name}</div>
-    <div className={`text-4xl font-bold tabular-nums ${leading ? 'text-[#16181D]' : 'text-[#5B616E]'}`}>
+    <div className="ce-serif truncate text-base font-semibold text-[#3F4552]">{name}</div>
+    <div className={`ce-serif text-4xl font-bold tabular-nums ${leading ? 'text-[#16181D]' : 'text-[#5B616E]'}`}>
       {side.weekTotal.toFixed(1)}
     </div>
     <div className="text-sm text-[#5B616E] tabular-nums">

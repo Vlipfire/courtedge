@@ -6,12 +6,14 @@ import {
   ClipboardCheck,
   GitCompare,
   LayoutDashboard,
+  Moon,
   Newspaper,
   Radio,
   RefreshCw,
   Scale,
   Settings2,
   Sparkles,
+  Sun,
   Swords,
 } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -66,6 +68,13 @@ import {
 } from './native/espnNative';
 import { usePullToRefresh } from './native/usePullToRefresh';
 import { NflWorkspace } from './components/nfl/NflWorkspace';
+import {
+  applyAtmosphericTheme,
+  loadThemeMode,
+  pickAtmosphericPalette,
+  saveThemeMode,
+  type ThemeMode,
+} from './theme/atmosphericTheme';
 
 type SportKey = 'nba' | 'nfl';
 type TabKey = 'live' | 'news' | 'lineup' | 'command' | 'matchup' | 'planner' | 'streaming' | 'trade' | 'playoffs';
@@ -111,7 +120,16 @@ export default function App() {
       return 'nba';
     }
   });
+  const [themeMode, setThemeMode] = useState<ThemeMode>(loadThemeMode);
   const [prefs, setPrefs] = useState<UserPreferences>(loadPrefs);
+
+  const toggleThemeMode = () => {
+    setThemeMode((prev) => {
+      const next: ThemeMode = prev === 'light' ? 'dark' : 'light';
+      saveThemeMode(next);
+      return next;
+    });
+  };
 
   useEffect(() => {
     try {
@@ -122,24 +140,32 @@ export default function App() {
   }, [sport]);
 
   const sportSwitcher = (
-    <div className="flex shrink-0 rounded-full bg-white p-0.5 text-xs font-bold shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-1 ring-black/[0.07]">
+    <div
+      className="flex shrink-0 rounded-full p-0.5 text-xs font-semibold shadow-2xs"
+      style={{
+        backgroundColor: 'var(--ce-surface-solid)',
+        border: '1px solid var(--ce-border)',
+      }}
+    >
       <button
         onClick={() => setSport('nba')}
-        className={`whitespace-nowrap rounded-full px-3 py-1.5 transition-all ${
+        className="whitespace-nowrap rounded-full px-3 py-1.5 transition-all"
+        style={
           sport === 'nba'
-            ? 'bg-[#C84B24] text-white shadow-xs'
-            : 'text-[#5B616E] hover:text-[#16181D]'
-        }`}
+            ? { backgroundColor: 'var(--ce-accent)', color: themeMode === 'dark' ? '#191611' : '#FFFCF4' }
+            : { color: 'var(--ce-ink-secondary)' }
+        }
       >
         🏀 NBA
       </button>
       <button
         onClick={() => setSport('nfl')}
-        className={`whitespace-nowrap rounded-full px-3 py-1.5 transition-all ${
+        className="whitespace-nowrap rounded-full px-3 py-1.5 transition-all"
+        style={
           sport === 'nfl'
-            ? 'bg-[#1B6B4A] text-white shadow-xs'
-            : 'text-[#5B616E] hover:text-[#16181D]'
-        }`}
+            ? { backgroundColor: 'var(--ce-accent)', color: themeMode === 'dark' ? '#191611' : '#FFFCF4' }
+            : { color: 'var(--ce-ink-secondary)' }
+        }
       >
         🏈 NFL
       </button>
@@ -608,39 +634,68 @@ export default function App() {
     .find((t) => t.id === me?.teamId)
     ?.roster.find((p) => p.id === espnMove?.dropPlayerId);
 
+  const activeTeamName = data?.teams.find((t) => t.id === activeTeamId)?.name;
+
+  useEffect(() => {
+    if (sport !== 'nba') return;
+    applyAtmosphericTheme(pickAtmosphericPalette('nba', activeTeamName ?? activeTeamId), themeMode);
+  }, [sport, activeTeamName, activeTeamId, themeMode]);
+
   if (sport === 'nfl') {
-    return <NflWorkspace sportSwitcher={sportSwitcher} />;
+    return (
+      <NflWorkspace
+        sportSwitcher={sportSwitcher}
+        themeMode={themeMode}
+        onToggleTheme={toggleThemeMode}
+      />
+    );
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F3EF] text-[#16181D] md:pl-22">
+    <div className="ce-ambient-shell min-h-screen md:pl-22">
       <NavRail items={NAV_ITEMS} active={activeTab} onSelect={setActiveTab} accent="orange" />
       {pull > 0 && (
         <div className="pointer-events-none fixed inset-x-0 top-24 z-50 flex justify-center">
           <RefreshCw
-            className={`h-9 w-9 rounded-full bg-white p-2 shadow-md ring-1 ring-black/[0.06] ${pull === 1 ? 'text-[#C84B24]' : 'text-[#5B616E]'}`}
-            style={{ transform: `rotate(${pull * 270}deg)` }}
+            className="h-9 w-9 rounded-full p-2 shadow-md"
+            style={{
+              backgroundColor: 'var(--ce-surface-solid)',
+              color: pull === 1 ? 'var(--ce-accent)' : 'var(--ce-ink-secondary)',
+              transform: `rotate(${pull * 270}deg)`,
+            }}
           />
         </div>
       )}
       {/* Top Bar */}
-      <header className="safe-top sticky top-0 z-30 border-b border-black/[0.06] bg-[#F4F3EF]/88 backdrop-blur-xl">
+      <header
+        className="safe-top sticky top-0 z-30 backdrop-blur-xl"
+        style={{
+          backgroundColor: 'color-mix(in srgb, var(--ce-wash-top) 78%, transparent)',
+          borderBottom: '1px solid var(--ce-border)',
+        }}
+      >
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-3 py-2.5 md:gap-3 md:px-5 md:py-3">
           <div className="flex items-center gap-3">
             {sportSwitcher}
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-extrabold tracking-tight text-[#16181D]">
+                <h1 className="ce-serif text-lg font-bold tracking-tight text-[var(--ce-ink)]">
                   CourtEdge
                 </h1>
                 {data && (
-                  <span className="rounded-full bg-[#FDF1EC] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#9A3412]">
+                  <span
+                    className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
+                    style={{
+                      backgroundColor: 'var(--ce-accent-soft)',
+                      color: 'var(--ce-accent-ink)',
+                    }}
+                  >
                     {data.settings.scoringFormat.replace(/_/g, ' ')}
                   </span>
                 )}
               </div>
               {data && (
-                <div className="text-xs text-[#5B616E]">
+                <div className="text-xs text-[var(--ce-ink-secondary)]">
                   {data.settings.name} · #{data.leagueId} · Wk {data.currentMatchupPeriod}
                 </div>
               )}
@@ -663,7 +718,12 @@ export default function App() {
                   setDailyLineupOverrides({});
                   setExtraWhatIfAddIds([]);
                 }}
-                className="min-h-11 min-w-0 flex-1 rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-semibold text-[#16181D] shadow-2xs md:min-h-0 md:flex-none focus:border-[#C84B24] focus:outline-none"
+                className="min-h-11 min-w-0 flex-1 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-2xs md:min-h-0 md:flex-none focus:outline-none"
+                style={{
+                  backgroundColor: 'var(--ce-surface-solid)',
+                  color: 'var(--ce-ink)',
+                  border: '1px solid var(--ce-border)',
+                }}
               >
                 {data.teams.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -675,15 +735,32 @@ export default function App() {
 
             {/* API Call Budget Badge */}
             <div
-              className="hidden items-center gap-1.5 rounded-full border border-black/[0.07] bg-white px-3 py-1.5 text-[11px] font-medium text-[#5B616E] shadow-2xs tabular-nums md:flex"
+              className="hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium shadow-2xs tabular-nums md:flex"
+              style={{
+                backgroundColor: 'var(--ce-surface-solid)',
+                color: 'var(--ce-ink-secondary)',
+                border: '1px solid var(--ce-border)',
+              }}
               title="ESPN requests since launch, not counting the Live tab"
             >
-              <Activity className="h-3.5 w-3.5 text-[#1B6B4A]" />
+              <Activity className="h-3.5 w-3.5" style={{ color: 'var(--ce-accent)' }} />
               <span>API: {apiCalls}</span>
-              {data && (
-                <span className="uppercase text-[#5B616E]">· {data.source}</span>
-              )}
+              {data && <span className="uppercase opacity-75">· {data.source}</span>}
             </div>
+
+            <button
+              onClick={toggleThemeMode}
+              aria-label={themeMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={themeMode === 'dark' ? 'Light mode' : 'Dark mode'}
+              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full p-2 shadow-2xs transition-opacity hover:opacity-80 md:min-h-0 md:min-w-0"
+              style={{
+                backgroundColor: 'var(--ce-surface-solid)',
+                color: 'var(--ce-ink)',
+                border: '1px solid var(--ce-border)',
+              }}
+            >
+              {themeMode === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            </button>
 
             <button
               onClick={() =>
@@ -691,7 +768,12 @@ export default function App() {
               }
               disabled={loading}
               aria-label="Refresh"
-              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-semibold text-[#2D3139] shadow-2xs hover:bg-[#F6F5F0] hover:text-[#C84B24] disabled:opacity-50 md:min-h-0 md:min-w-0"
+              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold shadow-2xs disabled:opacity-50 md:min-h-0 md:min-w-0"
+              style={{
+                backgroundColor: 'var(--ce-surface-solid)',
+                color: 'var(--ce-ink)',
+                border: '1px solid var(--ce-border)',
+              }}
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden md:inline">Refresh</span>
@@ -700,7 +782,12 @@ export default function App() {
             <button
               onClick={() => setCompareOpen(true)}
               aria-label="Compare players"
-              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-semibold text-[#2557A7] shadow-2xs hover:bg-[#EEF4FC] md:min-h-0 md:min-w-0"
+              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold shadow-2xs md:min-h-0 md:min-w-0"
+              style={{
+                backgroundColor: 'var(--ce-surface-solid)',
+                color: 'var(--ce-accent-ink)',
+                border: '1px solid var(--ce-border)',
+              }}
             >
               <GitCompare className="h-3.5 w-3.5" />
               <span className="hidden md:inline">Compare ({comparePlayerIds.length})</span>
@@ -710,7 +797,12 @@ export default function App() {
             <button
               onClick={() => setConnectOpen(true)}
               aria-label="League settings"
-              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-semibold text-[#2D3139] shadow-2xs hover:bg-[#F6F5F0] hover:text-[#C84B24] md:min-h-0 md:min-w-0"
+              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold shadow-2xs md:min-h-0 md:min-w-0"
+              style={{
+                backgroundColor: 'var(--ce-surface-solid)',
+                color: 'var(--ce-ink)',
+                border: '1px solid var(--ce-border)',
+              }}
             >
               <Settings2 className="h-3.5 w-3.5" />
               <span className="hidden md:inline">League</span>
@@ -799,6 +891,7 @@ export default function App() {
             activeKey={activeTab}
             onSelect={setActiveTab}
             accent="orange"
+            subtitle={activeTeamName}
           >
             {activeTab === 'command' && (
               <CommandCenterView

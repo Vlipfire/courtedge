@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: 'com.courtedge.tablet',
   appName: 'CourtEdge',
   webDir: 'dist-web',
-  backgroundColor: '#F4F3EF',
+  backgroundColor: '#F4EFE1',
   android: {
     path: 'android',
   },

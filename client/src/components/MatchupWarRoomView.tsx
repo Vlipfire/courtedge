@@ -19,6 +19,7 @@ import type {
   NormalizedLeagueData,
   SeasonSimulationResult,
 } from '../../../shared/src/types';
+import { WavyProgressBar } from './WavyProgressBar';
 
 interface Props {
   data: NormalizedLeagueData;
@@ -127,22 +128,13 @@ export const MatchupWarRoomView: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Win Probability Progress Bar */}
+        {/* Win Probability Wavy Progress Bar */}
         <div className="mt-4">
-          <div className="flex justify-between text-xs text-[#5B616E] tabular-nums">
-            <span>{myTeam.abbrev} ({winPct}%)</span>
-            <span>{oppTeam?.abbrev ?? 'OPP'} ({lossPct}%)</span>
-          </div>
-          <div className="mt-1.5 flex h-2.5 w-full overflow-hidden rounded-full bg-[#EFECE5]">
-            <div
-              className="bg-[#1B6B4A] transition-all duration-300"
-              style={{ width: `${winPct}%` }}
-            />
-            <div
-              className="bg-[#C62839] transition-all duration-300"
-              style={{ width: `${lossPct}%` }}
-            />
-          </div>
+          <WavyProgressBar
+            percent={winPct}
+            leftLabel={`${myTeam.abbrev} (${winPct}%)`}
+            rightLabel={`${oppTeam?.abbrev ?? 'OPP'} (${lossPct}%)`}
+          />
         </div>
 
         {/* Transparent Actual vs Unplayed Today vs Future Breakdown */}

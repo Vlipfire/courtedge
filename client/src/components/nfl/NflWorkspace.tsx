@@ -2,11 +2,13 @@ import {
   Activity,
   Compass,
   LayoutDashboard,
+  Moon,
   Newspaper,
   RefreshCw,
   Scale,
   Settings2,
   Sparkles,
+  Sun,
   Swords,
 } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -47,6 +49,11 @@ import { NflNewsView } from './NflNewsView';
 import { NflPlayerInspectorModal } from './NflPlayerInspectorModal';
 import { NflTradeLabView } from './NflTradeLabView';
 import { NflWaiverView } from './NflWaiverView';
+import {
+  applyAtmosphericTheme,
+  pickAtmosphericPalette,
+  type ThemeMode,
+} from '../../theme/atmosphericTheme';
 
 type NflTab = 'command' | 'news' | 'audit' | 'trade' | 'matchup' | 'waiver';
 
@@ -81,9 +88,15 @@ function loadNflPrefs(): NflUserPreferences {
 
 interface Props {
   sportSwitcher: React.ReactNode;
+  themeMode: ThemeMode;
+  onToggleTheme: () => void;
 }
 
-export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
+export const NflWorkspace: React.FC<Props> = ({
+  sportSwitcher,
+  themeMode,
+  onToggleTheme,
+}) => {
   const [prefs, setPrefs] = useState<NflUserPreferences>(loadNflPrefs);
   const [activeTab, setActiveTab] = useState<NflTab>('command');
   const [rawData, setRawData] = useState<NflNormalizedLeagueData | null>(null);
@@ -263,31 +276,58 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
     [data, activeRosterId]
   );
 
+  const activeTeamName = data?.teams.find((t) => t.rosterId === activeRosterId)?.teamName;
+
+  useEffect(() => {
+    applyAtmosphericTheme(
+      pickAtmosphericPalette('nfl', activeTeamName ?? activeRosterId),
+      themeMode
+    );
+  }, [activeTeamName, activeRosterId, themeMode]);
+
   return (
-    <div className="min-h-screen bg-[#F4F3EF] text-[#16181D] md:pl-22">
+    <div className="ce-ambient-shell min-h-screen md:pl-22">
       <NavRail items={NFL_NAV_ITEMS} active={activeTab} onSelect={setActiveTab} accent="emerald" />
-      <header className="safe-top sticky top-0 z-30 border-b border-black/[0.06] bg-[#F4F3EF]/88 backdrop-blur-xl">
+      <header
+        className="safe-top sticky top-0 z-30 backdrop-blur-xl"
+        style={{
+          backgroundColor: 'color-mix(in srgb, var(--ce-wash-top) 78%, transparent)',
+          borderBottom: '1px solid var(--ce-border)',
+        }}
+      >
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-3 py-2.5 md:gap-3 md:px-5 md:py-3">
           <div className="flex items-center gap-3">
             {sportSwitcher}
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-extrabold tracking-tight text-[#16181D]">
+                <h1 className="ce-serif text-lg font-bold tracking-tight text-[var(--ce-ink)]">
                   GridironEdge
                 </h1>
                 {data && (
-                  <span className="whitespace-nowrap rounded-full bg-[#ECF7F1] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#145339]">
+                  <span
+                    className="whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
+                    style={{
+                      backgroundColor: 'var(--ce-accent-soft)',
+                      color: 'var(--ce-accent-ink)',
+                    }}
+                  >
                     {data.mode} · {data.platform.toUpperCase()}
                   </span>
                 )}
               </div>
               {data && (
-                <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-[#5B616E]">
+                <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-[var(--ce-ink-secondary)]">
                   <span>
                     {data.name} · Wk {data.currentWeek}
                     {data.tePremium > 0 ? ` · ${1 + data.tePremium}PPR TEP` : ''}
                   </span>
-                  <span className="hidden rounded-full bg-[#ECF7F1] px-2 py-0.5 text-[10px] font-semibold text-[#145339] md:inline">
+                  <span
+                    className="hidden rounded-full px-2 py-0.5 text-[10px] font-semibold md:inline"
+                    style={{
+                      backgroundColor: 'var(--ce-accent-soft)',
+                      color: 'var(--ce-accent-ink)',
+                    }}
+                  >
                     Values:{' '}
                     {data.valuationSource === 'custom'
                       ? 'Custom CSV'
@@ -295,7 +335,14 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
                         ? 'FantasyCalc'
                         : 'Model'}
                   </span>
-                  <span className="hidden rounded-full bg-[#EEF4FC] px-2 py-0.5 text-[10px] font-semibold text-[#1E40AF] md:inline">
+                  <span
+                    className="hidden rounded-full px-2 py-0.5 text-[10px] font-semibold md:inline"
+                    style={{
+                      backgroundColor: 'var(--ce-surface-solid)',
+                      color: 'var(--ce-ink-secondary)',
+                      border: '1px solid var(--ce-border)',
+                    }}
+                  >
                     Scoring:{' '}
                     {data.scoringSource === 'sleeper-exact'
                       ? 'Sleeper Exact'
@@ -310,24 +357,32 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
 
           <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">
             {/* Dynasty / Redraft Lens Switch */}
-            <div className="flex rounded-full bg-white p-0.5 text-[11px] font-bold shadow-2xs ring-1 ring-black/[0.07]">
+            <div
+              className="flex rounded-full p-0.5 text-[11px] font-semibold shadow-2xs"
+              style={{
+                backgroundColor: 'var(--ce-surface-solid)',
+                border: '1px solid var(--ce-border)',
+              }}
+            >
               <button
                 onClick={() => setPrefs((p) => ({ ...p, lens: 'DYNASTY' }))}
-                className={`rounded-full px-2.5 py-1 transition-all ${
+                className="rounded-full px-2.5 py-1 transition-all"
+                style={
                   prefs.lens === 'DYNASTY'
-                    ? 'bg-[#1B6B4A] text-white shadow-2xs'
-                    : 'text-[#5B616E] hover:text-[#16181D]'
-                }`}
+                    ? { backgroundColor: 'var(--ce-accent)', color: themeMode === 'dark' ? '#131915' : '#FFFCF4' }
+                    : { color: 'var(--ce-ink-secondary)' }
+                }
               >
                 Dynasty
               </button>
               <button
                 onClick={() => setPrefs((p) => ({ ...p, lens: 'REDRAFT' }))}
-                className={`rounded-full px-2.5 py-1 transition-all ${
+                className="rounded-full px-2.5 py-1 transition-all"
+                style={
                   prefs.lens === 'REDRAFT'
-                    ? 'bg-[#A16207] text-white shadow-2xs'
-                    : 'text-[#5B616E] hover:text-[#16181D]'
-                }`}
+                    ? { backgroundColor: 'var(--ce-accent)', color: themeMode === 'dark' ? '#131915' : '#FFFCF4' }
+                    : { color: 'var(--ce-ink-secondary)' }
+                }
               >
                 Redraft
               </button>
@@ -343,7 +398,12 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
                     selectedRosterId: Number(e.target.value),
                   }))
                 }
-                className="min-h-11 min-w-0 flex-1 rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-semibold text-[#16181D] shadow-2xs md:min-h-0 md:flex-none focus:border-[#1B6B4A] focus:outline-none"
+                className="min-h-11 min-w-0 flex-1 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-2xs md:min-h-0 md:flex-none focus:outline-none"
+                style={{
+                  backgroundColor: 'var(--ce-surface-solid)',
+                  color: 'var(--ce-ink)',
+                  border: '1px solid var(--ce-border)',
+                }}
               >
                 {data.teams.map((t) => (
                   <option key={t.rosterId} value={t.rosterId}>
@@ -353,11 +413,32 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
               </select>
             )}
 
-            <div className="hidden items-center gap-1.5 rounded-full border border-black/[0.07] bg-white px-3 py-1.5 text-[11px] font-medium text-[#5B616E] shadow-2xs tabular-nums md:flex">
-              <Activity className="h-3.5 w-3.5 text-[#1B6B4A]" />
+            <div
+              className="hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium shadow-2xs tabular-nums md:flex"
+              style={{
+                backgroundColor: 'var(--ce-surface-solid)',
+                color: 'var(--ce-ink-secondary)',
+                border: '1px solid var(--ce-border)',
+              }}
+            >
+              <Activity className="h-3.5 w-3.5" style={{ color: 'var(--ce-accent)' }} />
               <span>API: {apiCalls}</span>
-              {data && <span className="uppercase text-[#5B616E]">· {data.source}</span>}
+              {data && <span className="uppercase opacity-75">· {data.source}</span>}
             </div>
+
+            <button
+              onClick={onToggleTheme}
+              aria-label={themeMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={themeMode === 'dark' ? 'Light mode' : 'Dark mode'}
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-full p-2 shadow-2xs transition-opacity hover:opacity-80 md:min-h-0 md:min-w-0"
+              style={{
+                backgroundColor: 'var(--ce-surface-solid)',
+                color: 'var(--ce-ink)',
+                border: '1px solid var(--ce-border)',
+              }}
+            >
+              {themeMode === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            </button>
 
             <button
               onClick={() =>
@@ -371,7 +452,12 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
               }
               disabled={loading}
               aria-label="Refresh"
-              className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-semibold text-[#2D3139] shadow-2xs hover:bg-[#F6F5F0] hover:text-[#1B6B4A] md:min-h-0 md:min-w-0"
+              className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold shadow-2xs md:min-h-0 md:min-w-0"
+              style={{
+                backgroundColor: 'var(--ce-surface-solid)',
+                color: 'var(--ce-ink)',
+                border: '1px solid var(--ce-border)',
+              }}
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden md:inline">Refresh</span>
@@ -380,7 +466,12 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
             <button
               onClick={() => setConnectOpen(true)}
               aria-label="League settings"
-              className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-semibold text-[#2D3139] shadow-2xs hover:bg-[#F6F5F0] hover:text-[#1B6B4A] md:min-h-0 md:min-w-0"
+              className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold shadow-2xs md:min-h-0 md:min-w-0"
+              style={{
+                backgroundColor: 'var(--ce-surface-solid)',
+                color: 'var(--ce-ink)',
+                border: '1px solid var(--ce-border)',
+              }}
             >
               <Settings2 className="h-3.5 w-3.5" />
               <span className="hidden md:inline">League</span>
@@ -414,6 +505,7 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
             activeKey={activeTab}
             onSelect={setActiveTab}
             accent="emerald"
+            subtitle={activeTeamName}
           >
             {activeTab === 'command' && (
               <NflCommandCenterView

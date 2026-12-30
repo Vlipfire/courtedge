@@ -6,6 +6,7 @@ import type {
   NflNormalizedPlayer,
 } from '../../../../shared/src/nfl/nflTypes';
 import type { InjuryOverride } from '../../../../shared/src/types';
+import { WavyProgressBar } from '../WavyProgressBar';
 
 interface Props {
   data: NflNormalizedLeagueData;
@@ -47,7 +48,7 @@ export const NflMatchupView: React.FC<Props> = ({
               <div className="text-xs font-semibold uppercase tracking-wider text-[#5B616E]">
                 Week {matchup.week} · 1,000-Trial Monte Carlo Simulator
               </div>
-              <h2 className="text-lg font-bold text-[#16181D]">
+              <h2 className="ce-serif text-xl font-bold text-[#16181D]">
                 {myTeam.teamName} <span className="text-[#5B616E]">vs</span>{' '}
                 {matchup.oppTeamName}
               </h2>
@@ -88,14 +89,11 @@ export const NflMatchupView: React.FC<Props> = ({
 
         {!matchup.isBye && (
           <div className="mt-4">
-            <div className="flex justify-between text-xs text-[#5B616E] tabular-nums">
-              <span>{myTeam.teamName} ({winPct}%)</span>
-              <span>{matchup.oppTeamName} ({lossPct}%)</span>
-            </div>
-            <div className="mt-1.5 flex h-2.5 w-full overflow-hidden rounded-full bg-[#EFECE5]">
-              <div className="bg-[#1B6B4A]" style={{ width: `${winPct}%` }} />
-              <div className="bg-[#C62839]" style={{ width: `${lossPct}%` }} />
-            </div>
+            <WavyProgressBar
+              percent={winPct}
+              leftLabel={`${myTeam.teamName} (${winPct}%)`}
+              rightLabel={`${matchup.oppTeamName} (${lossPct}%)`}
+            />
           </div>
         )}
       </div>

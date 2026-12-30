@@ -7,6 +7,7 @@ interface Props<K extends string> {
   activeKey: K;
   onSelect: (key: K) => void;
   accent: 'orange' | 'emerald';
+  subtitle?: string;
   children: React.ReactNode;
 }
 
@@ -33,16 +34,16 @@ function isInsideInteractiveOrHorizontalScroll(target: EventTarget | null): bool
 }
 
 /**
- * Frames each tab view as a physical card in a stacked deck:
- * - Peeking card edges above and below the active surface for tangible depth
- * - Horizontal swipe gestures (with vertical-scroll & table-scroll protection)
- * - Snappy spring slide + 2°–4° tilt exit while the next card scales 0.95 -> 1.0 into focus
+ * Unabridged-inspired Atmospheric Stacked Card Deck:
+ * - Subtle peeking parchment/tonal card edges above and below
+ * - Feathered ambient top tint inside the active card (cover-to-page dissolve)
+ * - Editorial serif card title + horizontal swipe gestures with spring tilt physics
  */
 export function CardDeck<K extends string>({
   items,
   activeKey,
   onSelect,
-  accent,
+  subtitle,
   children,
 }: Props<K>) {
   const activeIdx = Math.max(
@@ -72,7 +73,6 @@ export function CardDeck<K extends string>({
     blocked: boolean;
   } | null>(null);
 
-  // Trigger card-deck transition whenever activeKey changes (via swipe OR bottom nav tap)
   useEffect(() => {
     if (prevKeyRef.current !== activeKey) {
       const dir: 'left' | 'right' = activeIdx >= prevIdxRef.current ? 'left' : 'right';
@@ -136,7 +136,7 @@ export function CardDeck<K extends string>({
       return;
     }
     const elapsed = Math.max(1, Date.now() - st.t0);
-    const velocity = Math.abs(dragX) / elapsed; // px/ms
+    const velocity = Math.abs(dragX) / elapsed;
     const shouldFlick = Math.abs(dragX) >= 64 || (Math.abs(dragX) >= 28 && velocity >= 0.42);
 
     setDragging(false);
@@ -158,8 +158,6 @@ export function CardDeck<K extends string>({
   const peek1Scale = 0.972 + dragProgress * 0.023;
   const peek1Lift = 6 - dragProgress * 5;
   const peek2Scale = 0.946 + dragProgress * 0.02;
-  const accentText = accent === 'orange' ? 'text-[#C84B24]' : 'text-[#1B6B4A]';
-  const accentDot = accent === 'orange' ? 'bg-[#C84B24]' : 'bg-[#1B6B4A]';
 
   return (
     <div
@@ -169,19 +167,23 @@ export function CardDeck<K extends string>({
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchEnd}
     >
-      {/* Stacked Deck Visual Depth: 2 subtle inset peeking cards behind the top edge */}
+      {/* Stacked Deck Visual Depth: 2 subtle warm peeking cards behind the top edge */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-7 top-0 h-14 rounded-t-[20px] border border-black/[0.06] bg-[#EAE7DF]/85 shadow-xs"
+        className="pointer-events-none absolute inset-x-7 top-0 h-14 rounded-t-[22px] opacity-65"
         style={{
+          backgroundColor: 'var(--ce-well)',
+          border: '1px solid var(--ce-border)',
           transform: `scale(${peek2Scale.toFixed(4)})`,
           transition: dragging ? 'none' : 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-3.5 top-1.5 h-16 rounded-t-[22px] border border-black/[0.07] bg-[#F7F6F1] shadow-[0_-1px_6px_rgba(15,23,42,0.04)]"
+        className="pointer-events-none absolute inset-x-3.5 top-1.5 h-16 rounded-t-[24px] opacity-90 shadow-xs"
         style={{
+          backgroundColor: 'var(--ce-surface-solid)',
+          border: '1px solid var(--ce-border)',
           transform: `translate3d(0, ${peek1Lift.toFixed(1)}px, 0) scale(${peek1Scale.toFixed(4)})`,
           transition: dragging ? 'none' : 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
@@ -192,84 +194,115 @@ export function CardDeck<K extends string>({
         <div
           key={transition.id}
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 top-3.5 z-20 h-44 rounded-[22px] border border-black/[0.08] bg-white/95 p-4 shadow-[0_14px_34px_-12px_rgba(15,23,42,0.18)] md:top-4 ${
+          className={`pointer-events-none absolute inset-x-0 top-3.5 z-20 h-44 rounded-[24px] p-5 shadow-[0_18px_38px_-14px_rgba(38,33,24,0.22)] md:top-4 ${
             transition.dir === 'left' ? 'ce-deck-fly-left' : 'ce-deck-fly-right'
           }`}
+          style={{
+            backgroundColor: 'var(--ce-surface-solid)',
+            border: '1px solid var(--ce-border)',
+          }}
         >
-          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#5B616E]">
-            <span>{transition.exitingLabel}</span>
-            <span className={`h-1.5 w-8 rounded-full ${accentDot} opacity-40`} />
+          <div className="flex items-center justify-between">
+            <span className="ce-serif text-lg font-semibold text-[var(--ce-ink)]">
+              {transition.exitingLabel}
+            </span>
+            <span
+              className="h-1.5 w-8 rounded-full opacity-50"
+              style={{ backgroundColor: 'var(--ce-accent)' }}
+            />
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-2.5 opacity-45">
-            <div className="h-14 rounded-xl bg-[#F4F3EF]" />
-            <div className="h-14 rounded-xl bg-[#F4F3EF]" />
+          <div className="mt-3 grid grid-cols-2 gap-3 opacity-45">
+            <div className="h-14 rounded-2xl" style={{ backgroundColor: 'var(--ce-well)' }} />
+            <div className="h-14 rounded-2xl" style={{ backgroundColor: 'var(--ce-well)' }} />
           </div>
         </div>
       )}
 
-      {/* Active Physical Card Container */}
+      {/* Active Physical Deck Card with Unabridged-style feathered atmospheric top wash */}
       <div
         key={String(activeKey)}
-        className={`relative z-10 overflow-hidden rounded-[22px] border border-black/[0.08] bg-[#FAF9F6] shadow-[0_2px_4px_rgba(15,23,42,0.04),0_14px_34px_-14px_rgba(15,23,42,0.14)] ${
+        className={`relative z-10 overflow-hidden rounded-[24px] shadow-[0_2px_6px_rgba(38,33,24,0.04),0_18px_40px_-18px_rgba(38,33,24,0.16)] ${
           transition ? 'ce-deck-rise' : ''
         }`}
-        style={
-          dragX !== 0 || dragging
+        style={{
+          backgroundColor: 'var(--ce-surface-solid)',
+          border: '1px solid var(--ce-border)',
+          ...(dragX !== 0 || dragging
             ? {
                 transform: `translate3d(${dragX}px, 0, 0) rotate(${tiltDeg.toFixed(2)}deg)`,
                 transition: dragging ? 'none' : 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)',
               }
-            : undefined
-        }
+            : {}),
+        }}
       >
-        {/* Subtle Card-Deck Top Bar: swipe handle + adjacent card cues */}
-        <div className="flex items-center justify-between border-b border-black/[0.05] bg-white/75 px-3.5 py-2 md:px-5">
-          <button
-            type="button"
-            disabled={!prevItem}
-            onClick={() => prevItem && onSelect(prevItem.key)}
-            className="flex min-w-0 items-center gap-0.5 text-[11px] font-semibold text-[#5B616E] transition-colors hover:text-[#16181D] disabled:invisible"
-            aria-label={prevItem ? `Previous card: ${prevItem.label}` : undefined}
-          >
-            <ChevronLeft className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">{prevItem?.label}</span>
-          </button>
+        {/* Feathered ambient tint dissolving smoothly into the card surface */}
+        <div
+          className="px-4 pb-3 pt-2.5 md:px-6 md:pb-3.5 md:pt-3"
+          style={{
+            background:
+              'linear-gradient(180deg, color-mix(in srgb, var(--ce-wash-top) 55%, var(--ce-surface-solid)) 0%, var(--ce-surface-solid) 100%)',
+            borderBottom: '1px solid var(--ce-border)',
+          }}
+        >
+          <div className="mx-auto mb-2 h-1 w-9 rounded-full bg-black/[0.12] md:hidden" />
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              disabled={!prevItem}
+              onClick={() => prevItem && onSelect(prevItem.key)}
+              className="flex min-w-0 items-center gap-0.5 text-xs font-medium text-[var(--ce-ink-secondary)] transition-opacity hover:opacity-100 disabled:invisible"
+              aria-label={prevItem ? `Previous card: ${prevItem.label}` : undefined}
+            >
+              <ChevronLeft className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{prevItem?.label}</span>
+            </button>
 
-          <div className="flex flex-col items-center gap-1">
-            <span className="h-1 w-8 rounded-full bg-black/[0.12] md:hidden" />
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#16181D]">
-              <span className={`h-1.5 w-1.5 rounded-full ${accentDot}`} />
-              <span>{activeItem?.label}</span>
-              <span className={`tabular-nums text-[10px] font-semibold ${accentText}`}>
-                {activeIdx + 1}/{items.length}
-              </span>
+            <div className="text-center">
+              <div className="ce-serif text-lg font-semibold leading-tight text-[var(--ce-ink)] md:text-xl">
+                {activeItem?.label}
+              </div>
+              <div className="mt-0.5 text-[10px] font-medium tracking-wide text-[var(--ce-ink-secondary)] tabular-nums">
+                {subtitle ? `${subtitle} · ` : ''}Card {activeIdx + 1} of {items.length}
+              </div>
             </div>
-          </div>
 
-          <button
-            type="button"
-            disabled={!nextItem}
-            onClick={() => nextItem && onSelect(nextItem.key)}
-            className="flex min-w-0 items-center gap-0.5 text-[11px] font-semibold text-[#5B616E] transition-colors hover:text-[#16181D] disabled:invisible"
-            aria-label={nextItem ? `Next card: ${nextItem.label}` : undefined}
-          >
-            <span className="truncate">{nextItem?.label}</span>
-            <ChevronRight className="h-3.5 w-3.5 shrink-0" />
-          </button>
+            <button
+              type="button"
+              disabled={!nextItem}
+              onClick={() => nextItem && onSelect(nextItem.key)}
+              className="flex min-w-0 items-center gap-0.5 text-xs font-medium text-[var(--ce-ink-secondary)] transition-opacity hover:opacity-100 disabled:invisible"
+              aria-label={nextItem ? `Next card: ${nextItem.label}` : undefined}
+            >
+              <span className="truncate">{nextItem?.label}</span>
+              <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+            </button>
+          </div>
         </div>
 
-        {/* Scroll-safe Card Body with generous bottom padding so rows never clip under the nav pill */}
-        <div className="p-3 pb-10 sm:p-4 sm:pb-10 md:p-5 md:pb-7">{children}</div>
+        {/* Scroll-safe Card Body with generous bottom padding */}
+        <div className="p-3.5 pb-12 sm:p-4 sm:pb-12 md:p-6 md:pb-8">{children}</div>
       </div>
 
       {/* Subtle Bottom Peeking Stack Edges */}
       <div
         aria-hidden="true"
-        className="pointer-events-none mx-4 h-2 rounded-b-2xl border-x border-b border-black/[0.06] bg-[#F2F0EA]"
+        className="pointer-events-none mx-4 h-2 rounded-b-2xl opacity-85"
+        style={{
+          backgroundColor: 'var(--ce-surface-solid)',
+          borderLeft: '1px solid var(--ce-border)',
+          borderRight: '1px solid var(--ce-border)',
+          borderBottom: '1px solid var(--ce-border)',
+        }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none mx-8 h-1.5 rounded-b-2xl border-x border-b border-black/[0.05] bg-[#E8E5DC]/80"
+        className="pointer-events-none mx-8 h-1.5 rounded-b-2xl opacity-60"
+        style={{
+          backgroundColor: 'var(--ce-well)',
+          borderLeft: '1px solid var(--ce-border)',
+          borderRight: '1px solid var(--ce-border)',
+          borderBottom: '1px solid var(--ce-border)',
+        }}
       />
     </div>
   );
