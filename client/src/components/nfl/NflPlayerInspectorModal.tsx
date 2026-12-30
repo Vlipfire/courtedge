@@ -49,51 +49,51 @@ export const NflPlayerInspectorModal: React.FC<Props> = ({
   const byeWeek = NFL_TEAM_BYE_WEEK[player.team];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-700 bg-[#121824] p-4 shadow-2xl md:p-5">
-        <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#16181D]/45 p-4 backdrop-blur-xs">
+      <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto ce-card p-4 shadow-2xl md:p-5">
+        <div className="flex items-start justify-between gap-3 border-b border-black/[0.08] pb-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-xl font-extrabold text-slate-100">
+              <h2 className="text-xl font-extrabold text-[#16181D]">
                 {player.fullName}
               </h2>
-              <span className="rounded bg-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-300">
+              <span className="rounded bg-[#ECF7F1] px-2 py-0.5 text-xs font-bold text-[#1B6B4A]">
                 {player.position} · {player.team}
               </span>
-              <span className="rounded bg-slate-800 px-2 py-0.5 text-xs font-semibold text-slate-300">
+              <span className="rounded bg-[#EFECE5] px-2 py-0.5 text-xs font-semibold text-[#3F4552]">
                 {player.ageCurveTier} ({player.age ?? '?'}y)
               </span>
               {byeWeek && (
-                <span className="text-xs text-slate-400">Bye Wk {byeWeek}</span>
+                <span className="text-xs text-[#5B616E]">Bye Wk {byeWeek}</span>
               )}
             </div>
-            <div className="mt-1.5 flex flex-wrap gap-3 text-xs tabular-nums text-slate-300">
+            <div className="mt-1.5 flex flex-wrap gap-3 text-xs tabular-nums text-[#3F4552]">
               <span>
-                Dynasty: <strong className="text-emerald-400">{player.dynastyValue.toLocaleString()}</strong> (#{player.rankDynasty})
+                Dynasty: <strong className="text-[#1B6B4A]">{player.dynastyValue.toLocaleString()}</strong> (#{player.rankDynasty})
               </span>
               <span>
-                Win-Now: <strong className="text-amber-300">{player.winNowValue}</strong> (#{player.rankRedraft})
+                Win-Now: <strong className="text-[#9A5B0A]">{player.winNowValue}</strong> (#{player.rankRedraft})
               </span>
               {player.gamesPlayed > 0 && (
                 <span>
-                  PPG: <strong className="text-emerald-300">{player.seasonPpg.toFixed(1)}</strong> ({player.gamesPlayed}g)
+                  PPG: <strong className="text-[#1B6B4A]">{player.seasonPpg.toFixed(1)}</strong> ({player.gamesPlayed}g)
                 </span>
               )}
               <span>
-                Proj: <strong className="text-slate-100">{player.weeklyProjPts} pts/wk</strong>
+                Proj: <strong className="text-[#16181D]">{player.weeklyProjPts} pts/wk</strong>
               </span>
               {player.trend30Day !== 0 && (
                 <span>
                   30d:{' '}
-                  <strong className={player.trend30Day > 0 ? 'text-emerald-400' : 'text-rose-400'}>
+                  <strong className={player.trend30Day > 0 ? 'text-[#1B6B4A]' : 'text-[#C62839]'}>
                     {player.trend30Day > 0 ? `+${player.trend30Day}` : player.trend30Day}
                   </strong>
                 </span>
               )}
               <span>
-                Status: <strong className="text-sky-300">{player.injuryStatus}</strong>
+                Status: <strong className="text-[#2557A7]">{player.injuryStatus}</strong>
               </span>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-[#5B616E]">
                 [{player.valueSource === 'fantasycalc' ? 'FantasyCalc' : player.valueSource === 'custom' ? 'Custom' : 'Model'} ·{' '}
                 {player.projSource === 'sleeper' ? 'Sleeper Exact' : player.projSource === 'espn' ? 'ESPN Exact' : 'Model'}]
               </span>
@@ -102,7 +102,7 @@ export const NflPlayerInspectorModal: React.FC<Props> = ({
           <button
             onClick={onClose}
             aria-label="Close"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded text-[#5B616E] hover:bg-[#EFECE5] hover:text-[#16181D]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -111,21 +111,21 @@ export const NflPlayerInspectorModal: React.FC<Props> = ({
         {data && <NflScoutingReport key={player.id} player={player} data={data} />}
 
         {/* 3-Year Age-Curve Value Projection */}
-        <div className="mt-4 rounded-xl border border-slate-800 bg-[#0E1420] p-3">
-          <div className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
-            <TrendingUp className="h-3.5 w-3.5 text-emerald-400" />
+        <div className="mt-4 rounded-xl border border-black/[0.06] bg-[#F6F5F0] p-3">
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5B616E]">
+            <TrendingUp className="h-3.5 w-3.5 text-[#1B6B4A]" />
             3-Year Dynasty Age-Curve Value Trajectory
           </div>
           <div className="h-44 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={trajectory}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
-                <XAxis dataKey="year" stroke="#94A3B8" fontSize={11} />
-                <YAxis stroke="#94A3B8" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E8E6DF" />
+                <XAxis dataKey="year" stroke="#6B7280" fontSize={11} />
+                <YAxis stroke="#6B7280" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0B0F17',
-                    borderColor: '#334155',
+                    backgroundColor: '#FFFFFF',
+                    borderColor: '#E5E3DC', color: '#16181D', borderRadius: '12px', boxShadow: '0 8px 24px rgba(15,23,42,0.10)',
                     fontSize: '12px',
                   }}
                 />
@@ -133,7 +133,7 @@ export const NflPlayerInspectorModal: React.FC<Props> = ({
                   type="monotone"
                   dataKey="value"
                   name="Dynasty Value"
-                  stroke="#10B981"
+                  stroke="#1B6B4A"
                   strokeWidth={2.5}
                   dot={{ r: 4 }}
                 />
@@ -144,8 +144,8 @@ export const NflPlayerInspectorModal: React.FC<Props> = ({
 
         {/* Local Scouting Notes */}
         <div className="mt-4">
-          <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
-            <StickyNote className="h-3.5 w-3.5 text-amber-400" />
+          <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5B616E]">
+            <StickyNote className="h-3.5 w-3.5 text-[#9A5B0A]" />
             Personal Dynasty / Redraft Note (Saved Locally)
           </label>
           <textarea
@@ -153,7 +153,7 @@ export const NflPlayerInspectorModal: React.FC<Props> = ({
             value={note}
             onChange={(e) => onSaveNote(player.id, e.target.value)}
             placeholder="Add trade price, contract notes, or taxi stash reminders..."
-            className="w-full rounded-lg border border-slate-700 bg-[#0B0F17] px-3 py-2 text-xs text-slate-100 focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-lg border border-black/[0.09] bg-white px-3 py-2 text-xs text-[#16181D] focus:border-[#1B6B4A]/45 focus:outline-none"
           />
         </div>
       </div>

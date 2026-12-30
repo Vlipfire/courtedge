@@ -16,10 +16,10 @@ interface Props {
 }
 
 export const NewsCard: React.FC<Props> = ({ item, playerName, onOpenPlayer }) => (
-  <article className="border-b border-slate-800 pb-3 text-sm last:border-0">
-    <div className="flex items-center gap-2 text-xs text-slate-400">
+  <article className="border-b border-black/[0.08] pb-3 text-sm last:border-0">
+    <div className="flex items-center gap-2 text-xs text-[#5B616E]">
       {playerName && (
-        <button onClick={onOpenPlayer} className="-my-2 min-h-11 text-sm font-bold text-orange-300">
+        <button onClick={onOpenPlayer} className="-my-2 min-h-11 text-sm font-bold text-[#B3401D]">
           {playerName}
         </button>
       )}
@@ -27,16 +27,16 @@ export const NewsCard: React.FC<Props> = ({ item, playerName, onOpenPlayer }) =>
         {item.kind === 'note' ? 'RotoWire' : 'ESPN'} · {timeAgo(item.publishedAt)}
       </span>
     </div>
-    <h4 className="mt-0.5 font-semibold text-slate-100">{item.headline}</h4>
+    <h4 className="mt-0.5 font-semibold text-[#16181D]">{item.headline}</h4>
     {item.body && item.body !== item.headline && (
-      <p className="mt-1 leading-relaxed text-slate-300">{item.body}</p>
+      <p className="mt-1 leading-relaxed text-[#3F4552]">{item.body}</p>
     )}
     {item.url && (
       <a
         href={item.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-semibold text-sky-300"
+        className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-semibold text-[#2557A7]"
       >
         Read on ESPN <ExternalLink className="h-3.5 w-3.5" />
       </a>

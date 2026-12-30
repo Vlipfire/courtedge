@@ -29,7 +29,7 @@
             <TextView
                 android:id="@+id/widget_my_score"
                 style="@style/WidgetScore"
-                android:textColor="#F8FAFC" />
+                android:textColor="#16181D" />
         </LinearLayout>
 
         <LinearLayout
@@ -46,7 +46,7 @@
             <TextView
                 android:id="@+id/widget_opp_score"
                 style="@style/WidgetScore"
-                android:textColor="#94A3B8" />
+                android:textColor="#6B7280" />
         </LinearLayout>
     </LinearLayout>
 
@@ -57,7 +57,7 @@
         android:ellipsize="end"
         android:maxLines="2"
         android:paddingTop="2dp"
-        android:textColor="#6EE7B7"
+        android:textColor="#1B6B4A"
         android:textSize="13sp" />
 
     <LinearLayout
@@ -73,7 +73,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="#94A3B8"
+            android:textColor="#6B7280"
             android:textSize="13sp" />
 
         <ImageView

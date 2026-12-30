@@ -167,37 +167,37 @@ export const TradeLabView: React.FC<Props> = ({
   return (
     <div className="space-y-5">
       {/* Interactive Trade Machine */}
-      <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
+      <div className="ce-card p-4">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Scale className="h-4 w-4 text-orange-400" />
+            <Scale className="h-4 w-4 text-[#B3401D]" />
             <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-[#23262F]">
                 Pro Trade Machine (Click or Drag Players into Trays)
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#5B616E]">
                 Custom waiver replacement, Monte Carlo Playoff/Title impact &amp; Opponent Acceptance meter
               </p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <label className="flex cursor-pointer items-center gap-1 text-slate-300">
+            <label className="flex cursor-pointer items-center gap-1 text-[#3F4552]">
               <input
                 type="checkbox"
                 checked={includeMc}
                 onChange={(e) => setIncludeMc(e.target.checked)}
-                className="accent-orange-500"
+                className="accent-[#C84B24]"
               />
               Monte Carlo Impact
             </label>
-            <span className="ml-2 text-slate-400">Partner:</span>
+            <span className="ml-2 text-[#5B616E]">Partner:</span>
             <select
               value={effectivePartner.id}
               onChange={(e) => {
                 setPartnerId(Number(e.target.value));
                 setMyInIds([]);
               }}
-              className="rounded-lg border border-slate-700 bg-[#0B0F17] px-2.5 py-1.5 text-slate-100"
+              className="rounded-lg border border-black/[0.09] bg-white px-2.5 py-1.5 text-[#16181D]"
             >
               {rivals.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -217,14 +217,14 @@ export const TradeLabView: React.FC<Props> = ({
               const id = Number(e.dataTransfer.getData('text/courtedge-trade-my'));
               if (id > 0 && !myOutIds.includes(id)) setMyOutIds((p) => [...p, id]);
             }}
-            className="rounded-lg border border-slate-800 bg-[#0E1420] p-3"
+            className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3"
           >
-            <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-orange-300">
+            <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#B3401D]">
               <span>You Send ({myTeam.name})</span>
               {myOutIds.length > 0 && (
                 <button
                   onClick={() => setMyOutIds([])}
-                  className="text-[10px] font-normal text-slate-400 hover:text-slate-200"
+                  className="text-[10px] font-normal text-[#5B616E] hover:text-[#23262F]"
                 >
                   Clear ({myOutIds.length})
                 </button>
@@ -243,8 +243,8 @@ export const TradeLabView: React.FC<Props> = ({
                     onClick={() => toggleId(p.id, myOutIds, setMyOutIds)}
                     className={`flex cursor-pointer items-center justify-between rounded px-2.5 py-1.5 text-xs ${
                       selected
-                        ? 'border border-orange-500/60 bg-orange-500/20 text-orange-100'
-                        : 'text-slate-200 hover:bg-slate-800/70'
+                        ? 'border border-[#C84B24]/25 bg-[#FDF1EC] text-[#B3401D]'
+                        : 'text-[#23262F] hover:bg-[#EFECE5]'
                     }`}
                   >
                     <span>
@@ -258,7 +258,7 @@ export const TradeLabView: React.FC<Props> = ({
                       >
                         {p.fullName}
                       </button>{' '}
-                      <span className="text-slate-400">
+                      <span className="text-[#5B616E]">
                         {p.position} · {p.proTeamAbbrev}
                       </span>
                     </span>
@@ -279,14 +279,14 @@ export const TradeLabView: React.FC<Props> = ({
               const id = Number(e.dataTransfer.getData('text/courtedge-trade-opp'));
               if (id > 0 && !myInIds.includes(id)) setMyInIds((p) => [...p, id]);
             }}
-            className="rounded-lg border border-slate-800 bg-[#0E1420] p-3"
+            className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3"
           >
-            <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-sky-300">
+            <div className="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#2557A7]">
               <span>You Receive ({effectivePartner.name})</span>
               {myInIds.length > 0 && (
                 <button
                   onClick={() => setMyInIds([])}
-                  className="text-[10px] font-normal text-slate-400 hover:text-slate-200"
+                  className="text-[10px] font-normal text-[#5B616E] hover:text-[#23262F]"
                 >
                   Clear ({myInIds.length})
                 </button>
@@ -305,8 +305,8 @@ export const TradeLabView: React.FC<Props> = ({
                     onClick={() => toggleId(p.id, myInIds, setMyInIds)}
                     className={`flex cursor-pointer items-center justify-between rounded px-2.5 py-1.5 text-xs ${
                       selected
-                        ? 'border border-sky-500/60 bg-sky-500/20 text-sky-100'
-                        : 'text-slate-200 hover:bg-slate-800/70'
+                        ? 'border border-[#2557A7]/25 bg-[#EEF4FC] text-[#2557A7]'
+                        : 'text-[#23262F] hover:bg-[#EFECE5]'
                     }`}
                   >
                     <span>
@@ -320,7 +320,7 @@ export const TradeLabView: React.FC<Props> = ({
                       >
                         {p.fullName}
                       </button>{' '}
-                      <span className="text-slate-400">
+                      <span className="text-[#5B616E]">
                         {p.position} · {p.proTeamAbbrev}
                       </span>
                     </span>
@@ -336,14 +336,14 @@ export const TradeLabView: React.FC<Props> = ({
 
         {/* Custom Waiver Replacement Picker for uneven trades */}
         {myOutIds.length > myInIds.length && myInIds.length > 0 && (
-          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-slate-800 bg-[#0B0F17] px-3 py-2 text-xs">
-            <span className="font-semibold text-slate-300">
+          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-black/[0.06] bg-[#F6F5F0] px-3 py-2 text-xs">
+            <span className="font-semibold text-[#3F4552]">
               Open Roster Spot Waiver Fill:
             </span>
             <select
               value={customReplacementId}
               onChange={(e) => setCustomReplacementId(Number(e.target.value))}
-              className="rounded border border-slate-700 bg-[#121824] px-2.5 py-1 text-xs text-slate-100"
+              className="rounded ce-card px-2.5 py-1 text-xs text-[#16181D]"
             >
               <option value={0}>Auto (Best Available FA)</option>
               {topAvailableFAs.map((fa) => (
@@ -357,47 +357,47 @@ export const TradeLabView: React.FC<Props> = ({
 
         {/* Evaluation Output */}
         {evaluation && (
-          <div className="mt-4 space-y-4 rounded-xl border border-slate-700 bg-[#0B0F17] p-4">
+          <div className="mt-4 space-y-4 rounded-xl border border-black/[0.09] bg-white p-4">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <div className="text-xs uppercase tracking-wider text-slate-400">
+                <div className="text-xs uppercase tracking-wider text-[#5B616E]">
                   Net Trade Verdict (with Waiver Replacement Adjustment)
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-3">
                   <span
                     className={`rounded px-2.5 py-1 text-xs font-bold ${
                       evaluation.verdict.includes('WIN')
-                        ? 'bg-emerald-500/20 text-emerald-300'
+                        ? 'bg-[#ECF7F1] text-[#1B6B4A]'
                         : evaluation.verdict === 'FAIR'
-                          ? 'bg-amber-500/20 text-amber-300'
-                          : 'bg-rose-500/20 text-rose-300'
+                          ? 'bg-[#FEF7E6] text-[#9A5B0A]'
+                          : 'bg-[#FDEEEF] text-[#C62839]'
                     }`}
                   >
                     {evaluation.verdict.replace('_', ' ')}
                   </span>
-                  <span className="tabular-nums text-lg font-bold text-slate-100">
+                  <span className="tabular-nums text-lg font-bold text-[#16181D]">
                     {evaluation.netValueDelta >= 0 ? '+' : ''}
                     {evaluation.netValueDelta} {unit} ({evaluation.netValueDeltaPct >= 0 ? '+' : ''}
                     {evaluation.netValueDeltaPct}%)
                   </span>
                   <button
                     onClick={handleSaveScenario}
-                    className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:border-orange-500/50 hover:text-orange-300"
+                    className="flex items-center gap-1 rounded-lg border border-black/[0.08] bg-[#EFECE5] px-2.5 py-1 text-xs font-semibold text-[#23262F] hover:border-[#C84B24]/25 hover:text-[#B3401D]"
                   >
                     <Bookmark className="h-3 w-3" /> Save Scenario
                   </button>
                 </div>
                 {/* Multi-window check */}
-                <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-slate-400 tabular-nums">
+                <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-[#5B616E] tabular-nums">
                   <span>
                     Season Δ:{' '}
-                    <strong className={evaluation.seasonDelta >= 0 ? 'text-emerald-300' : 'text-rose-300'}>
+                    <strong className={evaluation.seasonDelta >= 0 ? 'text-[#1B6B4A]' : 'text-[#C62839]'}>
                       {evaluation.seasonDelta >= 0 ? '+' : ''}{evaluation.seasonDelta}
                     </strong>
                   </span>
                   <span>
                     Last 15 Δ:{' '}
-                    <strong className={evaluation.last15Delta >= 0 ? 'text-emerald-300' : 'text-rose-300'}>
+                    <strong className={evaluation.last15Delta >= 0 ? 'text-[#1B6B4A]' : 'text-[#C62839]'}>
                       {evaluation.last15Delta >= 0 ? '+' : ''}{evaluation.last15Delta}
                     </strong>
                   </span>
@@ -411,21 +411,21 @@ export const TradeLabView: React.FC<Props> = ({
               </div>
 
               {/* Opponent Acceptance Meter */}
-              <div className="w-52 rounded-lg border border-slate-800 bg-[#121824] p-2.5 text-xs tabular-nums">
+              <div className="w-52 rounded-lg ce-card p-2.5 text-xs tabular-nums">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-400">Accept Likelihood</span>
-                  <span className="font-bold text-slate-100">
+                  <span className="text-[#5B616E]">Accept Likelihood</span>
+                  <span className="font-bold text-[#16181D]">
                     {evaluation.opponentAcceptanceScore}% ({evaluation.opponentAcceptanceLabel})
                   </span>
                 </div>
-                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#EFECE5]">
                   <div
                     className={`h-full ${
                       evaluation.opponentAcceptanceScore >= 65
-                        ? 'bg-emerald-500'
+                        ? 'bg-[#1B6B4A]'
                         : evaluation.opponentAcceptanceScore >= 45
-                          ? 'bg-amber-500'
-                          : 'bg-rose-500'
+                          ? 'bg-[#B4690E]'
+                          : 'bg-[#C62839]'
                     }`}
                     style={{ width: `${evaluation.opponentAcceptanceScore}%` }}
                   />
@@ -444,16 +444,16 @@ export const TradeLabView: React.FC<Props> = ({
                 ].map(([label, val]) => (
                   <div
                     key={String(label)}
-                    className="rounded-lg border border-slate-800 bg-[#121824] p-2.5"
+                    className="rounded-lg ce-card p-2.5"
                   >
-                    <div className="text-[10px] uppercase text-slate-400">{label}</div>
+                    <div className="text-[10px] uppercase text-[#5B616E]">{label}</div>
                     <div
                       className={`mt-0.5 text-base font-bold ${
                         Number(val) > 0
-                          ? 'text-emerald-400'
+                          ? 'text-[#1B6B4A]'
                           : Number(val) < 0
-                            ? 'text-rose-400'
-                            : 'text-slate-300'
+                            ? 'text-[#C62839]'
+                            : 'text-[#3F4552]'
                       }`}
                     >
                       {Number(val) > 0 ? '+' : ''}
@@ -470,7 +470,7 @@ export const TradeLabView: React.FC<Props> = ({
                 {evaluation.positionalWarnings.map((w, i) => (
                   <div
                     key={i}
-                    className="flex items-center gap-2 rounded border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-200"
+                    className="flex items-center gap-2 rounded border border-[#A16207]/25 bg-[#FEF7E6] px-3 py-1.5 text-xs text-[#9A5B0A]"
                   >
                     <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                     {w}
@@ -484,13 +484,13 @@ export const TradeLabView: React.FC<Props> = ({
               <div className="h-44 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={statChartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
-                    <XAxis dataKey="abbrev" stroke="#94A3B8" fontSize={11} />
-                    <YAxis stroke="#94A3B8" fontSize={11} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E8E6DF" />
+                    <XAxis dataKey="abbrev" stroke="#6B7280" fontSize={11} />
+                    <YAxis stroke="#6B7280" fontSize={11} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0B0F17',
-                        borderColor: '#334155',
+                        backgroundColor: '#FFFFFF',
+                        borderColor: '#E5E3DC', color: '#16181D', borderRadius: '12px', boxShadow: '0 8px 24px rgba(15,23,42,0.10)',
                         fontSize: '12px',
                       }}
                     />
@@ -512,17 +512,17 @@ export const TradeLabView: React.FC<Props> = ({
 
       {/* Reverse Trade Builder ("Target Any Star") + Saved Scenarios */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
+        <div className="ce-card p-4">
           <div className="mb-3 flex items-center gap-2">
-            <Target className="h-4 w-4 text-orange-400" />
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
+            <Target className="h-4 w-4 text-[#B3401D]" />
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-[#23262F]">
               Reverse Trade Builder (Target Any Star)
             </h3>
           </div>
           <select
             value={reverseTargetKey}
             onChange={(e) => setReverseTargetKey(e.target.value)}
-            className="w-full rounded-lg border border-slate-700 bg-[#0B0F17] px-3 py-2 text-xs text-slate-100"
+            className="w-full rounded-lg border border-black/[0.09] bg-white px-3 py-2 text-xs text-[#16181D]"
           >
             <option value="">Select any rival player to generate fair offers...</option>
             {rivals.map((r) => (
@@ -540,23 +540,23 @@ export const TradeLabView: React.FC<Props> = ({
 
           <div className="mt-3 space-y-2">
             {reverseTargetKey && reversePackages.length === 0 && (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#5B616E]">
                 No balanced 1-for-1 or 2-for-1 offers found for that target.
               </p>
             )}
             {reversePackages.map((pkg, idx) => (
               <div
                 key={idx}
-                className="flex items-center justify-between rounded-lg border border-slate-800 bg-[#0E1420] p-2.5 text-xs"
+                className="flex items-center justify-between rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-2.5 text-xs"
               >
                 <div>
-                  <div className="font-semibold text-slate-100">
+                  <div className="font-semibold text-[#16181D]">
                     Send{' '}
-                    <span className="text-orange-300">
+                    <span className="text-[#B3401D]">
                       {pkg.offerPlayers.map((p) => p.fullName).join(' + ')}
                     </span>
                   </div>
-                  <div className="text-[11px] text-slate-400">{pkg.rationale}</div>
+                  <div className="text-[11px] text-[#5B616E]">{pkg.rationale}</div>
                 </div>
                 <button
                   onClick={() => {
@@ -564,7 +564,7 @@ export const TradeLabView: React.FC<Props> = ({
                     setMyOutIds(pkg.offerPlayers.map((p) => p.id));
                     setMyInIds([pkg.targetPlayer.id]);
                   }}
-                  className="rounded bg-orange-500/20 px-2.5 py-1 font-semibold text-orange-300 hover:bg-orange-500/30"
+                  className="rounded bg-[#FDF1EC] px-2.5 py-1 font-semibold text-[#B3401D] hover:bg-[#C84B24]/30"
                 >
                   Load
                 </button>
@@ -573,15 +573,15 @@ export const TradeLabView: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
+        <div className="ce-card p-4">
           <div className="mb-3 flex items-center gap-2">
-            <Bookmark className="h-4 w-4 text-sky-400" />
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
+            <Bookmark className="h-4 w-4 text-[#2557A7]" />
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-[#23262F]">
               Saved Trade Scenarios ({scenarios.length})
             </h3>
           </div>
           {scenarios.length === 0 ? (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#5B616E]">
               Build a trade above and click &quot;Save Scenario&quot; to bookmark and compare offers.
             </p>
           ) : (
@@ -589,11 +589,11 @@ export const TradeLabView: React.FC<Props> = ({
               {scenarios.map((sc) => (
                 <div
                   key={sc.id}
-                  className="flex items-center justify-between rounded-lg border border-slate-800 bg-[#0E1420] px-3 py-2 text-xs"
+                  className="flex items-center justify-between rounded-lg border border-black/[0.06] bg-[#F6F5F0] px-3 py-2 text-xs"
                 >
                   <div>
-                    <div className="font-semibold text-slate-100">{sc.name}</div>
-                    <div className="text-[11px] text-slate-400 tabular-nums">
+                    <div className="font-semibold text-[#16181D]">{sc.name}</div>
+                    <div className="text-[11px] text-[#5B616E] tabular-nums">
                       vs {sc.partnerTeamName} · {sc.netValueDelta >= 0 ? '+' : ''}
                       {sc.netValueDelta} {unit} ({sc.verdict.replace('_', ' ')})
                     </div>
@@ -606,7 +606,7 @@ export const TradeLabView: React.FC<Props> = ({
                         setMyInIds(sc.myIncomingIds);
                         setCustomReplacementId(sc.customReplacementIds[0] ?? 0);
                       }}
-                      className="rounded bg-slate-800 px-2 py-1 font-semibold text-sky-300 hover:bg-slate-700"
+                      className="rounded bg-[#EFECE5] px-2 py-1 font-semibold text-[#2557A7] hover:bg-[#E5E2D9]"
                     >
                       Load
                     </button>
@@ -614,7 +614,7 @@ export const TradeLabView: React.FC<Props> = ({
                       onClick={() =>
                         setScenarios((prev) => prev.filter((x) => x.id !== sc.id))
                       }
-                      className="p-1 text-slate-500 hover:text-rose-400"
+                      className="p-1 text-[#7A808D] hover:text-[#C62839]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -628,24 +628,24 @@ export const TradeLabView: React.FC<Props> = ({
 
       {/* Smart Trade Suggestions + Buy-Low / Sell-High */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-200">
-            <ArrowLeftRight className="h-4 w-4 text-emerald-400" />
+        <div className="ce-card p-4">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#23262F]">
+            <ArrowLeftRight className="h-4 w-4 text-[#1B6B4A]" />
             Smart Trade Targets
           </h3>
           {suggestions.length === 0 ? (
-            <p className="text-xs text-slate-400">No high-edge 1-for-1 swaps detected right now.</p>
+            <p className="text-xs text-[#5B616E]">No high-edge 1-for-1 swaps detected right now.</p>
           ) : (
             <div className="space-y-2">
               {suggestions.map((s, idx) => (
                 <div
                   key={idx}
-                  className="rounded-lg border border-slate-800 bg-[#0E1420] p-3 text-xs"
+                  className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3 text-xs"
                 >
-                  <div className="flex items-center justify-between font-semibold text-slate-100">
+                  <div className="flex items-center justify-between font-semibold text-[#16181D]">
                     <span>
-                      Send <span className="text-rose-300">{s.givePlayer.fullName}</span> → Get{' '}
-                      <span className="text-emerald-300">{s.receivePlayer.fullName}</span>
+                      Send <span className="text-[#C62839]">{s.givePlayer.fullName}</span> → Get{' '}
+                      <span className="text-[#1B6B4A]">{s.receivePlayer.fullName}</span>
                     </span>
                     <button
                       onClick={() => {
@@ -653,53 +653,53 @@ export const TradeLabView: React.FC<Props> = ({
                         setMyOutIds([s.givePlayer.id]);
                         setMyInIds([s.receivePlayer.id]);
                       }}
-                      className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-orange-300 hover:bg-slate-700"
+                      className="rounded bg-[#EFECE5] px-2 py-0.5 text-[10px] font-bold text-[#B3401D] hover:bg-[#E5E2D9]"
                     >
                       Test
                     </button>
                   </div>
-                  <p className="mt-1 text-slate-400">{s.rationale}</p>
+                  <p className="mt-1 text-[#5B616E]">{s.rationale}</p>
                 </div>
               ))}
             </div>
           )}
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-200">
-            <Flame className="h-4 w-4 text-orange-400" />
+        <div className="ce-card p-4">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#23262F]">
+            <Flame className="h-4 w-4 text-[#B3401D]" />
             Buy-Low / Sell-High Momentum Board
           </h3>
           <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
             {buyLowSellHigh.map((c) => (
               <div
                 key={c.player.id}
-                className="flex items-center justify-between rounded-lg border border-slate-800 bg-[#0E1420] px-3 py-2 text-xs"
+                className="flex items-center justify-between rounded-lg border border-black/[0.06] bg-[#F6F5F0] px-3 py-2 text-xs"
               >
                 <div>
                   <div className="flex items-center gap-2">
                     <span
                       className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
                         c.signal === 'BUY_LOW'
-                          ? 'bg-emerald-500/20 text-emerald-300'
-                          : 'bg-amber-500/20 text-amber-300'
+                          ? 'bg-[#ECF7F1] text-[#1B6B4A]'
+                          : 'bg-[#FEF7E6] text-[#9A5B0A]'
                       }`}
                     >
                       {c.signal.replace('_', ' ')}
                     </span>
                     <button
                       onClick={() => onInspectPlayer(c.player.id)}
-                      className="font-bold text-slate-100 hover:text-orange-300"
+                      className="font-bold text-[#16181D] hover:text-[#B3401D]"
                     >
                       {c.player.fullName}
                     </button>
-                    <span className="text-slate-400">({c.teamName})</span>
+                    <span className="text-[#5B616E]">({c.teamName})</span>
                   </div>
-                  <div className="mt-0.5 text-[11px] text-slate-400">{c.reason}</div>
+                  <div className="mt-0.5 text-[11px] text-[#5B616E]">{c.reason}</div>
                 </div>
                 <div className="text-right tabular-nums">
-                  <div className="font-bold text-slate-200">
-                    {c.recentValue} <span className="text-slate-500">vs</span> {c.seasonValue}
+                  <div className="font-bold text-[#23262F]">
+                    {c.recentValue} <span className="text-[#7A808D]">vs</span> {c.seasonValue}
                   </div>
                 </div>
               </div>
@@ -710,8 +710,8 @@ export const TradeLabView: React.FC<Props> = ({
 
       {/* League Activity & Rival Tendencies */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-200">
+        <div className="ce-card p-4">
+          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-[#23262F]">
             Rival Streaming Tendencies
           </h3>
           <div className="space-y-2 text-xs tabular-nums">
@@ -727,23 +727,23 @@ export const TradeLabView: React.FC<Props> = ({
                 return (
                   <div
                     key={t.id}
-                    className="flex items-center justify-between rounded-lg border border-slate-800 bg-[#0E1420] px-3 py-2"
+                    className="flex items-center justify-between rounded-lg border border-black/[0.06] bg-[#F6F5F0] px-3 py-2"
                   >
                     <div>
-                      <strong className="text-slate-100">{t.name}</strong>{' '}
-                      <span className="text-slate-400">({t.abbrev})</span>
+                      <strong className="text-[#16181D]">{t.name}</strong>{' '}
+                      <span className="text-[#5B616E]">({t.abbrev})</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-slate-300">
+                      <span className="text-[#3F4552]">
                         {t.acquisitionsUsedSeason} season adds
                       </span>
                       <span
                         className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
                           tag === 'SHARK'
-                            ? 'bg-rose-500/20 text-rose-300'
+                            ? 'bg-[#FDEEEF] text-[#C62839]'
                             : tag === 'ACTIVE'
-                              ? 'bg-amber-500/20 text-amber-300'
-                              : 'bg-slate-800 text-slate-400'
+                              ? 'bg-[#FEF7E6] text-[#9A5B0A]'
+                              : 'bg-[#EFECE5] text-[#5B616E]'
                         }`}
                       >
                         {tag}
@@ -755,12 +755,12 @@ export const TradeLabView: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-200">
+        <div className="ce-card p-4">
+          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-[#23262F]">
             Recent League Activity ({data.transactions.length})
           </h3>
           {data.transactions.length === 0 ? (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#5B616E]">
               Click Refresh on live data to load recent league transactions from ESPN.
             </p>
           ) : (
@@ -768,22 +768,22 @@ export const TradeLabView: React.FC<Props> = ({
               {data.transactions.slice(0, 12).map((tx) => (
                 <div
                   key={tx.id}
-                  className="rounded-lg border border-slate-800 bg-[#0E1420] px-3 py-2"
+                  className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] px-3 py-2"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-slate-200">{tx.teamName}</span>
-                    <span className="text-[10px] text-slate-400">
+                    <span className="font-bold text-[#23262F]">{tx.teamName}</span>
+                    <span className="text-[10px] text-[#5B616E]">
                       {tx.type} · {tx.date ? new Date(tx.date).toLocaleDateString() : ''}
                     </span>
                   </div>
                   <div className="mt-0.5 text-[11px]">
                     {tx.addedPlayerNames.length > 0 && (
-                      <span className="text-emerald-300">
+                      <span className="text-[#1B6B4A]">
                         +{tx.addedPlayerNames.join(', ')}
                       </span>
                     )}
                     {tx.droppedPlayerNames.length > 0 && (
-                      <span className="ml-2 text-rose-300">
+                      <span className="ml-2 text-[#C62839]">
                         -{tx.droppedPlayerNames.join(', ')}
                       </span>
                     )}
@@ -796,15 +796,15 @@ export const TradeLabView: React.FC<Props> = ({
       </div>
 
       {/* League Power Matrix */}
-      <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-        <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-200">
-          <Trophy className="h-4 w-4 text-amber-400" />
+      <div className="ce-card p-4">
+        <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#23262F]">
+          <Trophy className="h-4 w-4 text-[#9A5B0A]" />
           League Power Matrix
         </h3>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs tabular-nums">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400">
+              <tr className="border-b border-black/[0.08] text-[#5B616E]">
                 <th className="py-2 pr-2">Rank</th>
                 <th className="py-2 pr-2">Team</th>
                 <th className="py-2 pr-2 text-right">
@@ -813,25 +813,25 @@ export const TradeLabView: React.FC<Props> = ({
                 <th className="py-2 pr-2 text-right">Est Weekly FP</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-black/[0.06]">
               {powerMatrix.map((row) => (
                 <tr
                   key={row.teamId}
                   className={
                     row.teamId === myTeam.id
-                      ? 'bg-orange-500/10 font-semibold text-orange-200'
-                      : 'hover:bg-slate-800/30'
+                      ? 'bg-[#FDF1EC] font-semibold text-[#B3401D]'
+                      : 'hover:bg-[#EFECE5]'
                   }
                 >
                   <td className="py-2 pr-2 font-bold">#{row.rank}</td>
                   <td className="py-2 pr-2">
                     {row.teamName}{' '}
-                    <span className="text-slate-400">({row.abbrev})</span>
+                    <span className="text-[#5B616E]">({row.abbrev})</span>
                   </td>
                   <td className="py-2 pr-2 text-right font-bold">
                     {row.overallScore}
                   </td>
-                  <td className="py-2 pr-2 text-right text-slate-300">
+                  <td className="py-2 pr-2 text-right text-[#3F4552]">
                     {row.weeklyProjectedFPG}
                   </td>
                 </tr>

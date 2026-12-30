@@ -106,41 +106,41 @@ export const NflNewsView: React.FC<Props> = ({ data, rosterId, onInspectPlayer }
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className="space-y-4 self-start">
-        <section className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-          <h2 className="text-base font-bold text-slate-100">Injury report</h2>
-          {statuses === null && <p className="text-sm text-slate-400">Checking with ESPN...</p>}
-          {statuses === 'error' && <p className="text-sm text-amber-300">Couldn't load injury status from ESPN.</p>}
+        <section className="ce-card p-4">
+          <h2 className="text-base font-bold text-[#16181D]">Injury report</h2>
+          {statuses === null && <p className="text-sm text-[#5B616E]">Checking with ESPN...</p>}
+          {statuses === 'error' && <p className="text-sm text-[#9A5B0A]">Couldn't load injury status from ESPN.</p>}
           {statuses && statuses !== 'error' && hurt.length === 0 && (
-            <p className="text-sm text-slate-400">Nobody on your team is listed as injured.</p>
+            <p className="text-sm text-[#5B616E]">Nobody on your team is listed as injured.</p>
           )}
-          <ul className="divide-y divide-slate-800">
+          <ul className="divide-y divide-black/[0.06]">
             {hurt.map(({ p, s }) => (
               <li key={p.id}>
                 <button
                   onClick={() => onInspectPlayer(p.id)}
                   className="flex min-h-11 w-full items-center gap-3 py-1.5 text-left text-sm"
                 >
-                  <span className="min-w-0 flex-1 truncate font-semibold text-slate-100">
+                  <span className="min-w-0 flex-1 truncate font-semibold text-[#16181D]">
                     {p.fullName}
-                    {p.isStarter && <span className="ml-2 text-xs font-medium text-slate-400">Starter</span>}
+                    {p.isStarter && <span className="ml-2 text-xs font-medium text-[#5B616E]">Starter</span>}
                   </span>
-                  <span className={s === 'QUESTIONABLE' ? 'text-amber-300' : 'text-rose-300'}>{statusLabel(s)}</span>
+                  <span className={s === 'QUESTIONABLE' ? 'text-[#9A5B0A]' : 'text-[#C62839]'}>{statusLabel(s)}</span>
                 </button>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-          <h2 className="text-base font-bold text-slate-100">Hot and cold</h2>
-          <p className="mb-2 text-sm text-slate-400">
+        <section className="ce-card p-4">
+          <h2 className="text-base font-bold text-[#16181D]">Hot and cold</h2>
+          <p className="mb-2 text-sm text-[#5B616E]">
             {checked < players.length
               ? `Reading game logs, ${checked} of ${players.length}...`
               : formErrors > 0
                 ? `Couldn't load ${formErrors} of ${players.length} game logs.`
                 : 'Tap a player for the full scouting report.'}
           </p>
-          <ul className="divide-y divide-slate-800">
+          <ul className="divide-y divide-black/[0.06]">
             {movers.map(({ p, f }) => {
               const main = f.drivers.find((d) => Math.sign(d.impact) === Math.sign(f.change));
               return (
@@ -150,16 +150,16 @@ export const NflNewsView: React.FC<Props> = ({ data, rosterId, onInspectPlayer }
                     className="flex min-h-14 w-full items-center gap-3 py-2 text-left"
                   >
                     <span
-                      className={`w-12 shrink-0 text-lg font-bold tabular-nums ${f.trend === 'hot' ? 'text-emerald-300' : 'text-rose-300'}`}
+                      className={`w-12 shrink-0 text-lg font-bold tabular-nums ${f.trend === 'hot' ? 'text-[#1B6B4A]' : 'text-[#C62839]'}`}
                     >
                       {f.change >= 0 ? '+' : '−'}
                       {Math.abs(f.change).toFixed(0)}
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate font-semibold text-slate-100">
-                        {p.fullName} <span className="text-xs font-medium text-slate-400">{p.position} · {p.team}</span>
+                      <span className="block truncate font-semibold text-[#16181D]">
+                        {p.fullName} <span className="text-xs font-medium text-[#5B616E]">{p.position} · {p.team}</span>
                       </span>
-                      <span className="block text-xs text-slate-400">
+                      <span className="block text-xs text-[#5B616E]">
                         {f.recentAverage.toFixed(1)} points a game, last {f.recentGames}
                         {main && ` · ${main.label}: ${main.detail}`}
                       </span>
@@ -170,15 +170,15 @@ export const NflNewsView: React.FC<Props> = ({ data, rosterId, onInspectPlayer }
             })}
           </ul>
           {checked === players.length && movers.length === 0 && formErrors === 0 && (
-            <p className="text-sm text-slate-400">Everyone is close to their usual level.</p>
+            <p className="text-sm text-[#5B616E]">Everyone is close to their usual level.</p>
           )}
         </section>
       </div>
 
-      <section className="rounded-xl border border-slate-800 bg-[#121824] p-4">
+      <section className="ce-card p-4">
         <div className="mb-3 flex flex-wrap items-center gap-3">
-          <h2 className="mr-auto text-base font-bold text-slate-100">Your players' news</h2>
-          <label className="flex min-h-11 items-center gap-2 text-sm text-slate-300">
+          <h2 className="mr-auto text-base font-bold text-[#16181D]">Your players' news</h2>
+          <label className="flex min-h-11 items-center gap-2 text-sm text-[#3F4552]">
             <input
               type="checkbox"
               checked={showArticles}
@@ -189,12 +189,12 @@ export const NflNewsView: React.FC<Props> = ({ data, rosterId, onInspectPlayer }
           </label>
         </div>
         {failed && (
-          <button onClick={load} className="flex min-h-11 items-center gap-2 text-sm font-semibold text-amber-300">
+          <button onClick={load} className="flex min-h-11 items-center gap-2 text-sm font-semibold text-[#9A5B0A]">
             <RefreshCw className="h-4 w-4" /> Couldn't load news. Try again
           </button>
         )}
-        {!news && !failed && <p className="text-sm text-slate-400">Loading news...</p>}
-        {news && visible.length === 0 && <p className="text-sm text-slate-400">No recent news.</p>}
+        {!news && !failed && <p className="text-sm text-[#5B616E]">Loading news...</p>}
+        {news && visible.length === 0 && <p className="text-sm text-[#5B616E]">No recent news.</p>}
         <div className="space-y-3">
           {visible.map(({ item, player }) => (
             <NewsCard

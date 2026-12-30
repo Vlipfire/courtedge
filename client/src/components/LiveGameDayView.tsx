@@ -110,11 +110,11 @@ export const LiveGameDayView: React.FC<Props> = ({ data, teamId, matchup, onInsp
 
   if (!live) {
     return (
-      <div className="p-6 text-sm text-slate-400">
+      <div className="p-6 text-sm text-[#5B616E]">
         {failures ? (
           <>
             <p>Couldn't load live scores from ESPN.</p>
-            <button onClick={refresh} className="mt-3 min-h-11 rounded-lg bg-slate-800 px-4 font-semibold text-slate-100">
+            <button onClick={refresh} className="mt-3 min-h-11 rounded-lg bg-[#EFECE5] px-4 font-semibold text-[#16181D]">
               Try again
             </button>
           </>
@@ -136,12 +136,12 @@ export const LiveGameDayView: React.FC<Props> = ({ data, teamId, matchup, onInsp
 
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-slate-800 bg-[#121824] p-4">
+      <section className="ce-card p-4">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
           <Score side={live.me} name={teamName(live.me.teamId)} pace={isPoints ? myPace : null} leading={margin > 0} />
-          <div className="text-center text-sm text-slate-400">
+          <div className="text-center text-sm text-[#5B616E]">
             {live.opponent && isPoints ? (
-              <span className={`text-lg font-bold tabular-nums ${margin >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+              <span className={`text-lg font-bold tabular-nums ${margin >= 0 ? 'text-[#1B6B4A]' : 'text-[#C62839]'}`}>
                 {margin >= 0 ? '+' : ''}
                 {margin.toFixed(1)}
               </span>
@@ -152,27 +152,27 @@ export const LiveGameDayView: React.FC<Props> = ({ data, teamId, matchup, onInsp
           {live.opponent ? (
             <Score side={live.opponent} name={teamName(live.opponent.teamId)} pace={isPoints ? oppPace : null} leading={margin < 0} right />
           ) : (
-            <p className="text-right text-slate-400">Bye week</p>
+            <p className="text-right text-[#5B616E]">Bye week</p>
           )}
         </div>
         {live.categories.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2">
             {live.categories.map((c) => (
-              <div key={c.statId} className="min-w-20 flex-1 rounded-lg bg-[#0E1420] px-2 py-1.5 text-center text-sm tabular-nums">
-                <div className="text-xs text-slate-400">{c.label}</div>
-                <span className={c.leader === 'mine' ? 'font-bold text-emerald-300' : 'text-slate-300'}>{formatStat(c.mine)}</span>
-                <span className="text-slate-600"> / </span>
-                <span className={c.leader === 'theirs' ? 'font-bold text-rose-300' : 'text-slate-300'}>{formatStat(c.theirs)}</span>
+              <div key={c.statId} className="min-w-20 flex-1 rounded-lg bg-[#F6F5F0] px-2 py-1.5 text-center text-sm tabular-nums">
+                <div className="text-xs text-[#5B616E]">{c.label}</div>
+                <span className={c.leader === 'mine' ? 'font-bold text-[#1B6B4A]' : 'text-[#3F4552]'}>{formatStat(c.mine)}</span>
+                <span className="text-[#8A909E]"> / </span>
+                <span className={c.leader === 'theirs' ? 'font-bold text-[#C62839]' : 'text-[#3F4552]'}>{formatStat(c.theirs)}</span>
               </div>
             ))}
           </div>
         )}
       </section>
 
-      <div className="flex items-center gap-2 text-sm text-slate-400 sm:gap-3">
+      <div className="flex items-center gap-2 text-sm text-[#5B616E] sm:gap-3">
         <span role="status">
           Updated {new Date(live.fetchedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}
-          {failures > 0 && <span className="text-amber-300"> · Update failed, retrying</span>}
+          {failures > 0 && <span className="text-[#9A5B0A]"> · Update failed, retrying</span>}
         </span>
         <label className="ml-auto flex items-center gap-2">
           <span className="hidden sm:inline">Refresh</span>
@@ -183,7 +183,7 @@ export const LiveGameDayView: React.FC<Props> = ({ data, teamId, matchup, onInsp
               setSeconds(Number(e.target.value));
               localStorage.setItem(INTERVAL_KEY, e.target.value);
             }}
-            className="min-h-11 rounded-lg border border-slate-700 bg-[#121824] px-3 font-semibold text-slate-100"
+            className="min-h-11 rounded-lg ce-card px-3 font-semibold text-[#16181D]"
           >
             {INTERVALS.map(([value, label]) => (
               <option key={value} value={value}>{label}</option>
@@ -194,14 +194,14 @@ export const LiveGameDayView: React.FC<Props> = ({ data, teamId, matchup, onInsp
           onClick={refresh}
           disabled={busy}
           aria-label="Refresh live scores"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-[#121824] text-slate-200"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ce-card text-[#23262F]"
         >
           <RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />
         </button>
       </div>
 
       <div className="flex gap-2 overflow-x-auto pb-1">
-        {live.games.length === 0 && <p className="text-sm text-slate-400">No NBA games today.</p>}
+        {live.games.length === 0 && <p className="text-sm text-[#5B616E]">No NBA games today.</p>}
         {live.games.map((g) => (
           <GameCard key={g.id} game={g} />
         ))}
@@ -227,16 +227,16 @@ const Score: React.FC<{ side: LiveSide; name: string; pace: number | null; leadi
   right,
 }) => (
   <div className={`min-w-0 ${right ? 'text-right' : ''}`}>
-    <div className="truncate text-sm font-semibold text-slate-300">{name}</div>
-    <div className={`text-4xl font-bold tabular-nums ${leading ? 'text-slate-50' : 'text-slate-400'}`}>
+    <div className="truncate text-sm font-semibold text-[#3F4552]">{name}</div>
+    <div className={`text-4xl font-bold tabular-nums ${leading ? 'text-slate-50' : 'text-[#5B616E]'}`}>
       {side.weekTotal.toFixed(1)}
     </div>
-    <div className="text-sm text-slate-400 tabular-nums">
+    <div className="text-sm text-[#5B616E] tabular-nums">
       Today {side.todayTotal.toFixed(1)}
       {pace !== null && ` · On pace for ${pace.toFixed(0)}`}
     </div>
-    <div className="text-sm text-slate-400">
-      {side.startersLive > 0 && <span className="text-emerald-300">{side.startersLive} playing now · </span>}
+    <div className="text-sm text-[#5B616E]">
+      {side.startersLive > 0 && <span className="text-[#1B6B4A]">{side.startersLive} playing now · </span>}
       {side.startersToPlay} still to play
     </div>
   </div>
@@ -245,19 +245,19 @@ const Score: React.FC<{ side: LiveSide; name: string; pace: number | null; leadi
 const GameCard: React.FC<{ game: LiveGame }> = ({ game }) => {
   const live = game.statusState === 'in';
   return (
-    <div className={`w-36 shrink-0 rounded-lg border px-3 py-2 text-sm ${live ? 'border-emerald-500/50 bg-emerald-500/10' : 'border-slate-800 bg-[#121824]'}`}>
+    <div className={`w-36 shrink-0 rounded-lg border px-3 py-2 text-sm ${live ? 'border-[#1B6B4A]/25 bg-[#ECF7F1]' : 'border-black/[0.08] bg-white'}`}>
       {(
         [
           [game.awayAbbrev, game.awayScore],
           [game.homeAbbrev, game.homeScore],
         ] as const
       ).map(([team, score]) => (
-        <div key={team} className="flex justify-between font-semibold text-slate-200 tabular-nums">
+        <div key={team} className="flex justify-between font-semibold text-[#23262F] tabular-nums">
           <span>{team}</span>
           <span>{game.statusState === 'pre' ? '' : score}</span>
         </div>
       ))}
-      <div className={`mt-1 truncate text-xs ${live ? 'text-emerald-300' : 'text-slate-400'}`}>{game.statusDetail}</div>
+      <div className={`mt-1 truncate text-xs ${live ? 'text-[#1B6B4A]' : 'text-[#5B616E]'}`}>{game.statusDetail}</div>
     </div>
   );
 };
@@ -272,28 +272,28 @@ const Roster: React.FC<{
     const hasStats = Object.keys(p.stats).length > 0;
     return (
       <tr key={p.id} className={p.isStarter ? '' : 'opacity-60'}>
-        <td className="py-1.5 pr-2 text-xs font-bold text-orange-300">{slotName(p.slotId)}</td>
+        <td className="py-1.5 pr-2 text-xs font-bold text-[#B3401D]">{slotName(p.slotId)}</td>
         <td className="max-w-0 py-1.5 pr-2">
           <button onClick={() => onInspect(p.id)} className="block min-h-11 w-full text-left">
-            <span className="block truncate font-semibold text-slate-100">
+            <span className="block truncate font-semibold text-[#16181D]">
               {p.name}
               {p.game?.statusState === 'in' && onCourt.has(p.id) && (
-                <span className="ml-2 rounded bg-emerald-500/20 px-1.5 text-xs text-emerald-300">On court</span>
+                <span className="ml-2 rounded bg-[#ECF7F1] px-1.5 text-xs text-[#1B6B4A]">On court</span>
               )}
             </span>
-            <span className="block truncate text-xs text-slate-400">
+            <span className="block truncate text-xs text-[#5B616E]">
               {PRO_TEAM_MAP[p.proTeamId] ?? 'FA'} · {p.game ? p.game.statusDetail : 'No game'}
               {p.injuryStatus !== 'ACTIVE' && ` · ${p.injuryStatus.replace(/_/g, ' ')}`}
             </span>
             {hasStats && (
-              <span className="block text-xs text-slate-300 sm:hidden">
+              <span className="block text-xs text-[#3F4552] sm:hidden">
                 {STAT_COLUMNS.map(([id, label]) => `${Math.round(p.stats[id] ?? 0)} ${label}`).join(' · ')}
               </span>
             )}
           </button>
         </td>
         {STAT_COLUMNS.map(([id]) => (
-          <td key={id} className="hidden px-1 py-1.5 text-right text-slate-300 sm:table-cell">
+          <td key={id} className="hidden px-1 py-1.5 text-right text-[#3F4552] sm:table-cell">
             {hasStats ? Math.round(p.stats[id] ?? 0) : ''}
           </td>
         ))}
@@ -304,11 +304,11 @@ const Roster: React.FC<{
     );
   };
   return (
-    <section className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-      <h2 className="mb-2 truncate text-base font-bold text-slate-100">{name}</h2>
+    <section className="ce-card p-4">
+      <h2 className="mb-2 truncate text-base font-bold text-[#16181D]">{name}</h2>
       <table className="w-full table-auto text-sm tabular-nums">
         <thead>
-          <tr className="text-xs text-slate-400">
+          <tr className="text-xs text-[#5B616E]">
             <th className="w-9" />
             <th className="w-full text-left font-medium">Player</th>
             {STAT_COLUMNS.map(([id, label]) => (
@@ -317,7 +317,7 @@ const Roster: React.FC<{
             <th className="pl-2 text-right font-medium">FP</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-800/70">
+        <tbody className="divide-y divide-black/[0.06]">
           {side.players.map(row)}
         </tbody>
       </table>

@@ -116,18 +116,18 @@ export const PlayerCompareModal: React.FC<Props> = ({
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-700 bg-[#121824] p-5 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#16181D]/45 p-4 backdrop-blur-xs">
+      <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto ce-card p-5 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-black/[0.08] pb-3">
           <div className="flex items-center gap-2">
-            <GitCompare className="h-4 w-4 text-sky-400" />
-            <h2 className="text-base font-bold text-slate-100">
+            <GitCompare className="h-4 w-4 text-[#2557A7]" />
+            <h2 className="text-base font-bold text-[#16181D]">
               Side-by-Side Player Comparison ({selected.length}/3)
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+            className="rounded p-1 text-[#5B616E] hover:bg-[#EFECE5] hover:text-[#16181D]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -141,7 +141,7 @@ export const PlayerCompareModal: React.FC<Props> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search any rostered or waiver player to add to comparison..."
-              className="w-full rounded-lg border border-slate-700 bg-[#0B0F17] px-3 py-2 text-xs text-slate-100 focus:border-sky-500 focus:outline-none"
+              className="w-full rounded-lg border border-black/[0.09] bg-white px-3 py-2 text-xs text-[#16181D] focus:border-[#2557A7]/45 focus:outline-none"
             />
             {searchMatches.length > 0 && (
               <div className="mt-1.5 grid grid-cols-1 gap-1 sm:grid-cols-2">
@@ -152,15 +152,15 @@ export const PlayerCompareModal: React.FC<Props> = ({
                       onAddPlayer(p.id);
                       setSearch('');
                     }}
-                    className="flex items-center justify-between rounded-lg border border-slate-800 bg-[#0E1420] px-2.5 py-1.5 text-left text-xs hover:border-sky-500/50"
+                    className="flex items-center justify-between rounded-lg border border-black/[0.06] bg-[#F6F5F0] px-2.5 py-1.5 text-left text-xs hover:border-[#2557A7]/25"
                   >
                     <span>
-                      <strong className="text-slate-100">{p.fullName}</strong>{' '}
-                      <span className="text-slate-400">
+                      <strong className="text-[#16181D]">{p.fullName}</strong>{' '}
+                      <span className="text-[#5B616E]">
                         {p.position} · {p.proTeamAbbrev}
                       </span>
                     </span>
-                    <Plus className="h-3.5 w-3.5 text-sky-400" />
+                    <Plus className="h-3.5 w-3.5 text-[#2557A7]" />
                   </button>
                 ))}
               </div>
@@ -169,22 +169,22 @@ export const PlayerCompareModal: React.FC<Props> = ({
         )}
 
         {selected.length === 0 ? (
-          <p className="py-12 text-center text-sm text-slate-400">
+          <p className="py-12 text-center text-sm text-[#5B616E]">
             Add 2–3 players above (or click &quot;Compare&quot; on any player) to compare stats side by side.
           </p>
         ) : (
           <>
             {selected.length >= 2 && (
-              <div className="mt-4 h-52 w-full rounded-lg border border-slate-800 bg-[#0E1420] p-2">
+              <div className="mt-4 h-52 w-full rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-2">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
-                    <XAxis dataKey="stat" stroke="#94A3B8" fontSize={11} />
-                    <YAxis stroke="#94A3B8" fontSize={11} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E8E6DF" />
+                    <XAxis dataKey="stat" stroke="#6B7280" fontSize={11} />
+                    <YAxis stroke="#6B7280" fontSize={11} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0B0F17',
-                        borderColor: '#334155',
+                        backgroundColor: '#FFFFFF',
+                        borderColor: '#E5E3DC', color: '#16181D', borderRadius: '12px', boxShadow: '0 8px 24px rgba(15,23,42,0.10)',
                         fontSize: '12px',
                       }}
                     />
@@ -202,10 +202,10 @@ export const PlayerCompareModal: React.FC<Props> = ({
               </div>
             )}
 
-            <div className="mt-4 overflow-x-auto rounded-lg border border-slate-800 bg-[#0E1420]">
+            <div className="mt-4 overflow-x-auto rounded-lg border border-black/[0.06] bg-[#F6F5F0]">
               <table className="w-full text-left text-xs tabular-nums">
                 <thead>
-                  <tr className="border-b border-slate-800 text-slate-400">
+                  <tr className="border-b border-black/[0.08] text-[#5B616E]">
                     <th className="px-3 py-2">Metric</th>
                     {selected.map((p, idx) => (
                       <th key={p.id} className="px-3 py-2 text-right">
@@ -215,26 +215,26 @@ export const PlayerCompareModal: React.FC<Props> = ({
                           </span>
                           <button
                             onClick={() => onRemovePlayer(p.id)}
-                            className="text-slate-500 hover:text-rose-400"
+                            className="text-[#7A808D] hover:text-[#C62839]"
                             title="Remove"
                           >
                             <Trash2 className="h-3 w-3" />
                           </button>
                         </div>
-                        <div className="text-[10px] font-normal text-slate-400">
+                        <div className="text-[10px] font-normal text-[#5B616E]">
                           {p.position} · {p.proTeamAbbrev} · {p.onTeamId === 0 ? 'FA' : 'Rostered'}
                         </div>
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-black/[0.06]">
                   {metrics.map((m) => {
                     const vals = selected.map((p) => m.getVal(p));
                     const best = m.reverse ? Math.min(...vals) : Math.max(...vals);
                     return (
                       <tr key={m.label}>
-                        <td className="px-3 py-2 font-medium text-slate-300">{m.label}</td>
+                        <td className="px-3 py-2 font-medium text-[#3F4552]">{m.label}</td>
                         {selected.map((p, idx) => {
                           const v = vals[idx];
                           const isBest = selected.length > 1 && v === best;
@@ -242,7 +242,7 @@ export const PlayerCompareModal: React.FC<Props> = ({
                             <td
                               key={p.id}
                               className={`px-3 py-2 text-right ${
-                                isBest ? 'font-bold text-emerald-400' : 'text-slate-200'
+                                isBest ? 'font-bold text-[#1B6B4A]' : 'text-[#23262F]'
                               }`}
                             >
                               {m.fmt(v)}

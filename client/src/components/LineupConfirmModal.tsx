@@ -37,11 +37,11 @@ function loadVerified(): LineupWriteType[] {
 }
 
 const OUTCOME_STYLE: Record<LineupWriteResult['outcome'], string> = {
-  'dry-run': 'text-sky-300',
-  verified: 'text-emerald-300',
-  rejected: 'text-rose-300',
-  blocked: 'text-amber-300',
-  unknown: 'text-amber-300',
+  'dry-run': 'text-[#2557A7]',
+  verified: 'text-[#1B6B4A]',
+  rejected: 'text-[#C62839]',
+  blocked: 'text-[#9A5B0A]',
+  unknown: 'text-[#9A5B0A]',
 };
 
 export const LineupConfirmModal: React.FC<Props> = ({ days, data, memberId, onClose }) => {
@@ -79,14 +79,14 @@ export const LineupConfirmModal: React.FC<Props> = ({ days, data, memberId, onCl
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 pt-10 pb-16">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#16181D]/45 p-4 pt-10 pb-16">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
-        className="flex max-h-full w-full max-w-xl flex-col rounded-2xl border border-slate-700 bg-[#121824]"
+        className="flex max-h-full w-full max-w-xl flex-col ce-card"
       >
-        <h2 id="confirm-title" className="border-b border-slate-800 px-5 py-4 text-lg font-bold text-slate-100">
+        <h2 id="confirm-title" className="border-b border-black/[0.08] px-5 py-4 text-lg font-bold text-[#16181D]">
           {sentDays.length > 0 ? 'Lineup changes' : `Change ${totalMoves} lineup ${totalMoves === 1 ? 'spot' : 'spots'} on ESPN?`}
         </h2>
 
@@ -95,27 +95,27 @@ export const LineupConfirmModal: React.FC<Props> = ({ days, data, memberId, onCl
             const res = results.find((r) => r.scoringPeriodId === day.scoringPeriodId);
             return (
               <section key={day.scoringPeriodId}>
-                <h3 className="text-sm font-bold text-orange-300">{label(day.scoringPeriodId)}</h3>
-                <ul className="mt-1 divide-y divide-slate-800">
+                <h3 className="text-sm font-bold text-[#B3401D]">{label(day.scoringPeriodId)}</h3>
+                <ul className="mt-1 divide-y divide-black/[0.06]">
                   {diff.moves.map((m) => (
-                    <li key={m.playerId} className="flex items-center gap-2 py-2 text-sm text-slate-100">
+                    <li key={m.playerId} className="flex items-center gap-2 py-2 text-sm text-[#16181D]">
                       <span className="min-w-0 flex-1 truncate">{m.name}</span>
-                      <span className="w-10 text-right text-slate-400">{slotName(m.fromSlotId)}</span>
-                      <ArrowRight className="h-4 w-4 text-slate-500" aria-label="to" />
+                      <span className="w-10 text-right text-[#5B616E]">{slotName(m.fromSlotId)}</span>
+                      <ArrowRight className="h-4 w-4 text-[#7A808D]" aria-label="to" />
                       <span className="w-10 font-semibold">{slotName(m.toSlotId)}</span>
                     </li>
                   ))}
                 </ul>
                 {diff.problems.map((p) => (
-                  <p key={p} className="text-sm text-rose-300">{p}</p>
+                  <p key={p} className="text-sm text-[#C62839]">{p}</p>
                 ))}
                 {res && (
                   <div className="mt-1 text-sm" role="status">
                     <p className={OUTCOME_STYLE[res.outcome]}>{res.message}</p>
                     {res.diagnostics.request != null && (
-                      <details className="mt-1 text-xs text-slate-400">
+                      <details className="mt-1 text-xs text-[#5B616E]">
                         <summary className="cursor-pointer py-2">Technical details</summary>
-                        <pre className="overflow-x-auto whitespace-pre-wrap rounded bg-[#0B0F17] p-3 select-text">
+                        <pre className="overflow-x-auto whitespace-pre-wrap rounded bg-[#F6F5F0] p-3 select-text">
                           {JSON.stringify(res.diagnostics, null, 2)}
                         </pre>
                       </details>
@@ -126,7 +126,7 @@ export const LineupConfirmModal: React.FC<Props> = ({ days, data, memberId, onCl
             );
           })}
           {needsTest && (
-            <p className="text-sm text-amber-200">
+            <p className="text-sm text-[#9A5B0A]">
               Test one swap first. Bigger changes unlock after ESPN confirms a change of up to{' '}
               {FIRST_WRITE_MAX_MOVES} players for{' '}
               {days.some((d) => writeTypeFor(d.day) === 'FUTURE_ROSTER') ? 'a future day' : 'today'}.
@@ -134,11 +134,11 @@ export const LineupConfirmModal: React.FC<Props> = ({ days, data, memberId, onCl
           )}
         </div>
 
-        <div className="flex flex-wrap justify-end gap-2 border-t border-slate-800 px-5 py-4">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-black/[0.08] px-5 py-4">
           <button
             onClick={() => onClose(sentDays)}
             disabled={sending}
-            className="min-h-11 rounded-lg px-4 text-sm font-semibold text-slate-300 disabled:opacity-40"
+            className="min-h-11 rounded-lg px-4 text-sm font-semibold text-[#3F4552] disabled:opacity-40"
           >
             {sentDays.length > 0 ? 'Done' : 'Cancel'}
           </button>
@@ -147,14 +147,14 @@ export const LineupConfirmModal: React.FC<Props> = ({ days, data, memberId, onCl
               <button
                 onClick={() => run(true)}
                 disabled={sending || hasProblems}
-                className="min-h-11 rounded-lg border border-slate-700 px-4 text-sm font-semibold text-sky-300 disabled:opacity-40"
+                className="min-h-11 rounded-lg border border-black/[0.08] px-4 text-sm font-semibold text-[#2557A7] disabled:opacity-40"
               >
                 Dry run
               </button>
               <button
                 onClick={() => run(false)}
                 disabled={sending || hasProblems || needsTest}
-                className="min-h-11 rounded-lg bg-orange-500 px-5 text-sm font-bold text-slate-950 disabled:opacity-40"
+                className="min-h-11 rounded-lg bg-[#C84B24] px-5 text-sm font-bold text-white disabled:opacity-40"
               >
                 {sending ? 'Working...' : 'Send to ESPN'}
               </button>

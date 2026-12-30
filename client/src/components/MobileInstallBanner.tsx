@@ -23,11 +23,13 @@ export const MobileInstallBanner: React.FC = () => {
   if (!isIos || isStandalone) return null;
 
   return (
-    <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-orange-500/40 bg-orange-500/15 px-3 py-2 text-xs text-orange-100 md:hidden">
-      <div className="flex items-center gap-2">
-        <Share className="h-4 w-4 shrink-0 text-orange-300" />
+    <div className="ce-card mb-4 flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs text-[#2D3139] md:hidden">
+      <div className="flex items-center gap-2.5">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FDF1EC] text-[#C84B24]">
+          <Share className="h-3.5 w-3.5" />
+        </span>
         <span>
-          <strong>Install App:</strong> Tap <strong>Share</strong> →{' '}
+          <strong className="text-[#16181D]">Install App:</strong> Tap <strong>Share</strong> →{' '}
           <strong>Add to Home Screen</strong> for full-screen iPhone mode.
         </span>
       </div>
@@ -40,7 +42,7 @@ export const MobileInstallBanner: React.FC = () => {
             // ignore
           }
         }}
-        className="rounded p-1 text-orange-200 hover:bg-orange-500/20"
+        className="rounded-lg p-1.5 text-[#6B7280] hover:bg-[#F6F5F0] hover:text-[#16181D]"
         aria-label="Dismiss install banner"
       >
         <X className="h-3.5 w-3.5" />

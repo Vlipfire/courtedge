@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: 'com.courtedge.tablet',
   appName: 'CourtEdge',
   webDir: 'dist-web',
-  backgroundColor: '#0B0F17',
+  backgroundColor: '#F4F3EF',
   android: {
     path: 'android',
   },
@@ -12,7 +12,7 @@ const config: CapacitorConfig = {
     SystemBars: {
       insetsHandling: 'css',
       initialViewportFitValueHint: 'cover',
-      style: 'DARK',
+      style: 'LIGHT',
     },
   },
 };

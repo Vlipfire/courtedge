@@ -82,18 +82,18 @@ export const NflConnectModal: React.FC<Props> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-lg rounded-2xl border border-slate-700 bg-[#121824] p-5 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#16181D]/45 p-4 backdrop-blur-xs">
+      <div className="w-full max-w-lg ce-card p-5 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-black/[0.08] pb-3">
           <div className="flex items-center gap-2">
-            <Link2 className="h-4 w-4 text-emerald-400" />
-            <h2 className="text-base font-bold text-slate-100">
+            <Link2 className="h-4 w-4 text-[#1B6B4A]" />
+            <h2 className="text-base font-bold text-[#16181D]">
               Connect Fantasy Football League
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+            className="rounded p-1 text-[#5B616E] hover:bg-[#EFECE5] hover:text-[#16181D]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -104,8 +104,8 @@ export const NflConnectModal: React.FC<Props> = ({
             onClick={() => setTab('sleeper')}
             className={`flex-1 rounded-lg py-2 font-bold ${
               tab === 'sleeper'
-                ? 'bg-emerald-500 text-slate-950'
-                : 'bg-slate-800 text-slate-300'
+                ? 'bg-[#1B6B4A] text-white'
+                : 'bg-[#EFECE5] text-[#3F4552]'
             }`}
           >
             Sleeper (Dynasty &amp; Redraft)
@@ -114,8 +114,8 @@ export const NflConnectModal: React.FC<Props> = ({
             onClick={() => setTab('espn')}
             className={`flex-1 rounded-lg py-2 font-bold ${
               tab === 'espn'
-                ? 'bg-amber-500 text-slate-950'
-                : 'bg-slate-800 text-slate-300'
+                ? 'bg-[#A16207] text-white'
+                : 'bg-[#EFECE5] text-[#3F4552]'
             }`}
           >
             ESPN Football (Redraft)
@@ -126,7 +126,7 @@ export const NflConnectModal: React.FC<Props> = ({
           <div className="mt-4 space-y-4">
             {/* Username Lookup */}
             <form onSubmit={handleLookup} className="space-y-2">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5B616E]">
                 Find Leagues by Sleeper Username
               </label>
               <div className="flex gap-2">
@@ -135,12 +135,12 @@ export const NflConnectModal: React.FC<Props> = ({
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Enter Sleeper username..."
-                  className="flex-1 rounded-lg border border-slate-700 bg-[#0B0F17] px-3 py-2 text-sm text-slate-100"
+                  className="flex-1 rounded-lg border border-black/[0.09] bg-white px-3 py-2 text-sm text-[#16181D]"
                 />
                 <button
                   type="submit"
                   disabled={lookingUp}
-                  className="flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-slate-700"
+                  className="flex items-center gap-1.5 rounded-lg bg-[#EFECE5] px-3 py-2 text-xs font-bold text-[#1B6B4A] hover:bg-[#E5E2D9]"
                 >
                   <Search className="h-3.5 w-3.5" /> Find
                 </button>
@@ -155,10 +155,10 @@ export const NflConnectModal: React.FC<Props> = ({
                         onConnectSleeper(lg.leagueId, false);
                         onClose();
                       }}
-                      className="flex w-full items-center justify-between rounded-lg border border-slate-800 bg-[#0E1420] px-3 py-2 text-left text-xs hover:border-emerald-500/50"
+                      className="flex w-full items-center justify-between rounded-lg border border-black/[0.06] bg-[#F6F5F0] px-3 py-2 text-left text-xs hover:border-[#1B6B4A]/25"
                     >
-                      <span className="font-semibold text-slate-100">{lg.name}</span>
-                      <span className="text-emerald-300">
+                      <span className="font-semibold text-[#16181D]">{lg.name}</span>
+                      <span className="text-[#1B6B4A]">
                         {lg.mode} · {lg.totalRosters}T
                       </span>
                     </button>
@@ -168,8 +168,8 @@ export const NflConnectModal: React.FC<Props> = ({
             </form>
 
             {/* Direct Sleeper League ID */}
-            <div className="border-t border-slate-800 pt-3">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <div className="border-t border-black/[0.08] pt-3">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5B616E]">
                 Or Connect by Sleeper League ID
               </label>
               <div className="mt-1.5 flex gap-2">
@@ -177,14 +177,14 @@ export const NflConnectModal: React.FC<Props> = ({
                   type="text"
                   value={sleeperId}
                   onChange={(e) => setSleeperId(e.target.value)}
-                  className="flex-1 rounded-lg border border-slate-700 bg-[#0B0F17] px-3 py-2 text-sm text-slate-100"
+                  className="flex-1 rounded-lg border border-black/[0.09] bg-white px-3 py-2 text-sm text-[#16181D]"
                 />
                 <button
                   onClick={() => {
                     onConnectSleeper(sleeperId.trim(), false);
                     onClose();
                   }}
-                  className="rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+                  className="rounded-lg bg-[#1B6B4A] px-4 py-2 text-xs font-bold text-white hover:bg-[#145339]"
                 >
                   Connect
                 </button>
@@ -192,17 +192,17 @@ export const NflConnectModal: React.FC<Props> = ({
             </div>
 
             {/* Redraft Preview Toggle */}
-            <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-[#0E1420] p-3 text-xs">
+            <div className="flex items-center justify-between rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3 text-xs">
               <div>
-                <div className="font-semibold text-slate-200">Redraft Mode Preview</div>
-                <div className="text-slate-400">Preview next year&apos;s Redraft layout using live rosters</div>
+                <div className="font-semibold text-[#23262F]">Redraft Mode Preview</div>
+                <div className="text-[#5B616E]">Preview next year&apos;s Redraft layout using live rosters</div>
               </div>
               <button
                 onClick={() => {
                   onConnectSleeper(sleeperId.trim() || DEFAULT_SLEEPER_LEAGUE_ID, !redraftDemo);
                   onClose();
                 }}
-                className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 font-semibold text-amber-300"
+                className="rounded-lg border border-black/[0.08] bg-[#EFECE5] px-3 py-1.5 font-semibold text-[#9A5B0A]"
               >
                 {redraftDemo ? 'Back to Dynasty' : 'Preview Redraft'}
               </button>
@@ -211,7 +211,7 @@ export const NflConnectModal: React.FC<Props> = ({
         ) : (
           <form onSubmit={handleEspnSubmit} className="mt-4 space-y-3">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5B616E]">
                 Public ESPN Football League ID or URL (Redraft)
               </label>
               <input
@@ -219,25 +219,25 @@ export const NflConnectModal: React.FC<Props> = ({
                 value={espnInput}
                 onChange={(e) => setEspnInput(e.target.value)}
                 placeholder="Paste ESPN Football League ID or URL..."
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-[#0B0F17] px-3 py-2 text-sm text-slate-100"
+                className="mt-1 w-full rounded-lg border border-black/[0.09] bg-white px-3 py-2 text-sm text-[#16181D]"
               />
             </div>
             <div className="flex items-center gap-3">
               <div className="w-28">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#5B616E]">
                   Season
                 </label>
                 <input
                   type="number"
                   value={espnSeason}
                   onChange={(e) => setEspnSeason(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-700 bg-[#0B0F17] px-3 py-2 text-sm text-slate-100"
+                  className="mt-1 w-full rounded-lg border border-black/[0.09] bg-white px-3 py-2 text-sm text-[#16181D]"
                 />
               </div>
               <div className="flex-1 pt-5">
                 <button
                   type="submit"
-                  className="w-full rounded-lg bg-amber-500 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-400"
+                  className="w-full rounded-lg bg-[#B4690E] px-4 py-2 text-sm font-bold text-white hover:bg-[#9A5B0A]"
                 >
                   Connect ESPN Football
                 </button>
@@ -246,19 +246,19 @@ export const NflConnectModal: React.FC<Props> = ({
           </form>
         )}
 
-        {err && <p className="mt-3 text-xs text-rose-400">{err}</p>}
+        {err && <p className="mt-3 text-xs text-[#C62839]">{err}</p>}
 
         {/* Custom KTC / FantasyCalc Market Value CSV Import */}
-        <div className="mt-4 border-t border-slate-800 pt-3">
+        <div className="mt-4 border-t border-black/[0.08] pt-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold uppercase tracking-wider text-slate-400">
+            <span className="font-semibold uppercase tracking-wider text-[#5B616E]">
               Custom Dynasty Values (KTC / FantasyCalc CSV)
             </span>
             {customMarketCount > 0 && (
               <button
                 type="button"
                 onClick={onClearCustomValues}
-                className="text-rose-300 hover:underline"
+                className="text-[#C62839] hover:underline"
               >
                 Reset ({customMarketCount} loaded)
               </button>
@@ -269,7 +269,7 @@ export const NflConnectModal: React.FC<Props> = ({
             value={csvText}
             onChange={(e) => setCsvText(e.target.value)}
             placeholder="Paste CSV lines: Ja'Marr Chase,9800"
-            className="mt-1.5 w-full rounded-lg border border-slate-700 bg-[#0B0F17] px-2.5 py-1.5 text-xs text-slate-100"
+            className="mt-1.5 w-full rounded-lg border border-black/[0.09] bg-white px-2.5 py-1.5 text-xs text-[#16181D]"
           />
           <button
             type="button"
@@ -285,7 +285,7 @@ export const NflConnectModal: React.FC<Props> = ({
               setCsvText('');
               onClose();
             }}
-            className="mt-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25"
+            className="mt-1.5 rounded-lg border border-[#1B6B4A]/25 bg-[#ECF7F1] px-3 py-1 text-xs font-bold text-[#1B6B4A] hover:bg-[#ECF7F1]"
           >
             Apply Market Values
           </button>

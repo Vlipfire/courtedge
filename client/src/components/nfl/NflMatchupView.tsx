@@ -37,18 +37,18 @@ export const NflMatchupView: React.FC<Props> = ({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl border border-slate-800 bg-[#121824] p-5">
+      <div className="ce-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#ECF7F1] text-[#1B6B4A]">
               <Swords className="h-5 w-5" />
             </div>
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#5B616E]">
                 Week {matchup.week} · 1,000-Trial Monte Carlo Simulator
               </div>
-              <h2 className="text-lg font-bold text-slate-100">
-                {myTeam.teamName} <span className="text-slate-500">vs</span>{' '}
+              <h2 className="text-lg font-bold text-[#16181D]">
+                {myTeam.teamName} <span className="text-[#7A808D]">vs</span>{' '}
                 {matchup.oppTeamName}
               </h2>
             </div>
@@ -56,28 +56,28 @@ export const NflMatchupView: React.FC<Props> = ({
 
           <div className="flex items-center gap-5 tabular-nums">
             <div className="text-right">
-              <div className="text-xs text-slate-400">Current Score</div>
-              <div className="text-xl font-bold text-slate-100">
+              <div className="text-xs text-[#5B616E]">Current Score</div>
+              <div className="text-xl font-bold text-[#16181D]">
                 {matchup.myCurrentPts} – {matchup.oppCurrentPts}
               </div>
             </div>
             <div className="text-right">
-              <div className="text-xs text-slate-400">Projected Optimal</div>
-              <div className="text-xl font-bold text-emerald-400">
+              <div className="text-xs text-[#5B616E]">Projected Optimal</div>
+              <div className="text-xl font-bold text-[#1B6B4A]">
                 {matchup.myProjectedPts} – {matchup.oppProjectedPts}
               </div>
             </div>
-            <div className="rounded-lg border border-slate-700 bg-[#0B0F17] px-4 py-2 text-center">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="rounded-lg border border-black/[0.09] bg-white px-4 py-2 text-center">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5B616E]">
                 Win Prob
               </div>
               <div
                 className={`text-2xl font-extrabold ${
                   winPct >= 55
-                    ? 'text-emerald-400'
+                    ? 'text-[#1B6B4A]'
                     : winPct >= 45
-                      ? 'text-amber-400'
-                      : 'text-rose-400'
+                      ? 'text-[#9A5B0A]'
+                      : 'text-[#C62839]'
                 }`}
               >
                 {matchup.isBye ? 'BYE' : `${winPct}%`}
@@ -88,27 +88,27 @@ export const NflMatchupView: React.FC<Props> = ({
 
         {!matchup.isBye && (
           <div className="mt-4">
-            <div className="flex justify-between text-xs text-slate-400 tabular-nums">
+            <div className="flex justify-between text-xs text-[#5B616E] tabular-nums">
               <span>{myTeam.teamName} ({winPct}%)</span>
               <span>{matchup.oppTeamName} ({lossPct}%)</span>
             </div>
-            <div className="mt-1.5 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
-              <div className="bg-emerald-500" style={{ width: `${winPct}%` }} />
-              <div className="bg-rose-500" style={{ width: `${lossPct}%` }} />
+            <div className="mt-1.5 flex h-2.5 w-full overflow-hidden rounded-full bg-[#EFECE5]">
+              <div className="bg-[#1B6B4A]" style={{ width: `${winPct}%` }} />
+              <div className="bg-[#C62839]" style={{ width: `${lossPct}%` }} />
             </div>
           </div>
         )}
       </div>
 
       {/* Starter-by-Starter Comparison */}
-      <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-200">
+      <div className="ce-card p-4">
+        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-[#23262F]">
           Optimal Starter-by-Starter Comparison
         </h3>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs tabular-nums">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400">
+              <tr className="border-b border-black/[0.08] text-[#5B616E]">
                 <th className="py-2">Slot</th>
                 <th className="py-2">{myTeam.teamName}</th>
                 <th className="py-2 text-right">Proj</th>
@@ -116,26 +116,26 @@ export const NflMatchupView: React.FC<Props> = ({
                 <th className="py-2 text-right">Proj</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-black/[0.06]">
               {matchup.myLineup.map((slot, idx) => {
                 const oppSlot = matchup.oppLineup[idx];
                 return (
-                  <tr key={`${slot.slot}-${idx}`} className="hover:bg-slate-800/30">
+                  <tr key={`${slot.slot}-${idx}`} className="hover:bg-[#EFECE5]">
                     <td className="py-2">
-                      <span className="inline-block w-12 rounded bg-slate-800 px-1.5 py-0.5 text-center font-bold text-emerald-300">
+                      <span className="inline-block w-12 rounded bg-[#EFECE5] px-1.5 py-0.5 text-center font-bold text-[#1B6B4A]">
                         {slot.slot}
                       </span>
                     </td>
-                    <td className="py-2 font-semibold text-slate-100">
+                    <td className="py-2 font-semibold text-[#16181D]">
                       <PlayerName player={slot.player} onInspect={onInspectPlayer} />
                     </td>
-                    <td className="py-2 text-right font-bold text-emerald-300">
+                    <td className="py-2 text-right font-bold text-[#1B6B4A]">
                       {slot.projectedPts.toFixed(1)}
                     </td>
-                    <td className="py-2 pl-4 font-semibold text-slate-200">
+                    <td className="py-2 pl-4 font-semibold text-[#23262F]">
                       <PlayerName player={oppSlot?.player ?? null} onInspect={onInspectPlayer} />
                     </td>
-                    <td className="py-2 text-right font-bold text-sky-300">
+                    <td className="py-2 text-right font-bold text-[#2557A7]">
                       {(oppSlot?.projectedPts ?? 0).toFixed(1)}
                     </td>
                   </tr>
@@ -147,25 +147,25 @@ export const NflMatchupView: React.FC<Props> = ({
       </div>
 
       {/* Injury Overrides */}
-      <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
+      <div className="ce-card p-4">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <SlidersHorizontal className="h-4 w-4 text-emerald-400" />
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
+            <SlidersHorizontal className="h-4 w-4 text-[#1B6B4A]" />
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-[#23262F]">
               Questionable / Injury What-If Overrides
             </h3>
           </div>
           {Object.keys(injuryOverrides).length > 0 && (
             <button
               onClick={onClearOverrides}
-              className="flex items-center gap-1 rounded bg-slate-800 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-700"
+              className="flex items-center gap-1 rounded bg-[#EFECE5] px-2.5 py-1 text-xs text-[#23262F] hover:bg-[#E5E2D9]"
             >
               <RotateCcw className="h-3 w-3" /> Reset
             </button>
           )}
         </div>
         {questionablePlayers.length === 0 ? (
-          <p className="text-xs text-slate-400">No injured players in this matchup.</p>
+          <p className="text-xs text-[#5B616E]">No injured players in this matchup.</p>
         ) : (
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {questionablePlayers.slice(0, 12).map((p) => {
@@ -173,11 +173,11 @@ export const NflMatchupView: React.FC<Props> = ({
               return (
                 <div
                   key={p.id}
-                  className="flex items-center justify-between rounded-lg border border-slate-800 bg-[#0E1420] px-3 py-2 text-xs"
+                  className="flex items-center justify-between rounded-lg border border-black/[0.06] bg-[#F6F5F0] px-3 py-2 text-xs"
                 >
                   <div>
-                    <div className="font-semibold text-slate-100">{p.fullName}</div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="font-semibold text-[#16181D]">{p.fullName}</div>
+                    <div className="text-[11px] text-[#5B616E]">
                       {p.position} · {p.team} · {p.injuryStatus}
                     </div>
                   </div>
@@ -189,11 +189,11 @@ export const NflMatchupView: React.FC<Props> = ({
                         className={`rounded px-2 py-0.5 text-[10px] font-bold ${
                           cur === mode
                             ? mode === 'IN'
-                              ? 'bg-emerald-500 text-slate-950'
+                              ? 'bg-[#1B6B4A] text-white'
                               : mode === 'OUT'
-                                ? 'bg-rose-500 text-white'
-                                : 'bg-slate-600 text-white'
-                            : 'bg-slate-800 text-slate-400'
+                                ? 'bg-[#C62839] text-white'
+                                : 'bg-[#5B616E] text-white'
+                            : 'bg-[#EFECE5] text-[#5B616E]'
                         }`}
                       >
                         {mode === 'DEFAULT' ? 'AUTO' : mode}
@@ -215,7 +215,7 @@ const PlayerName: React.FC<{ player: NflNormalizedPlayer | null; onInspect: (id:
   onInspect,
 }) =>
   player ? (
-    <button onClick={() => onInspect(player.id)} className="min-h-9 text-left hover:text-emerald-300">
+    <button onClick={() => onInspect(player.id)} className="min-h-9 text-left hover:text-[#1B6B4A]">
       {player.fullName} ({player.team})
     </button>
   ) : (

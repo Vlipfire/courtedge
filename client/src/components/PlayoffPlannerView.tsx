@@ -46,25 +46,25 @@ export const PlayoffPlannerView: React.FC<Props> = ({
   return (
     <div className="space-y-5">
       {/* Stretch Run & Trade Deadline Countdown */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#121824] px-4 py-3 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 ce-card px-4 py-3 text-xs">
         <div className="flex flex-wrap items-center gap-4 tabular-nums">
           <span>
             Playoffs Begin:{' '}
-            <strong className="text-orange-300">
+            <strong className="text-[#B3401D]">
               Week {report.playoffWeeks[0]} ({weeksToPlayoffs} wks away)
             </strong>
           </span>
           <span>
-            Trade Deadline: <strong className="text-slate-200">{deadlineText}</strong>
+            Trade Deadline: <strong className="text-[#23262F]">{deadlineText}</strong>
           </span>
         </div>
-        <div className="flex rounded-lg border border-slate-700 bg-[#0B0F17] p-0.5 font-bold">
+        <div className="flex rounded-lg border border-black/[0.09] bg-white p-0.5 font-bold">
           <button
             onClick={() => setViewMode('playoffs')}
             className={`rounded px-2.5 py-1 ${
               viewMode === 'playoffs'
-                ? 'bg-orange-500 text-slate-950'
-                : 'text-slate-400'
+                ? 'bg-[#C84B24] text-white'
+                : 'text-[#5B616E]'
             }`}
           >
             Playoffs (Wks {report.playoffWeeks.join('–')})
@@ -73,8 +73,8 @@ export const PlayoffPlannerView: React.FC<Props> = ({
             onClick={() => setViewMode('stretch')}
             className={`rounded px-2.5 py-1 ${
               viewMode === 'stretch'
-                ? 'bg-sky-500 text-slate-950'
-                : 'text-slate-400'
+                ? 'bg-[#2557A7] text-white'
+                : 'text-[#5B616E]'
             }`}
           >
             Next 4 Wks Stretch Run
@@ -83,15 +83,15 @@ export const PlayoffPlannerView: React.FC<Props> = ({
       </div>
       {/* Trade-For / Trade-Away Summary */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
-          <div className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+        <div className="rounded-xl border border-[#1B6B4A]/25 bg-[#1B6B4A]/5 p-4">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#1B6B4A]">
             Playoff Schedule Winners (Trade-For Targets)
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
             {report.tradeForProTeams.map((abbr) => (
               <span
                 key={abbr}
-                className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-200"
+                className="rounded-lg border border-[#1B6B4A]/25 bg-[#ECF7F1] px-3 py-1 text-xs font-bold text-[#1B6B4A]"
               >
                 {abbr}
               </span>
@@ -99,15 +99,15 @@ export const PlayoffPlannerView: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-4">
-          <div className="text-xs font-bold uppercase tracking-wider text-rose-300">
+        <div className="rounded-xl border border-[#C62839]/25 bg-[#C62839]/5 p-4">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#C62839]">
             Playoff Schedule Traps (Trade-Away Candidates)
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
             {report.tradeAwayProTeams.map((abbr) => (
               <span
                 key={abbr}
-                className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-1 text-xs font-bold text-rose-200"
+                className="rounded-lg border border-[#C62839]/25 bg-[#FDEEEF] px-3 py-1 text-xs font-bold text-[#C62839]"
               >
                 {abbr}
               </span>
@@ -117,15 +117,15 @@ export const PlayoffPlannerView: React.FC<Props> = ({
       </div>
 
       {/* League Playoff Readiness */}
-      <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-200">
-          <ShieldCheck className="h-4 w-4 text-orange-400" />
+      <div className="ce-card p-4">
+        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#23262F]">
+          <ShieldCheck className="h-4 w-4 text-[#B3401D]" />
           League Playoff Readiness (Weeks {report.playoffWeeks.join(', ')})
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs tabular-nums">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400">
+              <tr className="border-b border-black/[0.08] text-[#5B616E]">
                 <th className="py-2 pr-2">Rank</th>
                 <th className="py-2 pr-2">Fantasy Team</th>
                 <th className="py-2 pr-2 text-right">Roster Playoff Games</th>
@@ -133,24 +133,24 @@ export const PlayoffPlannerView: React.FC<Props> = ({
                 <th className="py-2 text-right">Avg Sched Grade</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-black/[0.06]">
               {report.fantasyReadiness.map((r) => (
                 <tr
                   key={r.teamId}
                   className={
                     r.teamId === teamId
-                      ? 'bg-orange-500/10 font-semibold text-orange-200'
-                      : 'hover:bg-slate-800/30'
+                      ? 'bg-[#FDF1EC] font-semibold text-[#B3401D]'
+                      : 'hover:bg-[#EFECE5]'
                   }
                 >
                   <td className="py-2 pr-2 font-bold">#{r.rank}</td>
                   <td className="py-2 pr-2">
-                    {r.teamName} <span className="text-slate-400">({r.abbrev})</span>
+                    {r.teamName} <span className="text-[#5B616E]">({r.abbrev})</span>
                   </td>
-                  <td className="py-2 pr-2 text-right font-bold text-slate-100">
+                  <td className="py-2 pr-2 text-right font-bold text-[#16181D]">
                     {r.totalRosterPlayoffGames}
                   </td>
-                  <td className="py-2 pr-2 text-right text-emerald-400">
+                  <td className="py-2 pr-2 text-right text-[#1B6B4A]">
                     {r.offNightRosterGames}
                   </td>
                   <td className="py-2 text-right font-semibold">{r.avgGrade}/100</td>
@@ -162,11 +162,11 @@ export const PlayoffPlannerView: React.FC<Props> = ({
       </div>
 
       {/* 30-Team NBA Playoff Schedule Grid */}
-      <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
+      <div className="ce-card p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <CalendarRange className="h-4 w-4 text-orange-400" />
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
+            <CalendarRange className="h-4 w-4 text-[#B3401D]" />
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-[#23262F]">
               30-Team NBA Playoff Schedule Grid
             </h3>
           </div>
@@ -183,8 +183,8 @@ export const PlayoffPlannerView: React.FC<Props> = ({
                 onClick={() => setSortBy(key)}
                 className={`rounded px-2.5 py-1 font-semibold ${
                   sortBy === key
-                    ? 'bg-orange-500 text-slate-950'
-                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    ? 'bg-[#C84B24] text-white'
+                    : 'bg-[#EFECE5] text-[#3F4552] hover:bg-[#E5E2D9]'
                 }`}
               >
                 {label}
@@ -196,7 +196,7 @@ export const PlayoffPlannerView: React.FC<Props> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs tabular-nums">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400">
+              <tr className="border-b border-black/[0.08] text-[#5B616E]">
                 <th className="py-2 pr-2">NBA</th>
                 {weeksToShow.map((w) => (
                   <th key={w} className="py-2 px-2 text-center">
@@ -211,23 +211,23 @@ export const PlayoffPlannerView: React.FC<Props> = ({
                 <th className="py-2 pl-2 text-right">Grade</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-black/[0.06]">
               {sortedNba.map((t) => {
                 const stretchTot = weeksToShow.reduce(
                   (s, w) => s + (t.gamesByWeek[w] ?? 0),
                   0
                 );
                 return (
-                <tr key={t.proTeamId} className="hover:bg-slate-800/30">
-                  <td className="py-2 pr-2 font-bold text-slate-100">{t.abbrev}</td>
+                <tr key={t.proTeamId} className="hover:bg-[#EFECE5]">
+                  <td className="py-2 pr-2 font-bold text-[#16181D]">{t.abbrev}</td>
                   {weeksToShow.map((w) => {
                     const g = t.gamesByWeek[w] ?? 0;
                     const cls =
                       g >= 4
-                        ? 'bg-emerald-500/20 text-emerald-300 font-bold'
+                        ? 'bg-[#ECF7F1] text-[#1B6B4A] font-bold'
                         : g <= 2
-                          ? 'bg-rose-500/20 text-rose-300 font-bold'
-                          : 'text-slate-300';
+                          ? 'bg-[#FDEEEF] text-[#C62839] font-bold'
+                          : 'text-[#3F4552]';
                     return (
                       <td key={w} className="py-2 px-2 text-center">
                         <span className={`inline-block w-7 rounded py-0.5 ${cls}`}>
@@ -236,25 +236,25 @@ export const PlayoffPlannerView: React.FC<Props> = ({
                       </td>
                     );
                   })}
-                  <td className="py-2 px-2 text-right font-bold text-slate-100">
+                  <td className="py-2 px-2 text-right font-bold text-[#16181D]">
                     {viewMode === 'stretch' ? stretchTot : t.totalPlayoffGames}
                   </td>
-                  <td className="py-2 px-2 text-right text-orange-300">
+                  <td className="py-2 px-2 text-right text-[#B3401D]">
                     {t.offNightPlayoffGames}
                   </td>
-                  <td className="py-2 px-2 text-right text-slate-400">
+                  <td className="py-2 px-2 text-right text-[#5B616E]">
                     {t.b2bCount}
                   </td>
                   <td className="py-2 pl-2 text-right">
                     <span
                       className={`rounded px-2 py-0.5 text-[10px] font-bold ${
                         t.tier === 'ELITE'
-                          ? 'bg-emerald-500/20 text-emerald-300'
+                          ? 'bg-[#ECF7F1] text-[#1B6B4A]'
                           : t.tier === 'GOOD'
-                            ? 'bg-sky-500/20 text-sky-300'
+                            ? 'bg-[#EEF4FC] text-[#2557A7]'
                             : t.tier === 'AVERAGE'
-                              ? 'bg-slate-700 text-slate-200'
-                              : 'bg-rose-500/20 text-rose-300'
+                              ? 'bg-[#E5E2D9] text-[#23262F]'
+                              : 'bg-[#FDEEEF] text-[#C62839]'
                       }`}
                     >
                       {t.grade} · {t.tier}

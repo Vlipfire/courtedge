@@ -152,11 +152,11 @@ export const LineupEditorView: React.FC<Props> = ({
   }, [day, draft, data.settings]);
 
   if (me === undefined) {
-    return <p className="p-6 text-sm text-slate-400">Checking your ESPN sign-in...</p>;
+    return <p className="p-6 text-sm text-[#5B616E]">Checking your ESPN sign-in...</p>;
   }
   if (!me || !isMine) {
     return (
-      <div className="rounded-xl border border-slate-800 bg-[#121824] p-6 text-sm text-slate-300">
+      <div className="ce-card p-6 text-sm text-[#3F4552]">
         <p>
           {me
             ? 'You can only set the lineup for your own team. Switch to it in the menu above.'
@@ -165,7 +165,7 @@ export const LineupEditorView: React.FC<Props> = ({
         {!me && (
           <button
             onClick={onOpenLeague}
-            className="mt-4 min-h-11 rounded-lg bg-orange-500 px-5 font-bold text-slate-950"
+            className="mt-4 min-h-11 rounded-lg bg-[#C84B24] px-5 font-bold text-white"
           >
             Sign in to ESPN
           </button>
@@ -280,45 +280,45 @@ export const LineupEditorView: React.FC<Props> = ({
         }}
         className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 ${
           p && p.playerId === selected
-            ? 'border-orange-500 bg-orange-500/15'
+            ? 'border-[#C84B24]/45 bg-[#FDF1EC]'
             : isTarget
-              ? 'border-emerald-500/60 bg-emerald-500/10'
-              : 'border-slate-800 bg-[#0E1420]'
+              ? 'border-[#1B6B4A]/25 bg-[#ECF7F1]'
+              : 'border-black/[0.08] bg-[#F6F5F0]'
         }`}
       >
-        <span className="w-11 shrink-0 rounded bg-slate-800 py-1 text-center text-xs font-bold text-orange-300">
+        <span className="w-11 shrink-0 rounded bg-[#EFECE5] py-1 text-center text-xs font-bold text-[#B3401D]">
           {slotName(row.slotId)}
         </span>
         {p ? (
           <>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <span className="truncate text-sm font-semibold text-slate-100">{p.name}</span>
+                <span className="truncate text-sm font-semibold text-[#16181D]">{p.name}</span>
                 {p.injuryStatus !== 'ACTIVE' && (
-                  <span className="shrink-0 rounded bg-rose-500/20 px-1.5 text-[11px] font-semibold text-rose-300">
+                  <span className="shrink-0 rounded bg-[#FDEEEF] px-1.5 text-[11px] font-semibold text-[#C62839]">
                     {p.injuryStatus.replace(/_/g, ' ')}
                   </span>
                 )}
                 {changed.has(p.playerId) && (
-                  <span className="shrink-0 text-[11px] font-semibold text-amber-300">
+                  <span className="shrink-0 text-[11px] font-semibold text-[#9A5B0A]">
                     was {slotName(p.slotId)}
                   </span>
                 )}
               </div>
-              <div className={`text-xs ${hasGame ? 'text-slate-400' : 'text-slate-500'}`}>
+              <div className={`text-xs ${hasGame ? 'text-[#5B616E]' : 'text-[#7A808D]'}`}>
                 {PRO_TEAM_MAP[p.proTeamId] ?? 'FA'} · {opponent(p)}
               </div>
             </div>
             {full && (
-              <span className="shrink-0 text-sm tabular-nums text-slate-300">
+              <span className="shrink-0 text-sm tabular-nums text-[#3F4552]">
                 {(data.settings.isPointsLeague ? full.blendedFPG : full.zScoreTotal).toFixed(1)}
               </span>
             )}
             {lock ? (
-              <Lock className="h-4 w-4 shrink-0 text-slate-500" aria-label={lock} />
+              <Lock className="h-4 w-4 shrink-0 text-[#7A808D]" aria-label={lock} />
             ) : (
               <span
-                className="-my-2 -mr-3 flex h-14 w-11 shrink-0 cursor-grab touch-none items-center justify-center text-slate-500"
+                className="-my-2 -mr-3 flex h-14 w-11 shrink-0 cursor-grab touch-none items-center justify-center text-[#7A808D]"
                 aria-hidden
                 onClick={(e) => e.stopPropagation()}
                 onPointerDown={(e) => {
@@ -337,7 +337,7 @@ export const LineupEditorView: React.FC<Props> = ({
             )}
           </>
         ) : (
-          <span className="text-sm italic text-slate-500">
+          <span className="text-sm italic text-[#7A808D]">
             {row.slotId === BENCH_SLOT_ID ? 'Move to bench' : 'Empty'}
           </span>
         )}
@@ -346,7 +346,7 @@ export const LineupEditorView: React.FC<Props> = ({
   };
 
   const button =
-    'flex min-h-11 items-center gap-2 rounded-lg border border-slate-700 bg-[#121824] px-4 text-sm font-semibold text-slate-200 disabled:opacity-40';
+    'flex min-h-11 items-center gap-2 rounded-lg ce-card px-4 text-sm font-semibold text-[#23262F] disabled:opacity-40';
 
   return (
     <div className="space-y-4">
@@ -357,8 +357,8 @@ export const LineupEditorView: React.FC<Props> = ({
             onClick={() => setSp(d)}
             className={`min-h-11 shrink-0 rounded-lg border px-4 text-sm font-semibold ${
               d === sp
-                ? 'border-orange-500 bg-orange-500/15 text-orange-300'
-                : 'border-slate-800 bg-[#121824] text-slate-300'
+                ? 'border-[#C84B24]/45 bg-[#FDF1EC] text-[#B3401D]'
+                : 'border-black/[0.08] bg-white text-[#3F4552]'
             }`}
           >
             {formatScoringPeriodDate(d, data.proSchedule, spNow)}
@@ -368,10 +368,10 @@ export const LineupEditorView: React.FC<Props> = ({
 
       <div className="flex flex-wrap items-center gap-2">
         <button className={button} disabled={!day || busy} onClick={optimizeSelected}>
-          <Sparkles className="h-4 w-4 text-emerald-400" /> Optimize this day
+          <Sparkles className="h-4 w-4 text-[#1B6B4A]" /> Optimize this day
         </button>
         <button className={button} disabled={busy} onClick={planWeek}>
-          <Sparkles className="h-4 w-4 text-emerald-400" /> Auto-set rest of week
+          <Sparkles className="h-4 w-4 text-[#1B6B4A]" /> Auto-set rest of week
         </button>
         <button className={button} disabled={busy} onClick={() => reload(sp)}>
           <RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} /> Reload
@@ -384,7 +384,7 @@ export const LineupEditorView: React.FC<Props> = ({
           <Undo2 className="h-4 w-4" /> Undo changes
         </button>
         <button
-          className="ml-auto flex min-h-11 items-center gap-2 rounded-lg bg-orange-500 px-5 text-sm font-bold text-slate-950 disabled:opacity-40"
+          className="ml-auto flex min-h-11 items-center gap-2 rounded-lg bg-[#C84B24] px-5 text-sm font-bold text-white disabled:opacity-40"
           disabled={!day || !diff?.moves.length || busy}
           onClick={() => day && diff && setPlan([{ day, diff }])}
         >
@@ -398,7 +398,7 @@ export const LineupEditorView: React.FC<Props> = ({
       {(message || diff?.problems[0]) && (
         <p
           role="status"
-          className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200"
+          className="rounded-lg border border-[#A16207]/25 bg-[#FEF7E6] px-4 py-2.5 text-sm text-[#9A5B0A]"
         >
           {message || diff?.problems[0]}
         </p>
@@ -407,22 +407,22 @@ export const LineupEditorView: React.FC<Props> = ({
       {day ? (
         <div className="grid gap-4 md:grid-cols-2">
           <section className="space-y-2">
-            <h2 className="text-sm font-bold text-slate-200">Starters</h2>
+            <h2 className="text-sm font-bold text-[#23262F]">Starters</h2>
             {rows.starters.map(renderRow)}
           </section>
           <section className="space-y-2">
-            <h2 className="text-sm font-bold text-slate-200">Bench</h2>
+            <h2 className="text-sm font-bold text-[#23262F]">Bench</h2>
             {rows.bench.map(renderRow)}
             {rows.ir.length > 0 && (
               <>
-                <h2 className="pt-2 text-sm font-bold text-slate-200">Injured reserve</h2>
+                <h2 className="pt-2 text-sm font-bold text-[#23262F]">Injured reserve</h2>
                 {rows.ir.map(renderRow)}
               </>
             )}
           </section>
         </div>
       ) : (
-        !message && <p className="p-6 text-sm text-slate-400">Loading your ESPN lineup...</p>
+        !message && <p className="p-6 text-sm text-[#5B616E]">Loading your ESPN lineup...</p>
       )}
 
       {plan && (

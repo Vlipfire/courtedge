@@ -263,30 +263,30 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
   );
 
   return (
-    <div className="min-h-screen bg-[#0B0F17] text-slate-100 md:pl-22">
+    <div className="min-h-screen bg-[#F4F3EF] text-[#16181D] md:pl-22">
       <NavRail items={NFL_NAV_ITEMS} active={activeTab} onSelect={setActiveTab} accent="emerald" />
-      <header className="safe-top sticky top-0 z-30 border-b border-slate-800 bg-[#0B0F17]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-3 py-2 md:gap-3 md:px-4 md:py-3">
+      <header className="safe-top sticky top-0 z-30 border-b border-black/[0.06] bg-[#F4F3EF]/88 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-3 py-2.5 md:gap-3 md:px-5 md:py-3">
           <div className="flex items-center gap-3">
             {sportSwitcher}
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-extrabold tracking-tight text-slate-100">
+                <h1 className="text-base font-extrabold tracking-tight text-[#16181D]">
                   GridironEdge
                 </h1>
                 {data && (
-                  <span className="whitespace-nowrap rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                  <span className="whitespace-nowrap rounded-full bg-[#ECF7F1] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#145339]">
                     {data.mode} · {data.platform.toUpperCase()}
                   </span>
                 )}
               </div>
               {data && (
-                <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-slate-400">
+                <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-[#5B616E]">
                   <span>
                     {data.name} · Wk {data.currentWeek}
                     {data.tePremium > 0 ? ` · ${1 + data.tePremium}PPR TEP` : ''}
                   </span>
-                  <span className="hidden rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300 md:inline">
+                  <span className="hidden rounded-full bg-[#ECF7F1] px-2 py-0.5 text-[10px] font-semibold text-[#145339] md:inline">
                     Values:{' '}
                     {data.valuationSource === 'custom'
                       ? 'Custom CSV'
@@ -294,7 +294,7 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
                         ? 'FantasyCalc'
                         : 'Model'}
                   </span>
-                  <span className="hidden rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300 md:inline">
+                  <span className="hidden rounded-full bg-[#EEF4FC] px-2 py-0.5 text-[10px] font-semibold text-[#1E40AF] md:inline">
                     Scoring:{' '}
                     {data.scoringSource === 'sleeper-exact'
                       ? 'Sleeper Exact'
@@ -309,23 +309,23 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
 
           <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">
             {/* Dynasty / Redraft Lens Switch */}
-            <div className="flex rounded-lg border border-slate-700 bg-[#121824] p-0.5 text-[11px] font-bold">
+            <div className="flex rounded-full bg-white p-0.5 text-[11px] font-bold shadow-2xs ring-1 ring-black/[0.07]">
               <button
                 onClick={() => setPrefs((p) => ({ ...p, lens: 'DYNASTY' }))}
-                className={`rounded px-2 py-1 ${
+                className={`rounded-full px-2.5 py-1 transition-all ${
                   prefs.lens === 'DYNASTY'
-                    ? 'bg-emerald-500 text-slate-950'
-                    : 'text-slate-400'
+                    ? 'bg-[#1B6B4A] text-white shadow-2xs'
+                    : 'text-[#5B616E] hover:text-[#16181D]'
                 }`}
               >
                 Dynasty
               </button>
               <button
                 onClick={() => setPrefs((p) => ({ ...p, lens: 'REDRAFT' }))}
-                className={`rounded px-2 py-1 ${
+                className={`rounded-full px-2.5 py-1 transition-all ${
                   prefs.lens === 'REDRAFT'
-                    ? 'bg-amber-500 text-slate-950'
-                    : 'text-slate-400'
+                    ? 'bg-[#A16207] text-white shadow-2xs'
+                    : 'text-[#5B616E] hover:text-[#16181D]'
                 }`}
               >
                 Redraft
@@ -342,7 +342,7 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
                     selectedRosterId: Number(e.target.value),
                   }))
                 }
-                className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-100 md:min-h-0 md:flex-none"
+                className="min-h-11 min-w-0 flex-1 rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-semibold text-[#16181D] shadow-2xs md:min-h-0 md:flex-none focus:border-[#1B6B4A] focus:outline-none"
               >
                 {data.teams.map((t) => (
                   <option key={t.rosterId} value={t.rosterId}>
@@ -352,10 +352,10 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
               </select>
             )}
 
-            <div className="hidden items-center gap-1.5 rounded-lg border border-slate-800 bg-[#121824] md:flex px-2.5 py-1.5 text-[11px] text-slate-400 tabular-nums">
-              <Activity className="h-3.5 w-3.5 text-emerald-400" />
+            <div className="hidden items-center gap-1.5 rounded-full border border-black/[0.07] bg-white px-3 py-1.5 text-[11px] font-medium text-[#5B616E] shadow-2xs tabular-nums md:flex">
+              <Activity className="h-3.5 w-3.5 text-[#1B6B4A]" />
               <span>API: {apiCalls}</span>
-              {data && <span className="uppercase text-slate-500">· {data.source}</span>}
+              {data && <span className="uppercase text-[#8A909E]">· {data.source}</span>}
             </div>
 
             <button
@@ -370,7 +370,7 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
               }
               disabled={loading}
               aria-label="Refresh"
-              className="flex min-h-11 min-w-11 justify-center md:min-h-0 md:min-w-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300"
+              className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-semibold text-[#2D3139] shadow-2xs hover:bg-[#F6F5F0] hover:text-[#1B6B4A] md:min-h-0 md:min-w-0"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden md:inline">Refresh</span>
@@ -379,7 +379,7 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
             <button
               onClick={() => setConnectOpen(true)}
               aria-label="League settings"
-              className="flex min-h-11 min-w-11 justify-center md:min-h-0 md:min-w-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-[#121824] px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300"
+              className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-semibold text-[#2D3139] shadow-2xs hover:bg-[#F6F5F0] hover:text-[#1B6B4A] md:min-h-0 md:min-w-0"
             >
               <Settings2 className="h-3.5 w-3.5" />
               <span className="hidden md:inline">League</span>
@@ -389,23 +389,23 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
 
       </header>
 
-      <main className="mx-auto max-w-[1600px] px-3 py-4 pb-28 md:px-4 md:py-5 md:pb-8">
+      <main className="mx-auto max-w-[1600px] px-3 py-4 pb-28 md:px-5 md:py-6 md:pb-10">
         <MobileInstallBanner />
         {warning && (
-          <div className="mb-4 rounded-lg border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
+          <div className="mb-4 rounded-2xl border border-[#A16207]/20 bg-[#FEF7E6] px-4 py-3 text-xs font-medium text-[#854D0E]">
             {warning}
           </div>
         )}
         {error && (
-          <div className="mb-4 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+          <div className="mb-4 rounded-2xl border border-[#C62839]/25 bg-[#FDEEEF] px-4 py-3 text-sm text-[#9F1239]">
             <strong>Connection Error:</strong> {error}
           </div>
         )}
 
         {loading && !data ? (
-          <div className="flex h-64 flex-col items-center justify-center gap-3 text-slate-400">
-            <RefreshCw className="h-7 w-7 animate-spin text-emerald-400" />
-            <p className="text-sm">Loading NFL League {prefs.leagueId}...</p>
+          <div className="flex h-64 flex-col items-center justify-center gap-3 text-[#5B616E]">
+            <RefreshCw className="h-7 w-7 animate-spin text-[#1B6B4A]" />
+            <p className="text-sm font-medium">Loading NFL League {prefs.leagueId}...</p>
           </div>
         ) : data && audit && lineupAudit && matchup && waiver ? (
           <>

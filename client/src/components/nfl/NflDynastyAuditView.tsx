@@ -37,32 +37,32 @@ export const NflDynastyAuditView: React.FC<Props> = ({
   return (
     <div className="space-y-5">
       {/* Strategic Directives */}
-      <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-200">
-          <Compass className="h-4 w-4 text-emerald-400" />
+      <div className="ce-card p-4">
+        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#23262F]">
+          <Compass className="h-4 w-4 text-[#1B6B4A]" />
           Dynasty &amp; Roster Construction Directives ({myTeam.teamName})
         </h2>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {audit.directives.map((d, i) => (
             <div
               key={i}
-              className="rounded-lg border border-slate-800 bg-[#0E1420] p-3.5"
+              className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3.5"
             >
               <span
                 className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase ${
                   d.severity === 'ACTION'
-                    ? 'bg-rose-500/20 text-rose-300'
+                    ? 'bg-[#FDEEEF] text-[#C62839]'
                     : d.severity === 'OPPORTUNITY'
-                      ? 'bg-amber-500/20 text-amber-300'
-                      : 'bg-emerald-500/20 text-emerald-300'
+                      ? 'bg-[#FEF7E6] text-[#9A5B0A]'
+                      : 'bg-[#ECF7F1] text-[#1B6B4A]'
                 }`}
               >
                 {d.severity}
               </span>
-              <div className="mt-1.5 text-sm font-bold text-slate-100">
+              <div className="mt-1.5 text-sm font-bold text-[#16181D]">
                 {d.title}
               </div>
-              <p className="mt-0.5 text-xs text-slate-400">{d.detail}</p>
+              <p className="mt-0.5 text-xs text-[#5B616E]">{d.detail}</p>
             </div>
           ))}
         </div>
@@ -70,27 +70,27 @@ export const NflDynastyAuditView: React.FC<Props> = ({
 
       {/* Positional Strength Chart + Sell-Before-Cliff / Cornerstones */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="rounded-xl border border-slate-800 bg-[#121824] p-4 lg:col-span-6">
-          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-200">
+        <div className="ce-card p-4 lg:col-span-6">
+          <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-[#23262F]">
             Positional Dynasty Strength &amp; Average Age
           </h3>
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={audit.positionalBreakdown}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
-                <XAxis dataKey="position" stroke="#94A3B8" fontSize={12} />
-                <YAxis stroke="#94A3B8" fontSize={11} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E8E6DF" />
+                <XAxis dataKey="position" stroke="#6B7280" fontSize={12} />
+                <YAxis stroke="#6B7280" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0B0F17',
-                    borderColor: '#334155',
+                    backgroundColor: '#FFFFFF',
+                    borderColor: '#E5E3DC', color: '#16181D', borderRadius: '12px', boxShadow: '0 8px 24px rgba(15,23,42,0.10)',
                     fontSize: '12px',
                   }}
                 />
                 <Bar
                   dataKey="dynastyValue"
                   name="Dynasty Value"
-                  fill="#10B981"
+                  fill="#1B6B4A"
                   radius={[6, 6, 0, 0]}
                 />
               </BarChart>
@@ -100,33 +100,33 @@ export const NflDynastyAuditView: React.FC<Props> = ({
             {audit.positionalBreakdown.map((p) => (
               <div
                 key={p.position}
-                className="rounded-lg border border-slate-800 bg-[#0E1420] p-2"
+                className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-2"
               >
-                <div className="font-bold text-slate-200">{p.position}</div>
-                <div className="text-[11px] text-emerald-300">
+                <div className="font-bold text-[#23262F]">{p.position}</div>
+                <div className="text-[11px] text-[#1B6B4A]">
                   #{p.leagueRank} ({p.grade})
                 </div>
-                <div className="text-[10px] text-slate-400">Avg {p.avgAge}y</div>
+                <div className="text-[10px] text-[#5B616E]">Avg {p.avgAge}y</div>
               </div>
             ))}
           </div>
         </div>
 
         <div className="space-y-4 lg:col-span-6">
-          <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-            <h3 className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300">
+          <div className="ce-card p-4">
+            <h3 className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1B6B4A]">
               <Layers className="h-4 w-4" />
               Young Cornerstones (Build Around)
             </h3>
             <div className="flex flex-wrap gap-2">
               {audit.cornerstones.length === 0 ? (
-                <span className="text-xs text-slate-400">No high-tier young cornerstones detected.</span>
+                <span className="text-xs text-[#5B616E]">No high-tier young cornerstones detected.</span>
               ) : (
                 audit.cornerstones.map((p) => (
                   <button
                     key={p.id}
                     onClick={() => onInspectPlayer(p.id)}
-                    className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-200 tabular-nums hover:bg-emerald-500/20"
+                    className="rounded-lg border border-[#1B6B4A]/25 bg-[#ECF7F1] px-2.5 py-1 text-xs font-semibold text-[#1B6B4A] tabular-nums hover:bg-[#ECF7F1]"
                   >
                     {p.fullName} ({p.position}, {p.age ?? '?'}y) · {p.dynastyValue.toLocaleString()}
                   </button>
@@ -135,20 +135,20 @@ export const NflDynastyAuditView: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-            <h3 className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
+          <div className="ce-card p-4">
+            <h3 className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#9A5B0A]">
               <ShieldAlert className="h-4 w-4" />
               Age-Curve Watch (Sell Before Cliff)
             </h3>
             <div className="flex flex-wrap gap-2">
               {audit.sellBeforeCliff.length === 0 ? (
-                <span className="text-xs text-slate-400">No aging starters near age cliff!</span>
+                <span className="text-xs text-[#5B616E]">No aging starters near age cliff!</span>
               ) : (
                 audit.sellBeforeCliff.map((p) => (
                   <button
                     key={p.id}
                     onClick={() => onInspectPlayer(p.id)}
-                    className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-200 tabular-nums hover:bg-amber-500/20"
+                    className="rounded-lg border border-[#A16207]/25 bg-[#FEF7E6] px-2.5 py-1 text-xs font-semibold text-[#9A5B0A] tabular-nums hover:bg-[#FEF7E6]"
                   >
                     {p.fullName} ({p.position}, {p.age ?? '?'}y · {p.ageCurveTier})
                   </button>
@@ -158,18 +158,18 @@ export const NflDynastyAuditView: React.FC<Props> = ({
           </div>
 
           {/* Owned Future Draft Picks */}
-          <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-            <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-sky-300">
+          <div className="ce-card p-4">
+            <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[#2557A7]">
               Owned Rookie Draft Picks ({myTeam.picks.length})
             </h3>
             {myTeam.picks.length === 0 ? (
-              <p className="text-xs text-slate-400">Redraft mode — no future rookie picks.</p>
+              <p className="text-xs text-[#5B616E]">Redraft mode — no future rookie picks.</p>
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {myTeam.picks.map((pk) => (
                   <span
                     key={pk.id}
-                    className="rounded border border-sky-500/30 bg-sky-500/10 px-2 py-1 text-[11px] font-semibold text-sky-200 tabular-nums"
+                    className="rounded border border-[#2557A7]/25 bg-[#EEF4FC] px-2 py-1 text-[11px] font-semibold text-[#2557A7] tabular-nums"
                   >
                     {pk.label} · {pk.dynastyValue.toLocaleString()}
                   </span>
@@ -182,35 +182,35 @@ export const NflDynastyAuditView: React.FC<Props> = ({
 
       {/* 2027 Rookie Mock Draft Tier Board + Bye-Week Conflict Matrix */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-200">
-            <GraduationCap className="h-4 w-4 text-sky-400" />
+        <div className="ce-card p-4">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#23262F]">
+            <GraduationCap className="h-4 w-4 text-[#2557A7]" />
             2027 Rookie Draft Pick Tier Board
           </h3>
           <div className="space-y-2 text-xs">
             {ROOKIE_2027_TIER_BOARD.map((t) => (
               <div
                 key={t.pickRange}
-                className="rounded-lg border border-slate-800 bg-[#0E1420] p-2.5"
+                className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-2.5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-sky-300">
+                  <span className="font-bold text-[#2557A7]">
                     {t.pickRange} · {t.tierName}
                   </span>
-                  <span className="tabular-nums text-[11px] font-semibold text-emerald-300">
+                  <span className="tabular-nums text-[11px] font-semibold text-[#1B6B4A]">
                     {t.dynastyValueRange}
                   </span>
                 </div>
-                <div className="mt-1 text-slate-200">{t.targetProfiles}</div>
-                <div className="mt-0.5 text-[11px] text-slate-400">{t.tepNote}</div>
+                <div className="mt-1 text-[#23262F]">{t.targetProfiles}</div>
+                <div className="mt-0.5 text-[11px] text-[#5B616E]">{t.tepNote}</div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-200">
-            <Calendar className="h-4 w-4 text-amber-400" />
+        <div className="ce-card p-4">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#23262F]">
+            <Calendar className="h-4 w-4 text-[#9A5B0A]" />
             Bye-Week Conflict Matrix ({myTeam.teamName})
           </h3>
           <div className="space-y-2 text-xs">
@@ -219,15 +219,15 @@ export const NflDynastyAuditView: React.FC<Props> = ({
                 key={row.week}
                 className={`rounded-lg border p-2.5 ${
                   row.severity === 'HIGH'
-                    ? 'border-rose-500/40 bg-rose-500/10'
+                    ? 'border-[#C62839]/25 bg-[#FDEEEF]'
                     : row.severity === 'MEDIUM'
-                      ? 'border-amber-500/35 bg-amber-500/5'
-                      : 'border-slate-800 bg-[#0E1420]'
+                      ? 'border-[#A16207]/25 bg-[#FEF7E6]'
+                      : 'border-black/[0.08] bg-[#F6F5F0]'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-100">Week {row.week} Bye</span>
-                  <span className="tabular-nums text-[11px] text-slate-300">
+                  <span className="font-bold text-[#16181D]">Week {row.week} Bye</span>
+                  <span className="tabular-nums text-[11px] text-[#3F4552]">
                     {row.starterCount} starter{row.starterCount === 1 ? '' : 's'} · {row.playersOnBye.length} total
                   </span>
                 </div>
@@ -238,8 +238,8 @@ export const NflDynastyAuditView: React.FC<Props> = ({
                       onClick={() => onInspectPlayer(p.id)}
                       className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                         p.isStarter
-                          ? 'bg-orange-500/20 text-orange-200'
-                          : 'bg-slate-800 text-slate-300'
+                          ? 'bg-[#FDF1EC] text-[#B3401D]'
+                          : 'bg-[#EFECE5] text-[#3F4552]'
                       }`}
                     >
                       {p.fullName} ({p.position})
@@ -253,15 +253,15 @@ export const NflDynastyAuditView: React.FC<Props> = ({
       </div>
 
       {/* League Power Matrix */}
-      <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-        <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-200">
-          <Trophy className="h-4 w-4 text-amber-400" />
+      <div className="ce-card p-4">
+        <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#23262F]">
+          <Trophy className="h-4 w-4 text-[#9A5B0A]" />
           League Dynasty &amp; Contender Power Matrix
         </h3>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs tabular-nums">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400">
+              <tr className="border-b border-black/[0.08] text-[#5B616E]">
                 <th className="py-2 pr-2">Dynasty #</th>
                 <th className="py-2 pr-2">Team</th>
                 <th className="py-2 pr-2">Tier</th>
@@ -273,14 +273,14 @@ export const NflDynastyAuditView: React.FC<Props> = ({
                 <th className="py-2 text-right">MaxPF</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-black/[0.06]">
               {audit.powerMatrix.map((row) => (
                 <tr
                   key={row.rosterId}
                   className={
                     row.rosterId === myTeam.rosterId
-                      ? 'bg-emerald-500/10 font-semibold text-emerald-200'
-                      : 'hover:bg-slate-800/30'
+                      ? 'bg-[#ECF7F1] font-semibold text-[#1B6B4A]'
+                      : 'hover:bg-[#EFECE5]'
                   }
                 >
                   <td className="py-2 pr-2 font-bold">#{row.dynastyRank}</td>
@@ -289,23 +289,23 @@ export const NflDynastyAuditView: React.FC<Props> = ({
                     <span
                       className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
                         row.tier === 'CONTENDER'
-                          ? 'bg-emerald-500/20 text-emerald-300'
+                          ? 'bg-[#ECF7F1] text-[#1B6B4A]'
                           : row.tier === 'REBUILDER'
-                            ? 'bg-sky-500/20 text-sky-300'
-                            : 'bg-amber-500/20 text-amber-300'
+                            ? 'bg-[#EEF4FC] text-[#2557A7]'
+                            : 'bg-[#FEF7E6] text-[#9A5B0A]'
                       }`}
                     >
                       {row.tier}
                     </span>
                   </td>
-                  <td className="py-2 pr-2 text-right text-slate-300">{row.record}</td>
+                  <td className="py-2 pr-2 text-right text-[#3F4552]">{row.record}</td>
                   <td className="py-2 pr-2 text-right font-semibold">#{row.winNowRank}</td>
                   <td className="py-2 pr-2 text-right">{row.dynastyScore.toLocaleString()}</td>
-                  <td className="py-2 pr-2 text-right text-sky-300">
+                  <td className="py-2 pr-2 text-right text-[#2557A7]">
                     {row.draftCapitalScore.toLocaleString()}
                   </td>
-                  <td className="py-2 pr-2 text-right text-slate-300">{row.avgStarterAge}y</td>
-                  <td className="py-2 text-right text-slate-300">{row.maxPf}</td>
+                  <td className="py-2 pr-2 text-right text-[#3F4552]">{row.avgStarterAge}y</td>
+                  <td className="py-2 text-right text-[#3F4552]">{row.maxPf}</td>
                 </tr>
               ))}
             </tbody>

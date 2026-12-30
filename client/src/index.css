@@ -1,10 +1,21 @@
 @import "tailwindcss";
 
+:root {
+  --ce-canvas: #F4F3EF;
+  --ce-surface: #FFFFFF;
+  --ce-well: #F6F5F0;
+  --ce-ink: #16181D;
+  --ce-ink-secondary: #5B616E;
+  --ce-ink-muted: #8A909E;
+  --ce-nba: #C84B24;
+  --ce-nfl: #1B6B4A;
+}
+
 @layer base {
   body {
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: #0B0F17;
-    color: #F1F5F9;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Inter, ui-sans-serif, system-ui, sans-serif;
+    background-color: #F4F3EF;
+    color: #16181D;
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
     overflow-x: hidden;
@@ -15,6 +26,22 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Signature Apple News / Google Material-3 floating card surface */
+.ce-card {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(22, 24, 29, 0.06);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 10px 28px -12px rgba(15, 23, 42, 0.09);
+}
+
+.ce-well {
+  background-color: #F6F5F0;
+  border: 1px solid rgba(22, 24, 29, 0.05);
+  border-radius: 0.875rem;
 }
 
 /* Android injects --safe-area-inset-* (Capacitor SystemBars); browsers fall back to env(). */
@@ -35,30 +62,32 @@
   }
 }
 
-/* Custom dark scrollbars */
+/* Subtle editorial light scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0B0F17;
+  background: #F4F3EF;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1E293B;
-  border-radius: 4px;
+  background: #D6D3CB;
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #B8B4AA;
 }
 
-/* Side rail clears the status bar and taskbar; as a bottom bar it only needs the latter. */
+/* Side rail clears the status bar and taskbar; as a floating bottom dock it clears the taskbar. */
 .nav-rail {
   scrollbar-width: none;
-  padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  margin-bottom: calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 0.5rem);
 }
 @media (min-width: 768px) {
   .nav-rail {
+    margin-bottom: 0;
     padding-top: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 0.75rem);
+    padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -73,5 +102,5 @@
 /* Blurring behind the sticky header costs frames while scrolling. */
 .native header {
   backdrop-filter: none;
-  background-color: #0B0F17;
+  background-color: #F4F3EF;
 }

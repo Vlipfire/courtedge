@@ -81,58 +81,58 @@ export const PlayerInspectorModal: React.FC<Props> = ({
   const fmt1 = (v?: number) => (v !== undefined && Number.isFinite(v) ? v.toFixed(1) : '—');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-700 bg-[#121824] p-5 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#16181D]/45 p-4 backdrop-blur-xs">
+      <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto ce-card p-5 shadow-2xl">
         {/* Header */}
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-black/[0.08] pb-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-xl font-extrabold text-slate-100">
+              <h2 className="text-xl font-extrabold text-[#16181D]">
                 {player.fullName}
               </h2>
-              <span className="rounded bg-orange-500/20 px-2 py-0.5 text-xs font-bold text-orange-300">
+              <span className="rounded bg-[#FDF1EC] px-2 py-0.5 text-xs font-bold text-[#B3401D]">
                 {player.position} · {player.proTeamAbbrev}
               </span>
               <span
                 className={`rounded px-2 py-0.5 text-xs font-bold ${
                   player.injuryStatus === 'ACTIVE'
-                    ? 'bg-emerald-500/20 text-emerald-300'
-                    : 'bg-amber-500/20 text-amber-300'
+                    ? 'bg-[#ECF7F1] text-[#1B6B4A]'
+                    : 'bg-[#FEF7E6] text-[#9A5B0A]'
                 }`}
               >
                 {player.injuryStatus}
               </span>
-              <span className="text-xs text-slate-400 tabular-nums">
+              <span className="text-xs text-[#5B616E] tabular-nums">
                 Rank #{player.rank} · {player.percentOwned.toFixed(1)}% Owned
               </span>
               <span
                 className={`rounded px-2 py-0.5 text-[10px] font-bold ${
                   player.consistencyTier === 'IRONMAN'
-                    ? 'bg-emerald-500/20 text-emerald-300'
+                    ? 'bg-[#ECF7F1] text-[#1B6B4A]'
                     : player.consistencyTier === 'BOOM_BUST'
-                      ? 'bg-amber-500/20 text-amber-300'
-                      : 'bg-slate-800 text-slate-300'
+                      ? 'bg-[#FEF7E6] text-[#9A5B0A]'
+                      : 'bg-[#EFECE5] text-[#3F4552]'
                 }`}
               >
                 {player.consistencyTier.replace('_', '/')} (±{Math.round(player.volatilityPct * 100)}%)
               </span>
             </div>
-            <div className="mt-2 flex flex-wrap gap-3 text-xs tabular-nums text-slate-300">
+            <div className="mt-2 flex flex-wrap gap-3 text-xs tabular-nums text-[#3F4552]">
               <span>
-                Blended: <strong className="text-orange-400">{player.blendedFPG.toFixed(1)} FP/G</strong>
+                Blended: <strong className="text-[#B3401D]">{player.blendedFPG.toFixed(1)} FP/G</strong>
               </span>
               <span>
-                VORP: <strong className="text-emerald-400">{player.vorp >= 0 ? '+' : ''}{player.vorp}</strong>
+                VORP: <strong className="text-[#1B6B4A]">{player.vorp >= 0 ? '+' : ''}{player.vorp}</strong>
               </span>
               <span>
                 Trend (L15 vs Szn):{' '}
-                <strong className={player.trendDelta >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
+                <strong className={player.trendDelta >= 0 ? 'text-[#1B6B4A]' : 'text-[#C62839]'}>
                   {player.trendDelta >= 0 ? '+' : ''}{player.trendDelta.toFixed(1)}
                 </strong>
               </span>
               <span>
                 League Scoring Edge:{' '}
-                <strong className="text-sky-300">
+                <strong className="text-[#2557A7]">
                   {player.leagueScoringEdge >= 0 ? '+' : ''}{player.leagueScoringEdge.toFixed(1)}
                 </strong>
               </span>
@@ -144,8 +144,8 @@ export const PlayerInspectorModal: React.FC<Props> = ({
               onClick={() => onToggleWatchlist(player.id)}
               className={`flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
                 isWatchlisted
-                  ? 'border-amber-500/50 bg-amber-500/15 text-amber-300'
-                  : 'border-slate-700 bg-slate-800 text-slate-300'
+                  ? 'border-[#A16207]/25 bg-[#FEF7E6] text-[#9A5B0A]'
+                  : 'border-black/[0.08] bg-[#EFECE5] text-[#3F4552]'
               }`}
             >
               <Star className="h-3.5 w-3.5" fill={isWatchlisted ? 'currentColor' : 'none'} />
@@ -155,8 +155,8 @@ export const PlayerInspectorModal: React.FC<Props> = ({
               onClick={() => onToggleCompare(player.id)}
               className={`flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
                 isCompared
-                  ? 'border-sky-500/50 bg-sky-500/15 text-sky-300'
-                  : 'border-slate-700 bg-slate-800 text-slate-300'
+                  ? 'border-[#2557A7]/25 bg-[#EEF4FC] text-[#2557A7]'
+                  : 'border-black/[0.08] bg-[#EFECE5] text-[#3F4552]'
               }`}
             >
               <GitCompare className="h-3.5 w-3.5" />
@@ -168,7 +168,7 @@ export const PlayerInspectorModal: React.FC<Props> = ({
                   onStageAdd(player.id);
                   onClose();
                 }}
-                className="flex items-center gap-1 rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-orange-400"
+                className="flex items-center gap-1 rounded-lg bg-[#C84B24] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#B3401D]"
               >
                 <PlusCircle className="h-3.5 w-3.5" />
                 Simulate Add
@@ -176,7 +176,7 @@ export const PlayerInspectorModal: React.FC<Props> = ({
             )}
             <button
               onClick={onClose}
-              className="rounded p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+              className="rounded p-1.5 text-[#5B616E] hover:bg-[#EFECE5] hover:text-[#16181D]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -187,58 +187,58 @@ export const PlayerInspectorModal: React.FC<Props> = ({
 
         {/* 5-Window Stat Splits Table */}
         <div className="mt-4">
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-[#5B616E]">
             Complete Stat Splits (Per Game)
           </h3>
-          <div className="overflow-x-auto rounded-lg border border-slate-800 bg-[#0E1420]">
+          <div className="overflow-x-auto rounded-lg border border-black/[0.06] bg-[#F6F5F0]">
             <table className="w-full text-left text-xs tabular-nums">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400">
+                <tr className="border-b border-black/[0.08] text-[#5B616E]">
                   <th className="px-2.5 py-2">Window</th>
                   <th className="px-2 py-2 text-right">GP</th>
-                  <th className="px-2 py-2 text-right text-orange-300">FP/G</th>
+                  <th className="px-2 py-2 text-right text-[#B3401D]">FP/G</th>
                   <th className="px-2 py-2 text-right">MPG</th>
                   <th className="px-2 py-2 text-right">PTS</th>
                   <th className="px-2 py-2 text-right">REB</th>
                   <th className="px-2 py-2 text-right">AST</th>
-                  <th className="px-2 py-2 text-right text-emerald-300">STL</th>
-                  <th className="px-2 py-2 text-right text-emerald-300">BLK</th>
-                  <th className="px-2 py-2 text-right text-rose-300">TO</th>
+                  <th className="px-2 py-2 text-right text-[#1B6B4A]">STL</th>
+                  <th className="px-2 py-2 text-right text-[#1B6B4A]">BLK</th>
+                  <th className="px-2 py-2 text-right text-[#C62839]">TO</th>
                   <th className="px-2 py-2 text-right">FG%</th>
                   <th className="px-2 py-2 text-right">FT%</th>
                   <th className="px-2 py-2 text-right">3PM</th>
                   <th className="px-2 py-2 text-right">DD</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-black/[0.06]">
                 {splitRows.map((row) => {
                   const hasData = Object.keys(row.line).length > 0;
                   const fpg = hasData ? computeFantasyPoints(row.line, weights) : 0;
                   return (
                     <tr
                       key={row.label}
-                      className={row.label === 'Blended' ? 'bg-orange-500/10 font-semibold' : ''}
+                      className={row.label === 'Blended' ? 'bg-[#FDF1EC] font-semibold' : ''}
                     >
-                      <td className="px-2.5 py-2 text-slate-200">{row.label}</td>
-                      <td className="px-2 py-2 text-right text-slate-400">{row.gp}</td>
-                      <td className="px-2 py-2 text-right font-bold text-orange-300">
+                      <td className="px-2.5 py-2 text-[#23262F]">{row.label}</td>
+                      <td className="px-2 py-2 text-right text-[#5B616E]">{row.gp}</td>
+                      <td className="px-2 py-2 text-right font-bold text-[#B3401D]">
                         {hasData ? fpg.toFixed(1) : '—'}
                       </td>
-                      <td className="px-2 py-2 text-right text-slate-300">{fmt1(row.line['40'])}</td>
-                      <td className="px-2 py-2 text-right text-slate-100">{fmt1(row.line['0'])}</td>
-                      <td className="px-2 py-2 text-right text-slate-100">{fmt1(row.line['6'])}</td>
-                      <td className="px-2 py-2 text-right text-slate-100">{fmt1(row.line['3'])}</td>
-                      <td className="px-2 py-2 text-right font-semibold text-emerald-300">
+                      <td className="px-2 py-2 text-right text-[#3F4552]">{fmt1(row.line['40'])}</td>
+                      <td className="px-2 py-2 text-right text-[#16181D]">{fmt1(row.line['0'])}</td>
+                      <td className="px-2 py-2 text-right text-[#16181D]">{fmt1(row.line['6'])}</td>
+                      <td className="px-2 py-2 text-right text-[#16181D]">{fmt1(row.line['3'])}</td>
+                      <td className="px-2 py-2 text-right font-semibold text-[#1B6B4A]">
                         {fmt1(row.line['2'])}
                       </td>
-                      <td className="px-2 py-2 text-right font-semibold text-emerald-300">
+                      <td className="px-2 py-2 text-right font-semibold text-[#1B6B4A]">
                         {fmt1(row.line['1'])}
                       </td>
-                      <td className="px-2 py-2 text-right text-rose-300">{fmt1(row.line['11'])}</td>
-                      <td className="px-2 py-2 text-right text-slate-300">{fmtPct(row.line['19'])}</td>
-                      <td className="px-2 py-2 text-right text-slate-300">{fmtPct(row.line['20'])}</td>
-                      <td className="px-2 py-2 text-right text-slate-300">{fmt1(row.line['17'])}</td>
-                      <td className="px-2 py-2 text-right text-slate-400">{fmt1(row.line['37'])}</td>
+                      <td className="px-2 py-2 text-right text-[#C62839]">{fmt1(row.line['11'])}</td>
+                      <td className="px-2 py-2 text-right text-[#3F4552]">{fmtPct(row.line['19'])}</td>
+                      <td className="px-2 py-2 text-right text-[#3F4552]">{fmtPct(row.line['20'])}</td>
+                      <td className="px-2 py-2 text-right text-[#3F4552]">{fmt1(row.line['17'])}</td>
+                      <td className="px-2 py-2 text-right text-[#5B616E]">{fmt1(row.line['37'])}</td>
                     </tr>
                   );
                 })}
@@ -249,9 +249,9 @@ export const PlayerInspectorModal: React.FC<Props> = ({
 
         {/* Upcoming 14-Day Schedule + Playoff Weeks */}
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="rounded-lg border border-slate-800 bg-[#0E1420] p-3 lg:col-span-8">
-            <div className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
-              <Calendar className="h-3.5 w-3.5 text-orange-400" />
+          <div className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3 lg:col-span-8">
+            <div className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5B616E]">
+              <Calendar className="h-3.5 w-3.5 text-[#B3401D]" />
               Upcoming 14-Day Schedule ({upcomingDays.length} games)
             </div>
             <div className="flex flex-wrap gap-2">
@@ -260,24 +260,24 @@ export const PlayerInspectorModal: React.FC<Props> = ({
                   key={d.sp}
                   className={`rounded-lg border px-2.5 py-1.5 text-xs ${
                     d.isOffNight
-                      ? 'border-emerald-500/40 bg-emerald-500/10'
-                      : 'border-slate-800 bg-[#121824]'
+                      ? 'border-[#1B6B4A]/25 bg-[#ECF7F1]'
+                      : 'border-black/[0.08] bg-white'
                   }`}
                 >
-                  <div className="font-semibold text-slate-200">{d.dateLabel}</div>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="font-semibold text-[#23262F]">{d.dateLabel}</div>
+                  <div className="text-[11px] text-[#5B616E]">
                     {d.matchup}
                     {d.isOffNight && (
-                      <span className="ml-1 font-bold text-emerald-300">OFF</span>
+                      <span className="ml-1 font-bold text-[#1B6B4A]">OFF</span>
                     )}
                     {d.isB2b && (
-                      <span className="ml-1 font-bold text-amber-300">B2B</span>
+                      <span className="ml-1 font-bold text-[#9A5B0A]">B2B</span>
                     )}
                     {d.tier === 'EASY' && (
-                      <span className="ml-1 font-bold text-emerald-400">EASY</span>
+                      <span className="ml-1 font-bold text-[#1B6B4A]">EASY</span>
                     )}
                     {d.tier === 'TOUGH' && (
-                      <span className="ml-1 font-bold text-rose-400">TOUGH</span>
+                      <span className="ml-1 font-bold text-[#C62839]">TOUGH</span>
                     )}
                   </div>
                 </div>
@@ -285,23 +285,23 @@ export const PlayerInspectorModal: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#0E1420] p-3 lg:col-span-4">
-            <div className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+          <div className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3 lg:col-span-4">
+            <div className="mb-2 text-xs font-bold uppercase tracking-wider text-[#5B616E]">
               Playoff Schedule ({player.proTeamAbbrev})
             </div>
             {poRow ? (
               <div className="space-y-1.5 text-xs tabular-nums">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Total Playoff Games</span>
-                  <strong className="text-slate-100">{poRow.totalPlayoffGames}</strong>
+                  <span className="text-[#5B616E]">Total Playoff Games</span>
+                  <strong className="text-[#16181D]">{poRow.totalPlayoffGames}</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Off-Night Playoff Games</span>
-                  <strong className="text-orange-300">{poRow.offNightPlayoffGames}</strong>
+                  <span className="text-[#5B616E]">Off-Night Playoff Games</span>
+                  <strong className="text-[#B3401D]">{poRow.offNightPlayoffGames}</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Schedule Grade</span>
-                  <strong className="text-emerald-400">
+                  <span className="text-[#5B616E]">Schedule Grade</span>
+                  <strong className="text-[#1B6B4A]">
                     {poRow.grade}/100 ({poRow.tier})
                   </strong>
                 </div>
@@ -309,10 +309,10 @@ export const PlayerInspectorModal: React.FC<Props> = ({
                   {playoffReport.playoffWeeks.map((w) => (
                     <div
                       key={w}
-                      className="flex-1 rounded bg-[#121824] p-1.5 text-center"
+                      className="flex-1 rounded bg-white p-1.5 text-center"
                     >
-                      <div className="text-[10px] text-slate-400">Wk {w}</div>
-                      <div className="font-bold text-slate-100">
+                      <div className="text-[10px] text-[#5B616E]">Wk {w}</div>
+                      <div className="font-bold text-[#16181D]">
                         {poRow.gamesByWeek[w] ?? 0}g
                       </div>
                     </div>
@@ -320,15 +320,15 @@ export const PlayerInspectorModal: React.FC<Props> = ({
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-slate-500">No playoff schedule data.</p>
+              <p className="text-xs text-[#7A808D]">No playoff schedule data.</p>
             )}
           </div>
         </div>
 
         {/* Personal Scouting Notes */}
         <div className="mt-4">
-          <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
-            <StickyNote className="h-3.5 w-3.5 text-amber-400" />
+          <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5B616E]">
+            <StickyNote className="h-3.5 w-3.5 text-[#9A5B0A]" />
             Personal Scouting Note (Saved Locally)
           </label>
           <textarea
@@ -336,7 +336,7 @@ export const PlayerInspectorModal: React.FC<Props> = ({
             value={note}
             onChange={(e) => onSaveNote(player.id, e.target.value)}
             placeholder="Add trade target notes, injury timeline, or streaming reminders..."
-            className="w-full rounded-lg border border-slate-700 bg-[#0B0F17] px-3 py-2 text-xs text-slate-100 focus:border-orange-500 focus:outline-none"
+            className="w-full rounded-lg border border-black/[0.09] bg-white px-3 py-2 text-xs text-[#16181D] focus:border-[#C84B24]/45 focus:outline-none"
           />
         </div>
       </div>

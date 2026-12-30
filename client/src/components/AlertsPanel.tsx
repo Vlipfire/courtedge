@@ -52,15 +52,15 @@ export const AlertsPanel: React.FC<{ hasTeam: boolean }> = ({ hasTeam }) => {
     );
 
   const button =
-    'min-h-11 rounded-lg border border-slate-700 bg-slate-800 px-4 font-semibold text-slate-200 disabled:opacity-50';
+    'min-h-11 rounded-lg border border-black/[0.08] bg-[#EFECE5] px-4 font-semibold text-[#23262F] disabled:opacity-50';
 
   return (
-    <div className="mt-3 rounded-lg border border-slate-800 bg-[#0E1420] p-3 text-xs">
+    <div className="mt-3 rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3 text-xs">
       <label className="flex min-h-11 items-center gap-2">
-        <BellRing className="h-4 w-4 shrink-0 text-slate-400" />
+        <BellRing className="h-4 w-4 shrink-0 text-[#5B616E]" />
         <span className="flex-1">
-          <span className="block font-semibold text-slate-200">Lineup alerts</span>
-          <span className="text-slate-400">
+          <span className="block font-semibold text-[#23262F]">Lineup alerts</span>
+          <span className="text-[#5B616E]">
             {status?.enabled && status.nextCheckAt > Date.now()
               ? `Next check ${new Date(status.nextCheckAt).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`
               : 'Warns you before the first game if your lineup needs fixing.'}
@@ -82,7 +82,7 @@ export const AlertsPanel: React.FC<{ hasTeam: boolean }> = ({ hasTeam }) => {
           Add home screen widget
         </button>
       </div>
-      {message && <p role="status" className="mt-2 text-amber-200">{message}</p>}
+      {message && <p role="status" className="mt-2 text-[#9A5B0A]">{message}</p>}
     </div>
   );
 };

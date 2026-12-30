@@ -39,17 +39,17 @@ export const EspnAccountPanel: React.FC<Props> = ({ onSessionChange }) => {
   const signedIn = Boolean(status?.signedIn);
 
   return (
-    <div className="mt-4 rounded-lg border border-slate-800 bg-[#0E1420] p-3 text-xs">
+    <div className="mt-4 rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3 text-xs">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-start gap-2">
           <ShieldCheck
-            className={`mt-0.5 h-4 w-4 shrink-0 ${signedIn ? 'text-emerald-400' : 'text-slate-500'}`}
+            className={`mt-0.5 h-4 w-4 shrink-0 ${signedIn ? 'text-[#1B6B4A]' : 'text-[#7A808D]'}`}
           />
           <div>
-            <div className="font-semibold text-slate-200">
+            <div className="font-semibold text-[#23262F]">
               {signedIn ? 'Signed in to ESPN' : 'ESPN account'}
             </div>
-            <div className="text-slate-400">
+            <div className="text-[#5B616E]">
               {signedIn && status?.savedAt
                 ? `Since ${new Date(status.savedAt).toLocaleDateString()}. Encrypted on this tablet.`
                 : 'Sign in to open private leagues.'}
@@ -64,13 +64,13 @@ export const EspnAccountPanel: React.FC<Props> = ({ onSessionChange }) => {
               ? run(() => EspnNative.logout(), 'Could not sign out.')
               : run(() => EspnNative.login(), 'Could not open ESPN sign-in.')
           }
-          className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-4 font-semibold text-orange-300 disabled:opacity-50"
+          className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-black/[0.08] bg-[#EFECE5] px-4 font-semibold text-[#B3401D] disabled:opacity-50"
         >
           {signedIn ? <LogOut className="h-3.5 w-3.5" /> : <LogIn className="h-3.5 w-3.5" />}
           {signedIn ? 'Sign out' : 'Sign in'}
         </button>
       </div>
-      {err && <p className="mt-2 text-rose-400">{err}</p>}
+      {err && <p className="mt-2 text-[#C62839]">{err}</p>}
     </div>
   );
 };

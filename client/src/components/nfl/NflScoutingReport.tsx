@@ -34,9 +34,9 @@ const COLUMNS: Record<string, Array<[string, (g: NflGame) => number]>> = {
 };
 
 function matchupText(rank: number): { text: string; color: string } {
-  if (rank <= 10) return { text: `Good matchup (${rank} of 32)`, color: 'text-emerald-300' };
-  if (rank >= 23) return { text: `Tough matchup (${rank} of 32)`, color: 'text-rose-300' };
-  return { text: `Average matchup (${rank} of 32)`, color: 'text-slate-300' };
+  if (rank <= 10) return { text: `Good matchup (${rank} of 32)`, color: 'text-[#1B6B4A]' };
+  if (rank >= 23) return { text: `Tough matchup (${rank} of 32)`, color: 'text-[#C62839]' };
+  return { text: `Average matchup (${rank} of 32)`, color: 'text-[#3F4552]' };
 }
 
 /** Mount with key={player.id} so switching players starts fresh. */
@@ -63,26 +63,26 @@ export const NflScoutingReport: React.FC<Props> = ({ player, data }) => {
   const loaded = form && typeof form === 'object' ? form : null;
   const live = status && typeof status === 'object' ? status : null;
   const columns = COLUMNS[player.position === 'TE' ? 'WR' : player.position] ?? COLUMNS.WR;
-  const box = 'rounded-lg border border-slate-800 bg-[#0E1420] p-4 text-sm';
-  const heading = 'mb-2 text-sm font-bold text-slate-200';
+  const box = 'rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-4 text-sm';
+  const heading = 'mb-2 text-sm font-bold text-[#23262F]';
 
   return (
     <div className="mt-4 space-y-4">
       <section className={box}>
         <h3 className={heading}>This week</h3>
-        {next === null && <p className="text-slate-400">Loading schedule...</p>}
-        {next === 'error' && <p className="text-amber-300">Couldn't load the schedule.</p>}
+        {next === null && <p className="text-[#5B616E]">Loading schedule...</p>}
+        {next === 'error' && <p className="text-[#9A5B0A]">Couldn't load the schedule.</p>}
         {Array.isArray(next) && next.length === 0 && (
-          <p className="text-slate-400">{player.team === 'FA' ? 'Not on an NFL team right now.' : 'The regular season is over.'}</p>
+          <p className="text-[#5B616E]">{player.team === 'FA' ? 'Not on an NFL team right now.' : 'The regular season is over.'}</p>
         )}
         {Array.isArray(next) && next.length > 0 && (
           <div className="grid grid-cols-3 gap-2">
             {next.map((g) => {
               const m = g.matchupRank ? matchupText(g.matchupRank) : null;
               return (
-                <div key={g.week} className="rounded-lg bg-[#121824] p-2.5">
-                  <div className="text-xs text-slate-400">Week {g.week}</div>
-                  <div className="font-bold text-slate-100">{g.opponent ? `${g.isAway ? '@' : 'vs'} ${g.opponent}` : 'Bye'}</div>
+                <div key={g.week} className="rounded-lg bg-white p-2.5">
+                  <div className="text-xs text-[#5B616E]">Week {g.week}</div>
+                  <div className="font-bold text-[#16181D]">{g.opponent ? `${g.isAway ? '@' : 'vs'} ${g.opponent}` : 'Bye'}</div>
                   {m && <div className={`text-xs ${m.color}`}>{m.text}</div>}
                 </div>
               );
@@ -90,17 +90,17 @@ export const NflScoutingReport: React.FC<Props> = ({ player, data }) => {
           </div>
         )}
         {Array.isArray(next) && next.some((g) => g.matchupRank) && (
-          <p className="mt-2 text-xs text-slate-400">
+          <p className="mt-2 text-xs text-[#5B616E]">
             Rank 1 gives up the most fantasy points to {player.position}s this season.
           </p>
         )}
         {live && live.injuryStatus !== 'ACTIVE' && (
-          <p className="mt-3 font-semibold text-amber-300">ESPN lists them as {statusLabel(live.injuryStatus).toLowerCase()}.</p>
+          <p className="mt-3 font-semibold text-[#9A5B0A]">ESPN lists them as {statusLabel(live.injuryStatus).toLowerCase()}.</p>
         )}
-        {status === 'error' && <p className="mt-3 text-amber-300">Couldn't check injury status with ESPN.</p>}
+        {status === 'error' && <p className="mt-3 text-[#9A5B0A]">Couldn't check injury status with ESPN.</p>}
         {live?.weekOutlook && (
-          <details className="mt-3 text-slate-300">
-            <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-sky-300">
+          <details className="mt-3 text-[#3F4552]">
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-[#2557A7]">
               ESPN's preview for this week
             </summary>
             <p className="leading-relaxed">{live.weekOutlook}</p>
@@ -108,10 +108,10 @@ export const NflScoutingReport: React.FC<Props> = ({ player, data }) => {
         )}
       </section>
 
-      {form === null && <p className="text-sm text-slate-400">Reading game logs...</p>}
-      {form === 'error' && <p className="text-sm text-amber-300">Couldn't load game logs from Sleeper.</p>}
+      {form === null && <p className="text-sm text-[#5B616E]">Reading game logs...</p>}
+      {form === 'error' && <p className="text-sm text-[#9A5B0A]">Couldn't load game logs from Sleeper.</p>}
       {(form === 'none' || loaded?.games.length === 0) && (
-        <p className="text-sm text-slate-400">No games played this season.</p>
+        <p className="text-sm text-[#5B616E]">No games played this season.</p>
       )}
 
       {loaded && loaded.games.length > 0 && (
@@ -129,9 +129,9 @@ export const NflScoutingReport: React.FC<Props> = ({ player, data }) => {
                       ['Good week', loaded.range.high],
                     ] as const
                   ).map(([label, v]) => (
-                    <div key={label} className="rounded-lg bg-[#121824] p-2">
-                      <div className="text-xs text-slate-400">{label}</div>
-                      <div className="text-base font-bold text-slate-100">{v.toFixed(1)}</div>
+                    <div key={label} className="rounded-lg bg-white p-2">
+                      <div className="text-xs text-[#5B616E]">{label}</div>
+                      <div className="text-base font-bold text-[#16181D]">{v.toFixed(1)}</div>
                     </div>
                   ))}
                 </div>
@@ -141,19 +141,19 @@ export const NflScoutingReport: React.FC<Props> = ({ player, data }) => {
               <section className={box}>
                 <h3 className={heading}>Role</h3>
                 <table className="w-full tabular-nums">
-                  <thead className="text-xs text-slate-400">
+                  <thead className="text-xs text-[#5B616E]">
                     <tr>
                       <th className="text-left font-medium">Per game</th>
                       <th className="text-right font-medium">Season</th>
                       <th className="text-right font-medium">Last {loaded.usage.recentGames}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/70">
+                  <tbody className="divide-y divide-black/[0.06]">
                     {loaded.usage.rows.map((r) => (
                       <tr key={r.label}>
-                        <td className="py-1.5 text-slate-300">{r.label}</td>
+                        <td className="py-1.5 text-[#3F4552]">{r.label}</td>
                         {[r.season, r.recent].map((v, i) => (
-                          <td key={i} className={`py-1.5 text-right ${i ? 'font-bold text-slate-50' : 'text-slate-400'}`}>
+                          <td key={i} className={`py-1.5 text-right ${i ? 'font-bold text-slate-50' : 'text-[#5B616E]'}`}>
                             {r.unit === '%' ? `${Math.round(v)}%` : v.toFixed(1)}
                           </td>
                         ))}
@@ -168,13 +168,13 @@ export const NflScoutingReport: React.FC<Props> = ({ player, data }) => {
           <section className={box}>
             <h3 className={heading}>Game log</h3>
             {data.platform === 'espn' && (
-              <p className="mb-2 text-xs text-slate-400">
+              <p className="mb-2 text-xs text-[#5B616E]">
                 Points use ESPN's standard scoring with your league's reception and passing touchdown values.
               </p>
             )}
             <div className="overflow-x-auto">
               <table className="w-full whitespace-nowrap tabular-nums">
-                <thead className="text-xs text-slate-400">
+                <thead className="text-xs text-[#5B616E]">
                   <tr>
                     <th className="pr-2 text-left font-medium">Wk</th>
                     <th className="pr-2 text-left font-medium">Opp</th>
@@ -185,10 +185,10 @@ export const NflScoutingReport: React.FC<Props> = ({ player, data }) => {
                     <th className="pl-2 text-right font-medium">Pts</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-black/[0.06]">
                   {[...loaded.games].reverse().map((g) => (
-                    <tr key={g.week} className="text-slate-300">
-                      <td className="py-1.5 pr-2 text-slate-400">{g.week}</td>
+                    <tr key={g.week} className="text-[#3F4552]">
+                      <td className="py-1.5 pr-2 text-[#5B616E]">{g.week}</td>
                       <td className="py-1.5 pr-2">{g.isAway ? '@' : ''}{g.opponent}</td>
                       {player.position !== 'K' && player.position !== 'DEF' && (
                         <td className="px-1 py-1.5 text-right">{g.snapShare === null ? '–' : `${Math.round(g.snapShare * 100)}%`}</td>
@@ -209,9 +209,9 @@ export const NflScoutingReport: React.FC<Props> = ({ player, data }) => {
       {player.position !== 'DEF' && (
         <section className={box}>
           <h3 className={heading}>Latest news</h3>
-          {news === null && <p className="text-slate-400">Loading news...</p>}
-          {news === 'error' && <p className="text-amber-300">Couldn't load news from ESPN.</p>}
-          {Array.isArray(news) && news.length === 0 && <p className="text-slate-400">No recent news.</p>}
+          {news === null && <p className="text-[#5B616E]">Loading news...</p>}
+          {news === 'error' && <p className="text-[#9A5B0A]">Couldn't load news from ESPN.</p>}
+          {Array.isArray(news) && news.length === 0 && <p className="text-[#5B616E]">No recent news.</p>}
           {Array.isArray(news) && (
             <div className="max-h-96 space-y-3 overflow-y-auto">
               {[...news].sort((a, b) => Number(b.kind === 'note') - Number(a.kind === 'note')).map((n) => (
@@ -226,17 +226,17 @@ export const NflScoutingReport: React.FC<Props> = ({ player, data }) => {
 };
 
 const Form: React.FC<{ form: NflPlayerForm['form'] }> = ({ form: f }) => {
-  if (!f) return <p className="text-slate-400">Not enough games this season to judge a trend yet.</p>;
+  if (!f) return <p className="text-[#5B616E]">Not enough games this season to judge a trend yet.</p>;
   const biggest = Math.max(1, ...f.drivers.map((d) => Math.abs(d.impact)));
   return (
     <>
       <div className="text-xl font-bold text-slate-50 tabular-nums">
         {f.recentAverage.toFixed(1)} points{' '}
-        <span className="text-sm font-semibold text-slate-400">
+        <span className="text-sm font-semibold text-[#5B616E]">
           a game over the last {f.recentGames}, {f.baseAverage.toFixed(1)} before that
         </span>
       </div>
-      <p className="text-slate-300">
+      <p className="text-[#3F4552]">
         {f.trend === 'steady' ? 'Close to their usual level.' : `${f.outlookText} Small sample, so treat it with care.`}
       </p>
       <ul className="mt-3 space-y-2">
@@ -245,18 +245,18 @@ const Form: React.FC<{ form: NflPlayerForm['form'] }> = ({ form: f }) => {
           .map((d) => (
             <li key={d.key}>
               <div className="flex items-baseline justify-between gap-3">
-                <span className="font-semibold text-slate-200">{d.label}</span>
-                <span className={`font-bold tabular-nums ${d.impact >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
+                <span className="font-semibold text-[#23262F]">{d.label}</span>
+                <span className={`font-bold tabular-nums ${d.impact >= 0 ? 'text-[#1B6B4A]' : 'text-[#C62839]'}`}>
                   {signed(d.impact)}
                 </span>
               </div>
-              <div className="my-1 h-1.5 rounded bg-slate-800">
+              <div className="my-1 h-1.5 rounded bg-[#EFECE5]">
                 <div
-                  className={`h-full rounded ${d.impact >= 0 ? 'bg-emerald-500' : 'bg-rose-500'}`}
+                  className={`h-full rounded ${d.impact >= 0 ? 'bg-[#1B6B4A]' : 'bg-[#C62839]'}`}
                   style={{ width: `${(Math.abs(d.impact) / biggest) * 100}%` }}
                 />
               </div>
-              <div className="text-xs text-slate-400">{d.detail}</div>
+              <div className="text-xs text-[#5B616E]">{d.detail}</div>
             </li>
           ))}
       </ul>

@@ -322,17 +322,17 @@ export const WeekPlannerView: React.FC<Props> = ({
   return (
     <div className="space-y-5">
       {/* Top Live Scenario Impact Banner */}
-      <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
+      <div className="ce-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-500/20 text-orange-400">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FDF1EC] text-[#B3401D]">
               <CalendarCheck2 className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-100">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-[#16181D]">
                 Interactive Daily Week Planner (Week {mp})
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#5B616E]">
                 Build custom test lineups for each day &amp; schedule dated Add/Drop chains to see live Monte Carlo win-odds impact
               </p>
             </div>
@@ -343,22 +343,22 @@ export const WeekPlannerView: React.FC<Props> = ({
               onClick={onToggleMatchupFactors}
               className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
                 useMatchupFactors
-                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                  : 'border-slate-700 bg-slate-800 text-slate-400'
+                  ? 'border-[#1B6B4A]/25 bg-[#ECF7F1] text-[#1B6B4A]'
+                  : 'border-black/[0.08] bg-[#EFECE5] text-[#5B616E]'
               }`}
             >
               Pace/DvP: {useMatchupFactors ? 'ON' : 'OFF'}
             </button>
-            <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-[#0B0F17] px-2 py-1 text-xs">
-              <span className="text-slate-400">Opp Streams:</span>
+            <div className="flex items-center gap-1 rounded-lg border border-black/[0.06] bg-[#F6F5F0] px-2 py-1 text-xs">
+              <span className="text-[#5B616E]">Opp Streams:</span>
               {[0, 1, 2, 3].map((n) => (
                 <button
                   key={n}
                   onClick={() => onChangeOpponentStreams(n)}
                   className={`rounded px-1.5 py-0.5 font-bold ${
                     opponentExtraStreams === n
-                      ? 'bg-rose-500 text-white'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-[#C62839] text-white'
+                      : 'text-[#5B616E] hover:text-[#23262F]'
                   }`}
                 >
                   +{n}
@@ -368,15 +368,15 @@ export const WeekPlannerView: React.FC<Props> = ({
             {dailyLineupOverrides[activeSp] && (
               <button
                 onClick={() => onClearDayLineupOverride(activeSp)}
-                className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-orange-500/50"
+                className="flex items-center gap-1 rounded-lg border border-black/[0.08] bg-[#EFECE5] px-2.5 py-1.5 text-xs font-semibold text-[#23262F] hover:border-[#C84B24]/25"
               >
-                <Sparkles className="h-3.5 w-3.5 text-orange-400" /> Auto-Optimize Day
+                <Sparkles className="h-3.5 w-3.5 text-[#B3401D]" /> Auto-Optimize Day
               </button>
             )}
             {hasAnyPlan && (
               <button
                 onClick={onClearAllPlanning}
-                className="flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20"
+                className="flex items-center gap-1 rounded-lg border border-[#C62839]/25 bg-[#FDEEEF] px-2.5 py-1.5 text-xs font-semibold text-[#C62839] hover:bg-[#FDEEEF]"
               >
                 <RotateCcw className="h-3.5 w-3.5" /> Reset Plan
               </button>
@@ -386,18 +386,18 @@ export const WeekPlannerView: React.FC<Props> = ({
 
         {/* Impact KPI Row */}
         <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5 text-xs tabular-nums">
-          <div className="rounded-lg border border-slate-800 bg-[#0B0F17] p-3">
-            <div className="text-[10px] font-semibold uppercase text-slate-400">
+          <div className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3">
+            <div className="text-[10px] font-semibold uppercase text-[#5B616E]">
               Matchup Win Prob
             </div>
             <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-lg font-extrabold text-slate-100">
+              <span className="text-lg font-extrabold text-[#16181D]">
                 {Math.round(plannedMatchup.winProb * 100)}%
               </span>
               {winDelta !== 0 && (
                 <span
                   className={`font-bold ${
-                    winDelta > 0 ? 'text-emerald-400' : 'text-rose-400'
+                    winDelta > 0 ? 'text-[#1B6B4A]' : 'text-[#C62839]'
                   }`}
                 >
                   ({winDelta > 0 ? '+' : ''}
@@ -407,18 +407,18 @@ export const WeekPlannerView: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#0B0F17] p-3">
-            <div className="text-[10px] font-semibold uppercase text-slate-400">
+          <div className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3">
+            <div className="text-[10px] font-semibold uppercase text-[#5B616E]">
               Projected Score
             </div>
             <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-lg font-extrabold text-orange-300">
+              <span className="text-lg font-extrabold text-[#B3401D]">
                 {plannedMatchup.myProjectedScore}
               </span>
               {scoreDelta !== 0 && (
                 <span
                   className={`font-bold ${
-                    scoreDelta > 0 ? 'text-emerald-400' : 'text-rose-400'
+                    scoreDelta > 0 ? 'text-[#1B6B4A]' : 'text-[#C62839]'
                   }`}
                 >
                   ({scoreDelta > 0 ? '+' : ''}
@@ -428,27 +428,27 @@ export const WeekPlannerView: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#0B0F17] p-3">
-            <div className="text-[10px] font-semibold uppercase text-slate-400">
+          <div className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3">
+            <div className="text-[10px] font-semibold uppercase text-[#5B616E]">
               Floor – Ceiling (P10–P90)
             </div>
-            <div className="mt-1 text-base font-bold text-slate-200">
+            <div className="mt-1 text-base font-bold text-[#23262F]">
               {plannedMatchup.myFloor} – {plannedMatchup.myCeiling}
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#0B0F17] p-3">
-            <div className="text-[10px] font-semibold uppercase text-slate-400">
+          <div className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3">
+            <div className="text-[10px] font-semibold uppercase text-[#5B616E]">
               Remaining Active Starts
             </div>
             <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-lg font-extrabold text-sky-300">
+              <span className="text-lg font-extrabold text-[#2557A7]">
                 {plannedMatchup.myRemainingStarts}
               </span>
               {startsDelta !== 0 && (
                 <span
                   className={`font-bold ${
-                    startsDelta > 0 ? 'text-emerald-400' : 'text-rose-400'
+                    startsDelta > 0 ? 'text-[#1B6B4A]' : 'text-[#C62839]'
                   }`}
                 >
                   ({startsDelta > 0 ? '+' : ''}
@@ -458,13 +458,13 @@ export const WeekPlannerView: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-[#0B0F17] p-3">
-            <div className="text-[10px] font-semibold uppercase text-slate-400">
+          <div className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3">
+            <div className="text-[10px] font-semibold uppercase text-[#5B616E]">
               Planned Adds
             </div>
-            <div className="mt-1 text-lg font-extrabold text-slate-100">
+            <div className="mt-1 text-lg font-extrabold text-[#16181D]">
               {scheduledMoves.length}{' '}
-              <span className="text-xs font-normal text-slate-400">
+              <span className="text-xs font-normal text-[#5B616E]">
                 / {team.remainingAcquisitionsThisWeek === -1 ? '∞' : team.remainingAcquisitionsThisWeek} left
               </span>
             </div>
@@ -472,7 +472,7 @@ export const WeekPlannerView: React.FC<Props> = ({
         </div>
 
         {dailyLimitExceeded && (
-          <div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+          <div className="mt-3 flex items-center gap-2 rounded-lg border border-[#A16207]/25 bg-[#FEF7E6] px-3 py-2 text-xs text-[#9A5B0A]">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             You have {movesOnSelectedDay} moves scheduled on{' '}
             {getScoringPeriodShortDate(activeSp, data.proSchedule)}, exceeding your league&apos;s{' '}
@@ -480,7 +480,7 @@ export const WeekPlannerView: React.FC<Props> = ({
           </div>
         )}
         {dropError && (
-          <div className="mt-3 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+          <div className="mt-3 rounded-lg border border-[#C62839]/25 bg-[#FDEEEF] px-3 py-2 text-xs text-[#C62839]">
             {dropError}
           </div>
         )}
@@ -504,32 +504,32 @@ export const WeekPlannerView: React.FC<Props> = ({
               onClick={() => setSelectedSp(sp)}
               className={`rounded-xl border p-3 text-left transition-all ${
                 isSelected
-                  ? 'border-orange-500 bg-orange-500/15 ring-1 ring-orange-500/40'
-                  : 'border-slate-800 bg-[#121824] hover:border-slate-700'
+                  ? 'border-[#C84B24]/45 bg-[#FDF1EC] ring-1 ring-[#C84B24]/30'
+                  : 'border-black/[0.08] bg-white hover:border-black/[0.08]'
               }`}
             >
-              <div className="flex items-center justify-between text-xs font-bold text-slate-100">
+              <div className="flex items-center justify-between text-xs font-bold text-[#16181D]">
                 <span>{formatScoringPeriodDate(sp, data.proSchedule, spNow)}</span>
                 {isOff && (
-                  <span className="rounded bg-emerald-500/20 px-1 py-0.5 text-[9px] text-emerald-300">
+                  <span className="rounded bg-[#ECF7F1] px-1 py-0.5 text-[9px] text-[#1B6B4A]">
                     OFF
                   </span>
                 )}
               </div>
-              <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
+              <div className="mt-1 flex items-center justify-between text-[11px] text-[#5B616E] tabular-nums">
                 <span>{dayProj?.myStarts ?? 0}/{data.settings.activeSlots.length} starts</span>
-                <span className="font-semibold text-orange-300">
+                <span className="font-semibold text-[#B3401D]">
                   {dayProj?.myDailyProj ?? 0} {unit}
                 </span>
               </div>
               <div className="mt-1.5 flex flex-wrap gap-1">
                 {isCustom && (
-                  <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[9px] font-bold text-sky-300">
+                  <span className="rounded bg-[#EEF4FC] px-1.5 py-0.5 text-[9px] font-bold text-[#2557A7]">
                     CUSTOM
                   </span>
                 )}
                 {dayMoves > 0 && (
-                  <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300">
+                  <span className="rounded bg-[#ECF7F1] px-1.5 py-0.5 text-[9px] font-bold text-[#1B6B4A]">
                     +{dayMoves} MOVE
                   </span>
                 )}
@@ -542,12 +542,12 @@ export const WeekPlannerView: React.FC<Props> = ({
       {/* 3-Column Interactive Day Builder */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Column 1: Starting Slots */}
-        <div className="rounded-xl border border-slate-800 bg-[#121824] p-4 lg:col-span-4">
+        <div className="ce-card p-4 lg:col-span-4">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-orange-300">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#B3401D]">
               Starting Slots ({getScoringPeriodShortDate(activeSp, data.proSchedule)})
             </h3>
-            <span className="text-[11px] text-slate-400">Drop Bench or Waiver here</span>
+            <span className="text-[11px] text-[#5B616E]">Drop Bench or Waiver here</span>
           </div>
           <div className="space-y-2">
             {data.settings.activeSlots.map((slotId, idx) => {
@@ -602,14 +602,14 @@ export const WeekPlannerView: React.FC<Props> = ({
                   }}
                   className={`flex items-center justify-between rounded-lg border p-2.5 text-xs transition-all ${
                     isOver || isTapEligible
-                      ? 'cursor-pointer border-orange-400 bg-orange-500/20 ring-2 ring-orange-400/40'
+                      ? 'cursor-pointer border-[#C84B24]/45 bg-[#FDF1EC] ring-2 ring-[#C84B24]/25'
                       : p
-                        ? 'border-slate-800 bg-[#0E1420]'
-                        : 'border-dashed border-slate-700 bg-[#0B0F17]'
+                        ? 'border-black/[0.08] bg-[#F6F5F0]'
+                        : 'border-dashed border-black/[0.08] bg-[#F6F5F0]'
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-2">
-                    <span className="w-9 shrink-0 rounded bg-slate-800 py-0.5 text-center font-bold text-orange-300">
+                    <span className="w-9 shrink-0 rounded bg-[#EFECE5] py-0.5 text-center font-bold text-[#B3401D]">
                       {SLOT_MAP[slotId] ?? `S${slotId}`}
                     </span>
                     {p ? (
@@ -625,27 +625,27 @@ export const WeekPlannerView: React.FC<Props> = ({
                       >
                         <button
                           onClick={() => onInspectPlayer(p.id)}
-                          className="block truncate font-semibold text-slate-100 hover:text-orange-300"
+                          className="block truncate font-semibold text-[#16181D] hover:text-[#B3401D]"
                         >
                           {p.fullName}
                         </button>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[10px] text-[#5B616E]">
                           {p.proTeamAbbrev} · {getOppLabel(p, activeSp)}
                           {(() => {
                             const mf = getGameMatchupFactor(p.proTeamId, activeSp, data.proSchedule);
                             if (mf.tier === 'EASY')
-                              return <span className="ml-1 font-bold text-emerald-400">EASY</span>;
+                              return <span className="ml-1 font-bold text-[#1B6B4A]">EASY</span>;
                             if (mf.tier === 'TOUGH')
-                              return <span className="ml-1 font-bold text-rose-400">TOUGH</span>;
+                              return <span className="ml-1 font-bold text-[#C62839]">TOUGH</span>;
                             return null;
                           })()}
                           {p.injuryStatus !== 'ACTIVE' && (
-                            <span className="ml-1 text-amber-300">({p.injuryStatus})</span>
+                            <span className="ml-1 text-[#9A5B0A]">({p.injuryStatus})</span>
                           )}
                         </div>
                       </div>
                     ) : (
-                      <span className="italic text-slate-500">
+                      <span className="italic text-[#7A808D]">
                         Open {SLOT_MAP[slotId]} slot
                       </span>
                     )}
@@ -653,12 +653,12 @@ export const WeekPlannerView: React.FC<Props> = ({
 
                   {p && (
                     <div className="flex shrink-0 items-center gap-2 tabular-nums">
-                      <span className="font-bold text-emerald-400">
+                      <span className="font-bold text-[#1B6B4A]">
                         {projVal.toFixed(1)}
                       </span>
                       <button
                         onClick={() => benchSlot(idx)}
-                        className="rounded bg-slate-800 p-1 text-slate-400 hover:text-rose-300"
+                        className="rounded bg-[#EFECE5] p-1 text-[#5B616E] hover:text-[#C62839]"
                         title="Move to Bench"
                       >
                         <ArrowDown className="h-3 w-3" />
@@ -672,12 +672,12 @@ export const WeekPlannerView: React.FC<Props> = ({
         </div>
 
         {/* Column 2: Bench / Roster on Selected Day */}
-        <div className="rounded-xl border border-slate-800 bg-[#121824] p-4 lg:col-span-4">
+        <div className="ce-card p-4 lg:col-span-4">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-sky-300">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#2557A7]">
               Bench ({benchPlaying.length} playing · {benchOff.length} off)
             </h3>
-            <span className="text-[11px] text-slate-400">Drop Waiver here to Swap</span>
+            <span className="text-[11px] text-[#5B616E]">Drop Waiver here to Swap</span>
           </div>
 
           <div className="space-y-2">
@@ -705,26 +705,26 @@ export const WeekPlannerView: React.FC<Props> = ({
                   }}
                   className={`flex cursor-grab items-center justify-between rounded-lg border p-2.5 text-xs ${
                     isOver
-                      ? 'border-emerald-400 bg-emerald-500/20'
-                      : 'border-emerald-500/25 bg-emerald-500/5'
+                      ? 'border-[#1B6B4A]/45 bg-[#ECF7F1]'
+                      : 'border-[#1B6B4A]/25 bg-[#1B6B4A]/5'
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-1.5">
-                    <GripVertical className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                    <GripVertical className="h-3.5 w-3.5 shrink-0 text-[#7A808D]" />
                     <div className="min-w-0">
                       <button
                         onClick={() => onInspectPlayer(p.id)}
-                        className="block truncate font-semibold text-slate-100 hover:text-orange-300"
+                        className="block truncate font-semibold text-[#16181D] hover:text-[#B3401D]"
                       >
                         {p.fullName}
                       </button>
-                      <div className="text-[10px] text-emerald-300/90">
+                      <div className="text-[10px] text-[#1B6B4A]/90">
                         {p.position} · {p.proTeamAbbrev} · {getOppLabel(p, activeSp)}
                       </div>
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5 tabular-nums">
-                    <span className="font-semibold text-slate-200">
+                    <span className="font-semibold text-[#23262F]">
                       {p.blendedFPG.toFixed(1)}
                     </span>
                     <button
@@ -733,8 +733,8 @@ export const WeekPlannerView: React.FC<Props> = ({
                       }
                       className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
                         tapSelectedBenchId === p.id
-                          ? 'bg-orange-500 text-slate-950'
-                          : 'bg-slate-800 text-slate-300'
+                          ? 'bg-[#C84B24] text-white'
+                          : 'bg-[#EFECE5] text-[#3F4552]'
                       }`}
                       title="Tap to select, then tap a starting slot"
                     >
@@ -742,7 +742,7 @@ export const WeekPlannerView: React.FC<Props> = ({
                     </button>
                     <button
                       onClick={() => autoStartBenchPlayer(p.id)}
-                      className="rounded bg-emerald-500/20 p-1 text-emerald-300 hover:bg-emerald-500/30"
+                      className="rounded bg-[#ECF7F1] p-1 text-[#1B6B4A] hover:bg-[#1B6B4A]/30"
                       title="Move to Starting Lineup"
                     >
                       <ArrowUp className="h-3 w-3" />
@@ -772,22 +772,22 @@ export const WeekPlannerView: React.FC<Props> = ({
                   }}
                   className={`flex items-center justify-between rounded-lg border p-2 text-xs ${
                     isOver
-                      ? 'border-orange-400 bg-orange-500/20'
-                      : 'border-slate-800/80 bg-[#0B0F17] opacity-75'
+                      ? 'border-[#C84B24]/45 bg-[#FDF1EC]'
+                      : 'border-black/[0.08] bg-[#F6F5F0] opacity-75'
                   }`}
                 >
                   <div className="min-w-0">
                     <button
                       onClick={() => onInspectPlayer(p.id)}
-                      className="block truncate font-medium text-slate-300 hover:text-orange-300"
+                      className="block truncate font-medium text-[#3F4552] hover:text-[#B3401D]"
                     >
                       {p.fullName}
                     </button>
-                    <div className="text-[10px] text-slate-500">
+                    <div className="text-[10px] text-[#7A808D]">
                       {p.position} · {p.proTeamAbbrev} · No game
                     </div>
                   </div>
-                  <span className="tabular-nums text-[11px] text-slate-500">
+                  <span className="tabular-nums text-[11px] text-[#7A808D]">
                     {p.blendedFPG.toFixed(1)}
                   </span>
                 </div>
@@ -797,17 +797,17 @@ export const WeekPlannerView: React.FC<Props> = ({
         </div>
 
         {/* Column 3: Draggable Waiver Pool for Selected Day */}
-        <div className="rounded-xl border border-slate-800 bg-[#121824] p-4 lg:col-span-4">
+        <div className="ce-card p-4 lg:col-span-4">
           <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#1B6B4A]">
               Waiver Pool ({filteredWaivers.length})
             </h3>
-            <label className="flex cursor-pointer items-center gap-1 text-[11px] text-slate-300">
+            <label className="flex cursor-pointer items-center gap-1 text-[11px] text-[#3F4552]">
               <input
                 type="checkbox"
                 checked={onlyPlayingSelectedDay}
                 onChange={(e) => setOnlyPlayingSelectedDay(e.target.checked)}
-                className="accent-orange-500"
+                className="accent-[#C84B24]"
               />
               Plays {getScoringPeriodShortDate(activeSp, data.proSchedule)}
             </label>
@@ -815,19 +815,19 @@ export const WeekPlannerView: React.FC<Props> = ({
 
           <div className="mb-2.5 flex gap-1.5">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-2 top-2 h-3.5 w-3.5 text-slate-400" />
+              <Search className="pointer-events-none absolute left-2 top-2 h-3.5 w-3.5 text-[#5B616E]" />
               <input
                 type="text"
                 value={waiverSearch}
                 onChange={(e) => setWaiverSearch(e.target.value)}
                 placeholder="Search waivers..."
-                className="w-full rounded-lg border border-slate-700 bg-[#0B0F17] py-1.5 pl-7 pr-2 text-xs text-slate-100 focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-lg border border-black/[0.09] bg-white py-1.5 pl-7 pr-2 text-xs text-[#16181D] focus:border-[#C84B24]/45 focus:outline-none"
               />
             </div>
             <select
               value={waiverPos}
               onChange={(e) => setWaiverPos(e.target.value)}
-              className="rounded-lg border border-slate-700 bg-[#0B0F17] px-2 text-xs text-slate-200"
+              className="rounded-lg border border-black/[0.09] bg-white px-2 text-xs text-[#23262F]"
             >
               {['ALL', 'PG', 'SG', 'SF', 'PF', 'C'].map((pos) => (
                 <option key={pos} value={pos}>
@@ -845,24 +845,24 @@ export const WeekPlannerView: React.FC<Props> = ({
                 onDragStart={(e) =>
                   e.dataTransfer.setData('text/courtedge-planner-waiver-id', String(fa.id))
                 }
-                className="flex cursor-grab items-center justify-between rounded-lg border border-slate-800 bg-[#0E1420] px-2.5 py-2 text-xs hover:border-slate-700 active:cursor-grabbing"
+                className="flex cursor-grab items-center justify-between rounded-lg border border-black/[0.06] bg-[#F6F5F0] px-2.5 py-2 text-xs hover:border-black/[0.08] active:cursor-grabbing"
               >
                 <div className="flex min-w-0 items-center gap-1.5">
-                  <GripVertical className="h-3.5 w-3.5 shrink-0 text-slate-600" />
+                  <GripVertical className="h-3.5 w-3.5 shrink-0 text-[#8A909E]" />
                   <div className="min-w-0">
                     <button
                       onClick={() => onInspectPlayer(fa.id)}
-                      className="block truncate font-semibold text-slate-100 hover:text-orange-300"
+                      className="block truncate font-semibold text-[#16181D] hover:text-[#B3401D]"
                     >
                       {fa.fullName}
                     </button>
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[10px] text-[#5B616E]">
                       {fa.position} · {fa.proTeamAbbrev} · {getOppLabel(fa, activeSp)}
                     </div>
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5 tabular-nums">
-                  <span className="font-bold text-orange-300">
+                  <span className="font-bold text-[#B3401D]">
                     {fa.blendedFPG.toFixed(1)}
                   </span>
                   {quickAddFaId === fa.id ? (
@@ -875,7 +875,7 @@ export const WeekPlannerView: React.FC<Props> = ({
                         if (dropId > 0) onAddScheduledMove(activeSp, fa.id, dropId);
                         setQuickAddFaId(null);
                       }}
-                      className="w-24 rounded border border-orange-500 bg-[#0B0F17] px-1 py-0.5 text-[10px] text-slate-100"
+                      className="w-24 rounded border border-[#C84B24]/45 bg-[#F6F5F0] px-1 py-0.5 text-[10px] text-[#16181D]"
                     >
                       <option value="">Drop...</option>
                       {rosterOnSelectedDay.map((rp) => (
@@ -887,7 +887,7 @@ export const WeekPlannerView: React.FC<Props> = ({
                   ) : (
                     <button
                       onClick={() => setQuickAddFaId(fa.id)}
-                      className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300 hover:bg-emerald-500/30"
+                      className="rounded bg-[#ECF7F1] px-1.5 py-0.5 text-[10px] font-bold text-[#1B6B4A] hover:bg-[#1B6B4A]/30"
                     >
                       +Add
                     </button>
@@ -901,8 +901,8 @@ export const WeekPlannerView: React.FC<Props> = ({
 
       {/* Scheduled Moves Timeline */}
       {scheduledMoves.length > 0 && (
-        <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-          <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-300">
+        <div className="ce-card p-4">
+          <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[#3F4552]">
             Scheduled Multi-Day Add/Drop Timeline ({scheduledMoves.length})
           </h3>
           <div className="flex flex-wrap gap-2">
@@ -914,21 +914,21 @@ export const WeekPlannerView: React.FC<Props> = ({
                 return (
                   <div
                     key={m.id}
-                    className="flex items-center gap-2 rounded-lg border border-slate-700 bg-[#0B0F17] px-3 py-1.5 text-xs"
+                    className="flex items-center gap-2 rounded-lg border border-black/[0.09] bg-white px-3 py-1.5 text-xs"
                   >
-                    <span className="rounded bg-orange-500/20 px-1.5 py-0.5 text-[10px] font-bold text-orange-300">
+                    <span className="rounded bg-[#FDF1EC] px-1.5 py-0.5 text-[10px] font-bold text-[#B3401D]">
                       {getScoringPeriodShortDate(m.effectiveSp, data.proSchedule)}
                     </span>
-                    <span className="text-rose-300 line-through">
+                    <span className="text-[#C62839] line-through">
                       {dropP?.fullName ?? m.dropPlayerId}
                     </span>
-                    <span className="text-slate-500">→</span>
-                    <span className="font-bold text-emerald-300">
+                    <span className="text-[#7A808D]">→</span>
+                    <span className="font-bold text-[#1B6B4A]">
                       {addP?.fullName ?? m.addPlayerId}
                     </span>
                     <button
                       onClick={() => onRemoveScheduledMove(m.id)}
-                      className="text-slate-500 hover:text-slate-100"
+                      className="text-[#7A808D] hover:text-[#16181D]"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>

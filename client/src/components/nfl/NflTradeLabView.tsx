@@ -68,11 +68,11 @@ export const NflTradeLabView: React.FC<Props> = ({ data, rosterId, audit }) => {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
+      <div className="ce-card p-4">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Scale className="h-4 w-4 text-emerald-400" />
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
+            <Scale className="h-4 w-4 text-[#1B6B4A]" />
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-[#23262F]">
               Dynasty &amp; Redraft Trade Calculator (Players + Future Picks)
             </h2>
           </div>
@@ -83,7 +83,7 @@ export const NflTradeLabView: React.FC<Props> = ({ data, rosterId, audit }) => {
               setMyInPlayerIds([]);
               setMyInPickIds([]);
             }}
-            className="rounded-lg border border-slate-700 bg-[#0B0F17] px-3 py-1.5 text-xs text-slate-100"
+            className="rounded-lg border border-black/[0.09] bg-white px-3 py-1.5 text-xs text-[#16181D]"
           >
             {rivals.map((r) => (
               <option key={r.rosterId} value={r.rosterId}>
@@ -95,8 +95,8 @@ export const NflTradeLabView: React.FC<Props> = ({ data, rosterId, audit }) => {
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {/* My Assets */}
-          <div className="rounded-lg border border-slate-800 bg-[#0E1420] p-3">
-            <div className="mb-2 text-xs font-bold uppercase tracking-wider text-emerald-300">
+          <div className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3">
+            <div className="mb-2 text-xs font-bold uppercase tracking-wider text-[#1B6B4A]">
               You Send ({myTeam.teamName})
             </div>
             <div className="max-h-64 space-y-1 overflow-y-auto pr-1">
@@ -106,8 +106,8 @@ export const NflTradeLabView: React.FC<Props> = ({ data, rosterId, audit }) => {
                   onClick={() => toggle(pk.id, myOutPickIds, setMyOutPickIds)}
                   className={`flex w-full items-center justify-between rounded px-2.5 py-1.5 text-left text-xs ${
                     myOutPickIds.includes(pk.id)
-                      ? 'border border-sky-500/60 bg-sky-500/20 text-sky-100'
-                      : 'text-sky-300 hover:bg-slate-800/70'
+                      ? 'border border-[#2557A7]/25 bg-[#EEF4FC] text-[#2557A7]'
+                      : 'text-[#2557A7] hover:bg-[#EFECE5]'
                   }`}
                 >
                   <span>🎟 {pk.label}</span>
@@ -124,13 +124,13 @@ export const NflTradeLabView: React.FC<Props> = ({ data, rosterId, audit }) => {
                     onClick={() => toggle(p.id, myOutPlayerIds, setMyOutPlayerIds)}
                     className={`flex w-full items-center justify-between rounded px-2.5 py-1.5 text-left text-xs ${
                       myOutPlayerIds.includes(p.id)
-                        ? 'border border-emerald-500/60 bg-emerald-500/20 text-emerald-100'
-                        : 'text-slate-200 hover:bg-slate-800/70'
+                        ? 'border border-[#1B6B4A]/25 bg-[#ECF7F1] text-[#1B6B4A]'
+                        : 'text-[#23262F] hover:bg-[#EFECE5]'
                     }`}
                   >
                     <span>
                       <strong>{p.fullName}</strong>{' '}
-                      <span className="text-slate-400">
+                      <span className="text-[#5B616E]">
                         {p.position} · {p.team} · {p.age ?? '?'}y
                       </span>
                     </span>
@@ -143,8 +143,8 @@ export const NflTradeLabView: React.FC<Props> = ({ data, rosterId, audit }) => {
           </div>
 
           {/* Partner Assets */}
-          <div className="rounded-lg border border-slate-800 bg-[#0E1420] p-3">
-            <div className="mb-2 text-xs font-bold uppercase tracking-wider text-sky-300">
+          <div className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3">
+            <div className="mb-2 text-xs font-bold uppercase tracking-wider text-[#2557A7]">
               You Receive ({partner.teamName})
             </div>
             <div className="max-h-64 space-y-1 overflow-y-auto pr-1">
@@ -154,8 +154,8 @@ export const NflTradeLabView: React.FC<Props> = ({ data, rosterId, audit }) => {
                   onClick={() => toggle(pk.id, myInPickIds, setMyInPickIds)}
                   className={`flex w-full items-center justify-between rounded px-2.5 py-1.5 text-left text-xs ${
                     myInPickIds.includes(pk.id)
-                      ? 'border border-sky-500/60 bg-sky-500/20 text-sky-100'
-                      : 'text-sky-300 hover:bg-slate-800/70'
+                      ? 'border border-[#2557A7]/25 bg-[#EEF4FC] text-[#2557A7]'
+                      : 'text-[#2557A7] hover:bg-[#EFECE5]'
                   }`}
                 >
                   <span>🎟 {pk.label}</span>
@@ -172,13 +172,13 @@ export const NflTradeLabView: React.FC<Props> = ({ data, rosterId, audit }) => {
                     onClick={() => toggle(p.id, myInPlayerIds, setMyInPlayerIds)}
                     className={`flex w-full items-center justify-between rounded px-2.5 py-1.5 text-left text-xs ${
                       myInPlayerIds.includes(p.id)
-                        ? 'border border-sky-500/60 bg-sky-500/20 text-sky-100'
-                        : 'text-slate-200 hover:bg-slate-800/70'
+                        ? 'border border-[#2557A7]/25 bg-[#EEF4FC] text-[#2557A7]'
+                        : 'text-[#23262F] hover:bg-[#EFECE5]'
                     }`}
                   >
                     <span>
                       <strong>{p.fullName}</strong>{' '}
-                      <span className="text-slate-400">
+                      <span className="text-[#5B616E]">
                         {p.position} · {p.team} · {p.age ?? '?'}y
                       </span>
                     </span>
@@ -193,25 +193,25 @@ export const NflTradeLabView: React.FC<Props> = ({ data, rosterId, audit }) => {
 
         {/* Dual Dynasty + Win-Now Verdict */}
         {evaluation && (
-          <div className="mt-4 rounded-lg border border-slate-700 bg-[#0B0F17] p-4">
+          <div className="mt-4 rounded-lg border border-black/[0.09] bg-white p-4">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5B616E]">
                   Dynasty Verdict (Long-Term)
                 </div>
                 <div className="mt-1 flex items-center gap-2">
                   <span
                     className={`rounded px-2 py-0.5 text-xs font-bold ${
                       evaluation.dynastyVerdict.includes('WIN')
-                        ? 'bg-emerald-500/20 text-emerald-300'
+                        ? 'bg-[#ECF7F1] text-[#1B6B4A]'
                         : evaluation.dynastyVerdict === 'FAIR'
-                          ? 'bg-amber-500/20 text-amber-300'
-                          : 'bg-rose-500/20 text-rose-300'
+                          ? 'bg-[#FEF7E6] text-[#9A5B0A]'
+                          : 'bg-[#FDEEEF] text-[#C62839]'
                     }`}
                   >
                     {evaluation.dynastyVerdict.replace('_', ' ')}
                   </span>
-                  <span className="tabular-nums text-base font-bold text-slate-100">
+                  <span className="tabular-nums text-base font-bold text-[#16181D]">
                     {evaluation.dynastyDelta >= 0 ? '+' : ''}
                     {evaluation.dynastyDelta.toLocaleString()} ({evaluation.dynastyDeltaPct}%)
                   </span>
@@ -219,20 +219,20 @@ export const NflTradeLabView: React.FC<Props> = ({ data, rosterId, audit }) => {
               </div>
 
               <div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5B616E]">
                   Win-Now / Redraft Impact
                 </div>
-                <div className="mt-1 tabular-nums text-base font-bold text-slate-100">
+                <div className="mt-1 tabular-nums text-base font-bold text-[#16181D]">
                   {evaluation.winNowDelta >= 0 ? '+' : ''}
                   {evaluation.winNowDelta} pts/wk
                 </div>
               </div>
 
               <div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#5B616E]">
                   Average Age Shift
                 </div>
-                <div className="mt-1 tabular-nums text-base font-bold text-slate-100">
+                <div className="mt-1 tabular-nums text-base font-bold text-[#16181D]">
                   {evaluation.avgAgeDelta > 0
                     ? `+${evaluation.avgAgeDelta} yrs older`
                     : evaluation.avgAgeDelta < 0
@@ -241,9 +241,9 @@ export const NflTradeLabView: React.FC<Props> = ({ data, rosterId, audit }) => {
                 </div>
               </div>
             </div>
-            <p className="mt-2.5 text-xs text-slate-300">{evaluation.contextNote}</p>
+            <p className="mt-2.5 text-xs text-[#3F4552]">{evaluation.contextNote}</p>
             {evaluation.studPremiumNote && (
-              <p className="mt-1 text-[11px] text-amber-300/90">
+              <p className="mt-1 text-[11px] text-[#9A5B0A]">
                 {evaluation.studPremiumNote}
               </p>
             )}
@@ -252,13 +252,13 @@ export const NflTradeLabView: React.FC<Props> = ({ data, rosterId, audit }) => {
       </div>
 
       {/* Smart Contender <-> Rebuilder Trade Finder */}
-      <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-        <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-200">
-          <ArrowLeftRight className="h-4 w-4 text-emerald-400" />
+      <div className="ce-card p-4">
+        <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#23262F]">
+          <ArrowLeftRight className="h-4 w-4 text-[#1B6B4A]" />
           Smart Contender ↔ Rebuilder Trade Ideas
         </h3>
         {smartTrades.length === 0 ? (
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#5B616E]">
             No obvious Contender/Rebuilder mismatches detected right now — use the interactive calculator above to test custom packages.
           </p>
         ) : (
@@ -266,15 +266,15 @@ export const NflTradeLabView: React.FC<Props> = ({ data, rosterId, audit }) => {
             {smartTrades.map((st, idx) => (
               <div
                 key={idx}
-                className="rounded-lg border border-slate-800 bg-[#0E1420] p-3 text-xs"
+                className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3 text-xs"
               >
-                <div className="flex items-center justify-between font-semibold text-slate-100">
+                <div className="flex items-center justify-between font-semibold text-[#16181D]">
                   <span>
-                    Send <span className="text-rose-300">{st.giveLabel}</span> → Get{' '}
-                    <span className="text-emerald-300">{st.receiveLabel}</span>
+                    Send <span className="text-[#C62839]">{st.giveLabel}</span> → Get{' '}
+                    <span className="text-[#1B6B4A]">{st.receiveLabel}</span>
                   </span>
                 </div>
-                <div className="mt-1 text-slate-400">
+                <div className="mt-1 text-[#5B616E]">
                   Partner: <strong>{st.partnerTeamName}</strong> ({st.partnerTier}) · {st.rationale}
                 </div>
               </div>
@@ -283,12 +283,12 @@ export const NflTradeLabView: React.FC<Props> = ({ data, rosterId, audit }) => {
         )}
       </div>
       {/* League Trade Gradebook & Recent Transactions */}
-      <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
-        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-200">
+      <div className="ce-card p-4">
+        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-[#23262F]">
           League Transaction &amp; Trade Gradebook ({data.transactions.length})
         </h3>
         {data.transactions.length === 0 ? (
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#5B616E]">
             No completed transactions in Week {data.currentWeek} yet (click Refresh on live Sleeper data).
           </p>
         ) : (
@@ -296,35 +296,35 @@ export const NflTradeLabView: React.FC<Props> = ({ data, rosterId, audit }) => {
             {data.transactions.map((tx) => (
               <div
                 key={tx.id}
-                className="rounded-lg border border-slate-800 bg-[#0E1420] p-3"
+                className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold uppercase text-emerald-300">
+                  <span className="font-bold uppercase text-[#1B6B4A]">
                     {tx.type.replace('_', ' ')} · Wk {tx.week}
                   </span>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-[10px] text-[#5B616E]">
                     {tx.createdAt ? new Date(tx.createdAt).toLocaleDateString() : ''}
                   </span>
                 </div>
                 {tx.tradeSides ? (
                   <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {tx.tradeSides.map((s) => (
-                      <div key={s.rosterId} className="rounded bg-[#0B0F17] p-2">
-                        <div className="font-semibold text-slate-100">{s.teamName} received:</div>
-                        <div className="text-[11px] text-emerald-300">
+                      <div key={s.rosterId} className="rounded bg-[#F6F5F0] p-2">
+                        <div className="font-semibold text-[#16181D]">{s.teamName} received:</div>
+                        <div className="text-[11px] text-[#1B6B4A]">
                           {[...s.receivedPlayers, ...s.receivedPicks].join(', ') || '—'}
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="mt-1 text-slate-300">
+                  <div className="mt-1 text-[#3F4552]">
                     <strong>{tx.teamNames.join(', ')}</strong>:{' '}
                     {tx.addedNames.length > 0 && (
-                      <span className="text-emerald-300">+{tx.addedNames.join(', ')}</span>
+                      <span className="text-[#1B6B4A]">+{tx.addedNames.join(', ')}</span>
                     )}{' '}
                     {tx.droppedNames.length > 0 && (
-                      <span className="text-rose-300">-{tx.droppedNames.join(', ')}</span>
+                      <span className="text-[#C62839]">-{tx.droppedNames.join(', ')}</span>
                     )}
                   </div>
                 )}

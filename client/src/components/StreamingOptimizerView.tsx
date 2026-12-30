@@ -178,15 +178,15 @@ export const StreamingOptimizerView: React.FC<Props> = ({
       />
 
       {/* Open Roster Slot Heatmap */}
-      <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
+      <div className="ce-card p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <CalendarDays className="h-4 w-4 text-orange-400" />
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
+            <CalendarDays className="h-4 w-4 text-[#B3401D]" />
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-[#23262F]">
               Your Open Active Slots — Remaining Week {data.currentMatchupPeriod}
             </h2>
           </div>
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-[#5B616E]">
             Green = Open starting spots · Orange pill = Off-night NBA slate (≤8 games)
           </span>
         </div>
@@ -197,26 +197,26 @@ export const StreamingOptimizerView: React.FC<Props> = ({
               key={d.scoringPeriodId}
               className={`rounded-lg border p-3 ${
                 d.openSlotCount > 0
-                  ? 'border-emerald-500/35 bg-emerald-500/10'
-                  : 'border-slate-800 bg-[#0E1420]'
+                  ? 'border-[#1B6B4A]/25 bg-[#ECF7F1]'
+                  : 'border-black/[0.08] bg-[#F6F5F0]'
               }`}
             >
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-200">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#23262F]">
                 <span>{d.label}</span>
                 {d.isOffNight && (
-                  <span className="rounded bg-orange-500/20 px-1.5 py-0.5 text-[10px] text-orange-300">
+                  <span className="rounded bg-[#FDF1EC] px-1.5 py-0.5 text-[10px] text-[#B3401D]">
                     OFF
                   </span>
                 )}
               </div>
-              <div className="mt-1 text-[11px] text-slate-400 tabular-nums">
+              <div className="mt-1 text-[11px] text-[#5B616E] tabular-nums">
                 {d.nbaGamesCount} NBA games
               </div>
-              <div className="mt-2 tabular-nums text-lg font-bold text-slate-100">
+              <div className="mt-2 tabular-nums text-lg font-bold text-[#16181D]">
                 {d.openSlotCount}{' '}
-                <span className="text-xs font-normal text-slate-400">open</span>
+                <span className="text-xs font-normal text-[#5B616E]">open</span>
               </div>
-              <div className="mt-1 truncate text-[10px] text-emerald-300">
+              <div className="mt-1 truncate text-[10px] text-[#1B6B4A]">
                 {d.openSlotLabels.length > 0 ? d.openSlotLabels.join(', ') : 'Full slate'}
               </div>
             </div>
@@ -226,13 +226,13 @@ export const StreamingOptimizerView: React.FC<Props> = ({
 
       {/* Optimal Stream Plans + Drop Candidates */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="rounded-xl border border-slate-800 bg-[#121824] p-4 lg:col-span-7">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-200">
-            <Sparkles className="h-4 w-4 text-orange-400" />
+        <div className="ce-card p-4 lg:col-span-7">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#23262F]">
+            <Sparkles className="h-4 w-4 text-[#B3401D]" />
             Recommended Stream Plans
           </h3>
           {streaming.bestPlans.length === 0 ? (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#5B616E]">
               No remaining acquisitions available or no open streaming slots left this week.
             </p>
           ) : (
@@ -240,23 +240,23 @@ export const StreamingOptimizerView: React.FC<Props> = ({
               {streaming.bestPlans.map((plan) => (
                 <div
                   key={plan.label}
-                  className="rounded-lg border border-slate-800 bg-[#0E1420] p-3.5"
+                  className="rounded-lg border border-black/[0.06] bg-[#F6F5F0] p-3.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-orange-300">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#B3401D]">
                       {plan.label} ({plan.addsUsed} add{plan.addsUsed > 1 ? 's' : ''})
                     </span>
                     <div className="flex items-center gap-3 text-xs tabular-nums">
-                      <span className="font-bold text-emerald-400">
+                      <span className="font-bold text-[#1B6B4A]">
                         +{plan.totalProjectedImpact} {unit}
                       </span>
-                      <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-300">
+                      <span className="rounded bg-[#ECF7F1] px-2 py-0.5 font-semibold text-[#1B6B4A]">
                         {plan.projectedWinProbSwing >= 0 ? '+' : ''}
                         {plan.projectedWinProbSwing}% Win Prob
                       </span>
                     </div>
                   </div>
-                  <div className="mt-2 text-sm font-semibold text-slate-100">
+                  <div className="mt-2 text-sm font-semibold text-[#16181D]">
                     Add:{' '}
                     {plan.players
                       .map(
@@ -266,9 +266,9 @@ export const StreamingOptimizerView: React.FC<Props> = ({
                       .join(' → ')}
                   </div>
                   {plan.dropCandidate && (
-                    <div className="mt-1 text-xs text-slate-400">
+                    <div className="mt-1 text-xs text-[#5B616E]">
                       Suggested Drop:{' '}
-                      <strong className="text-rose-300">{plan.dropCandidate.fullName}</strong> ·{' '}
+                      <strong className="text-[#C62839]">{plan.dropCandidate.fullName}</strong> ·{' '}
                       {plan.totalExtraStarts} extra start{plan.totalExtraStarts === 1 ? '' : 's'}
                       {plan.totalUpgradeStarts > 0
                         ? ` + ${plan.totalUpgradeStarts} starter upgrade${plan.totalUpgradeStarts === 1 ? '' : 's'}`
@@ -281,28 +281,28 @@ export const StreamingOptimizerView: React.FC<Props> = ({
           )}
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-[#121824] p-4 lg:col-span-5">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-200">
-            <Trash2 className="h-4 w-4 text-rose-400" />
+        <div className="ce-card p-4 lg:col-span-5">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#23262F]">
+            <Trash2 className="h-4 w-4 text-[#C62839]" />
             Best Drop Candidates
           </h3>
           <div className="space-y-2">
             {streaming.dropCandidates.map((d) => (
               <div
                 key={d.player.id}
-                className="flex items-center justify-between rounded-lg border border-slate-800 bg-[#0E1420] px-3 py-2 text-xs"
+                className="flex items-center justify-between rounded-lg border border-black/[0.06] bg-[#F6F5F0] px-3 py-2 text-xs"
               >
                 <div>
                   <button
                     onClick={() => onInspectPlayer(d.player.id)}
-                    className="font-semibold text-slate-100 hover:text-orange-300"
+                    className="font-semibold text-[#16181D] hover:text-[#B3401D]"
                   >
                     {d.player.fullName}{' '}
-                    <span className="text-slate-400">({d.player.proTeamAbbrev})</span>
+                    <span className="text-[#5B616E]">({d.player.proTeamAbbrev})</span>
                   </button>
-                  <div className="text-[11px] text-slate-400">{d.reason}</div>
+                  <div className="text-[11px] text-[#5B616E]">{d.reason}</div>
                 </div>
-                <span className="rounded bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold text-rose-300">
+                <span className="rounded bg-[#FDEEEF] px-2 py-0.5 text-[10px] font-bold text-[#C62839]">
                   DROP
                 </span>
               </div>
@@ -312,27 +312,27 @@ export const StreamingOptimizerView: React.FC<Props> = ({
       </div>
 
       {/* Full Searchable, Draggable Waiver Wire Table */}
-      <div className="rounded-xl border border-slate-800 bg-[#121824] p-4">
+      <div className="ce-card p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-[#23262F]">
             Schedule-Aware Waiver Wire ({filtered.length} shown · Drag any row onto your roster above)
           </h3>
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
+              <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#5B616E]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search player, NBA team, pos..."
-                className="w-56 rounded-lg border border-slate-700 bg-[#0B0F17] py-1.5 pl-8 pr-3 text-xs text-slate-100 focus:border-orange-500 focus:outline-none"
+                className="w-56 rounded-lg border border-black/[0.09] bg-white py-1.5 pl-8 pr-3 text-xs text-[#16181D] focus:border-[#C84B24]/45 focus:outline-none"
               />
             </div>
             {searchQuery.trim().length >= 2 && (
               <button
                 onClick={() => onSearchEspnFreeAgents(searchQuery)}
                 disabled={searchingEspn}
-                className="rounded-lg border border-orange-500/50 bg-orange-500/15 px-2.5 py-1.5 font-semibold text-orange-300 hover:bg-orange-500/25 disabled:opacity-50"
+                className="rounded-lg border border-[#C84B24]/25 bg-[#FDF1EC] px-2.5 py-1.5 font-semibold text-[#B3401D] hover:bg-[#FDF1EC] disabled:opacity-50"
                 title="1 single on-demand ESPN API search for deep sleepers outside the top-100 pool"
               >
                 {searchingEspn ? 'Searching...' : 'Search All ESPN FAs'}
@@ -342,7 +342,7 @@ export const StreamingOptimizerView: React.FC<Props> = ({
         </div>
 
         {/* Multi-Filters & Sort Bar */}
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 text-xs">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.08] pb-3 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
             {['ALL', 'PG', 'SG', 'SF', 'PF', 'C'].map((pos) => (
               <button
@@ -350,8 +350,8 @@ export const StreamingOptimizerView: React.FC<Props> = ({
                 onClick={() => setPosFilter(pos)}
                 className={`rounded px-2.5 py-1 font-semibold ${
                   posFilter === pos
-                    ? 'bg-orange-500 text-slate-950'
-                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    ? 'bg-[#C84B24] text-white'
+                    : 'bg-[#EFECE5] text-[#3F4552] hover:bg-[#E5E2D9]'
                 }`}
               >
                 {pos}
@@ -360,7 +360,7 @@ export const StreamingOptimizerView: React.FC<Props> = ({
             <select
               value={nbaTeamFilter}
               onChange={(e) => setNbaTeamFilter(e.target.value)}
-              className="ml-1 rounded border border-slate-700 bg-[#0B0F17] px-2 py-1 text-xs text-slate-200"
+              className="ml-1 rounded border border-black/[0.09] bg-white px-2 py-1 text-xs text-[#23262F]"
             >
               <option value="ALL">All NBA Teams</option>
               {nbaTeamsAvailable.map((abbr) => (
@@ -369,50 +369,50 @@ export const StreamingOptimizerView: React.FC<Props> = ({
                 </option>
               ))}
             </select>
-            <label className="ml-2 flex cursor-pointer items-center gap-1 text-slate-300">
+            <label className="ml-2 flex cursor-pointer items-center gap-1 text-[#3F4552]">
               <input
                 type="checkbox"
                 checked={onlyUsable}
                 onChange={(e) => setOnlyUsable(e.target.checked)}
-                className="accent-orange-500"
+                className="accent-[#C84B24]"
               />
               Usable
             </label>
-            <label className="ml-1.5 flex cursor-pointer items-center gap-1 text-slate-300">
+            <label className="ml-1.5 flex cursor-pointer items-center gap-1 text-[#3F4552]">
               <input
                 type="checkbox"
                 checked={hideInjured}
                 onChange={(e) => onHideInjuredChange(e.target.checked)}
-                className="accent-orange-500"
+                className="accent-[#C84B24]"
               />
               Hide injured
             </label>
-            <label className="ml-1.5 flex cursor-pointer items-center gap-1 text-slate-300">
+            <label className="ml-1.5 flex cursor-pointer items-center gap-1 text-[#3F4552]">
               <input
                 type="checkbox"
                 checked={onlyOffNight}
                 onChange={(e) => setOnlyOffNight(e.target.checked)}
-                className="accent-orange-500"
+                className="accent-[#C84B24]"
               />
               Off-Night
             </label>
-            <label className="ml-1.5 flex cursor-pointer items-center gap-1 text-slate-300">
+            <label className="ml-1.5 flex cursor-pointer items-center gap-1 text-[#3F4552]">
               <input
                 type="checkbox"
                 checked={onlyWatchlist}
                 onChange={(e) => setOnlyWatchlist(e.target.checked)}
-                className="accent-orange-500"
+                className="accent-[#C84B24]"
               />
               Watchlist
             </label>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className="text-slate-400">Sort:</span>
+            <span className="text-[#5B616E]">Sort:</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortKey)}
-              className="rounded border border-slate-700 bg-[#0B0F17] px-2 py-1 text-xs text-slate-200"
+              className="rounded border border-black/[0.09] bg-white px-2 py-1 text-xs text-[#23262F]"
             >
               <option value="edge">Edge Score</option>
               <option value="extraStarts">Extra Starts</option>
@@ -431,7 +431,7 @@ export const StreamingOptimizerView: React.FC<Props> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs tabular-nums">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400">
+              <tr className="border-b border-black/[0.08] text-[#5B616E]">
                 <th className="py-2 pr-1"></th>
                 <th className="py-2 pr-2">Player &amp; Remaining Dates</th>
                 <th className="py-2 pr-2">Pos / NBA</th>
@@ -443,7 +443,7 @@ export const StreamingOptimizerView: React.FC<Props> = ({
                 <th className="py-2 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-black/[0.06]">
               {filtered.map((c) => {
                 const starred = watchlistIds.includes(c.player.id);
                 const compared = comparePlayerIds.includes(c.player.id);
@@ -459,14 +459,14 @@ export const StreamingOptimizerView: React.FC<Props> = ({
                       );
                       e.dataTransfer.effectAllowed = 'move';
                     }}
-                    className="cursor-grab hover:bg-slate-800/40 active:cursor-grabbing"
+                    className="cursor-grab hover:bg-[#EFECE5] active:cursor-grabbing"
                   >
                     <td className="py-2 pr-1">
                       <div className="flex items-center gap-1">
-                        <GripVertical className="h-3.5 w-3.5 text-slate-600" />
+                        <GripVertical className="h-3.5 w-3.5 text-[#8A909E]" />
                         <button
                           onClick={() => onToggleWatchlist(c.player.id)}
-                          className={starred ? 'text-amber-400' : 'text-slate-600 hover:text-slate-300'}
+                          className={starred ? 'text-[#9A5B0A]' : 'text-[#8A909E] hover:text-[#3F4552]'}
                           title="Toggle Watchlist"
                         >
                           <Star className="h-3.5 w-3.5" fill={starred ? 'currentColor' : 'none'} />
@@ -476,47 +476,47 @@ export const StreamingOptimizerView: React.FC<Props> = ({
                     <td className="py-2 pr-2">
                       <button
                         onClick={() => onInspectPlayer(c.player.id)}
-                        className="font-semibold text-slate-100 hover:text-orange-300"
+                        className="font-semibold text-[#16181D] hover:text-[#B3401D]"
                       >
                         {c.player.fullName}
                       </button>
                       {c.player.status === 'WAIVERS' && (
-                        <span className="ml-1.5 rounded bg-amber-500/20 px-1 text-[10px] text-amber-300">
+                        <span className="ml-1.5 rounded bg-[#FEF7E6] px-1 text-[10px] text-[#9A5B0A]">
                           W
                         </span>
                       )}
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-[10px] text-[#5B616E]">
                         {c.gameDateLabels.join(', ')}
                       </div>
                     </td>
-                    <td className="py-2 pr-2 text-slate-400">
+                    <td className="py-2 pr-2 text-[#5B616E]">
                       {c.player.position} · {c.player.proTeamAbbrev}
                     </td>
                     <td className="py-2 pr-2 text-right font-semibold">
-                      <span className="text-emerald-400">{c.extraStartsAdded}</span>
-                      <span className="text-slate-500"> / </span>
-                      <span className="text-sky-400">{c.upgradeStartsCount}</span>
-                      <span className="text-slate-500"> / </span>
-                      <span className="text-slate-300">{c.totalRemainingGames}</span>
+                      <span className="text-[#1B6B4A]">{c.extraStartsAdded}</span>
+                      <span className="text-[#7A808D]"> / </span>
+                      <span className="text-[#2557A7]">{c.upgradeStartsCount}</span>
+                      <span className="text-[#7A808D]"> / </span>
+                      <span className="text-[#3F4552]">{c.totalRemainingGames}</span>
                     </td>
-                    <td className="py-2 pr-2 text-right font-semibold text-slate-200">
+                    <td className="py-2 pr-2 text-right font-semibold text-[#23262F]">
                       {(isPoints ? c.player.blendedFPG : c.player.zScoreTotal).toFixed(1)}
                     </td>
-                    <td className="py-2 pr-2 text-right text-slate-400">
+                    <td className="py-2 pr-2 text-right text-[#5B616E]">
                       {c.player.last7FPG.toFixed(1)} / {c.player.last15FPG.toFixed(1)}
                     </td>
-                    <td className="py-2 pr-2 text-right font-bold text-emerald-400">
+                    <td className="py-2 pr-2 text-right font-bold text-[#1B6B4A]">
                       +{c.projectedWeeklyImpact.toFixed(1)} {unit}
                     </td>
-                    <td className="py-2 pr-2 text-right text-slate-300">{poGames}g</td>
+                    <td className="py-2 pr-2 text-right text-[#3F4552]">{poGames}g</td>
                     <td className="py-2 text-right">
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => onToggleCompare(c.player.id)}
                           className={`rounded p-1 ${
                             compared
-                              ? 'bg-sky-500/25 text-sky-300'
-                              : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                              ? 'bg-[#EEF4FC] text-[#2557A7]'
+                              : 'bg-[#EFECE5] text-[#5B616E] hover:text-[#23262F]'
                           }`}
                           title="Compare"
                         >
@@ -532,7 +532,7 @@ export const StreamingOptimizerView: React.FC<Props> = ({
                               if (dropId > 0) onDropWaiverOnRoster(c.player.id, dropId);
                               setSwapPickerFaId(null);
                             }}
-                            className="rounded border border-orange-500 bg-[#0B0F17] px-1.5 py-0.5 text-[10px] text-slate-100"
+                            className="rounded border border-[#C84B24]/45 bg-[#F6F5F0] px-1.5 py-0.5 text-[10px] text-[#16181D]"
                           >
                             <option value="">Drop who?</option>
                             {team.roster.map((rp) => (
@@ -544,14 +544,14 @@ export const StreamingOptimizerView: React.FC<Props> = ({
                         ) : (
                           <button
                             onClick={() => setSwapPickerFaId(c.player.id)}
-                            className="rounded bg-orange-500/20 px-2 py-1 text-[11px] font-semibold text-orange-300 hover:bg-orange-500/30"
+                            className="rounded bg-[#FDF1EC] px-2 py-1 text-[11px] font-semibold text-[#B3401D] hover:bg-[#C84B24]/30"
                           >
                             Swap
                           </button>
                         )}
                         <button
                           onClick={() => onSimulateAdd(c.player.id)}
-                          className="rounded bg-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:text-orange-300"
+                          className="rounded bg-[#EFECE5] px-2 py-1 text-[11px] font-semibold text-[#3F4552] hover:text-[#B3401D]"
                           title="Open in Matchup Sim"
                         >
                           Sim

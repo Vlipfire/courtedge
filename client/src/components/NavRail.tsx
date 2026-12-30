@@ -15,16 +15,16 @@ interface Props<K extends string> {
 }
 
 const ACCENT = {
-  orange: 'bg-orange-500/15 text-orange-300',
-  emerald: 'bg-emerald-500/15 text-emerald-300',
+  orange: 'bg-[#FDF1EC] text-[#C84B24]',
+  emerald: 'bg-[#ECF7F1] text-[#1B6B4A]',
 };
 
-/** Side rail on tablets and desktops, bottom bar on phones and narrow DeX windows. */
+/** Floating pill dock on phones, crisp white side rail on tablets and desktops. */
 export function NavRail<K extends string>({ items, active, onSelect, accent }: Props<K>) {
   return (
     <nav
       aria-label="Main"
-      className="nav-rail fixed inset-x-0 bottom-0 z-40 flex overflow-x-auto border-t border-slate-800 bg-[#0B0F17] md:inset-y-0 md:right-auto md:w-22 md:flex-col md:gap-1 md:overflow-y-auto md:border-t-0 md:border-r md:px-1.5"
+      className="nav-rail fixed inset-x-2.5 bottom-0 z-40 flex overflow-x-auto rounded-2xl bg-white/95 p-1 shadow-[0_10px_32px_-6px_rgba(15,23,42,0.18)] ring-1 ring-black/[0.07] backdrop-blur-xl md:inset-x-auto md:inset-y-0 md:left-0 md:w-22 md:flex-col md:gap-1 md:overflow-y-auto md:rounded-none md:border-r md:border-black/[0.06] md:bg-white md:px-1.5 md:shadow-[2px_0_16px_rgba(15,23,42,0.03)] md:ring-0"
     >
       {items.map(({ key, label, icon: Icon }) => (
         <button
@@ -34,11 +34,13 @@ export function NavRail<K extends string>({ items, active, onSelect, accent }: P
             window.scrollTo(0, 0);
           }}
           aria-current={active === key ? 'page' : undefined}
-          className={`flex min-h-14 min-w-11 flex-1 flex-col items-center justify-center gap-1 px-0.5 text-[10px] font-semibold md:px-1 md:text-xs md:flex-none md:rounded-xl md:py-2.5 ${
-            active === key ? ACCENT[accent] : 'text-slate-400'
+          className={`flex min-h-12 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] font-semibold transition-colors md:min-h-0 md:flex-none md:gap-1 md:px-1 md:py-2.5 md:text-xs ${
+            active === key
+              ? ACCENT[accent]
+              : 'text-[#6B7280] hover:bg-[#F6F5F0] hover:text-[#16181D]'
           }`}
         >
-          <Icon className="h-5 w-5" />
+          <Icon className="h-[19px] w-[19px]" />
           <span>{label}</span>
         </button>
       ))}
