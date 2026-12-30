@@ -155,7 +155,7 @@ export const NflWaiverView: React.FC<Props> = ({
                   >
                     {added ? `+ ${added.fullName}` : p.fullName}
                   </button>
-                  <div className="text-[10px] text-[#7A808D]">
+                  <div className="text-[10px] text-[#5B616E]">
                     {p.isTaxi ? 'TAXI' : p.team} · {p.age ?? '?'}y
                   </div>
                 </div>
@@ -244,7 +244,7 @@ export const NflWaiverView: React.FC<Props> = ({
                 >
                   <td className="py-2.5 pr-2">
                     <div className="flex items-center gap-1.5">
-                      <GripVertical className="h-3.5 w-3.5 text-[#8A909E]" />
+                      <GripVertical className="h-3.5 w-3.5 text-[#5B616E]" />
                       <button
                         onClick={() => onInspectPlayer(t.player.id)}
                         className="font-semibold text-[#16181D] hover:text-[#1B6B4A]"

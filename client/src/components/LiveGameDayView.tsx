@@ -161,7 +161,7 @@ export const LiveGameDayView: React.FC<Props> = ({ data, teamId, matchup, onInsp
               <div key={c.statId} className="min-w-20 flex-1 rounded-lg bg-[#F6F5F0] px-2 py-1.5 text-center text-sm tabular-nums">
                 <div className="text-xs text-[#5B616E]">{c.label}</div>
                 <span className={c.leader === 'mine' ? 'font-bold text-[#1B6B4A]' : 'text-[#3F4552]'}>{formatStat(c.mine)}</span>
-                <span className="text-[#8A909E]"> / </span>
+                <span className="text-[#5B616E]"> / </span>
                 <span className={c.leader === 'theirs' ? 'font-bold text-[#C62839]' : 'text-[#3F4552]'}>{formatStat(c.theirs)}</span>
               </div>
             ))}
@@ -228,7 +228,7 @@ const Score: React.FC<{ side: LiveSide; name: string; pace: number | null; leadi
 }) => (
   <div className={`min-w-0 ${right ? 'text-right' : ''}`}>
     <div className="truncate text-sm font-semibold text-[#3F4552]">{name}</div>
-    <div className={`text-4xl font-bold tabular-nums ${leading ? 'text-slate-50' : 'text-[#5B616E]'}`}>
+    <div className={`text-4xl font-bold tabular-nums ${leading ? 'text-[#16181D]' : 'text-[#5B616E]'}`}>
       {side.weekTotal.toFixed(1)}
     </div>
     <div className="text-sm text-[#5B616E] tabular-nums">
@@ -297,7 +297,7 @@ const Roster: React.FC<{
             {hasStats ? Math.round(p.stats[id] ?? 0) : ''}
           </td>
         ))}
-        <td className="py-1.5 pl-2 text-right text-base font-bold text-slate-50">
+        <td className="py-1.5 pl-2 text-right text-base font-bold text-[#16181D]">
           {hasStats || p.game?.statusState === 'in' ? p.points.toFixed(1) : '–'}
         </td>
       </tr>

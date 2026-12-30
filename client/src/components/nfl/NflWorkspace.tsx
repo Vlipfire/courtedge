@@ -31,6 +31,7 @@ import type {
 import { applyNflValuations } from '../../../../shared/src/nfl/nflValuationEngine';
 import { buildNflWaiverReport } from '../../../../shared/src/nfl/nflWaiverEngine';
 import type { InjuryOverride } from '../../../../shared/src/types';
+import { CardDeck } from '../CardDeck';
 import { MobileInstallBanner } from '../MobileInstallBanner';
 import { NavRail, type NavItem } from '../NavRail';
 import { NflCommandCenterView } from './NflCommandCenterView';
@@ -355,7 +356,7 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
             <div className="hidden items-center gap-1.5 rounded-full border border-black/[0.07] bg-white px-3 py-1.5 text-[11px] font-medium text-[#5B616E] shadow-2xs tabular-nums md:flex">
               <Activity className="h-3.5 w-3.5 text-[#1B6B4A]" />
               <span>API: {apiCalls}</span>
-              {data && <span className="uppercase text-[#8A909E]">· {data.source}</span>}
+              {data && <span className="uppercase text-[#5B616E]">· {data.source}</span>}
             </div>
 
             <button
@@ -389,7 +390,7 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
 
       </header>
 
-      <main className="mx-auto max-w-[1600px] px-3 py-4 pb-28 md:px-5 md:py-6 md:pb-10">
+      <main className="mx-auto max-w-[1600px] px-3 py-4 pb-32 md:px-5 md:py-6 md:pb-10">
         <MobileInstallBanner />
         {warning && (
           <div className="mb-4 rounded-2xl border border-[#A16207]/20 bg-[#FEF7E6] px-4 py-3 text-xs font-medium text-[#854D0E]">
@@ -408,7 +409,12 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
             <p className="text-sm font-medium">Loading NFL League {prefs.leagueId}...</p>
           </div>
         ) : data && audit && lineupAudit && matchup && waiver ? (
-          <>
+          <CardDeck
+            items={NFL_NAV_ITEMS}
+            activeKey={activeTab}
+            onSelect={setActiveTab}
+            accent="emerald"
+          >
             {activeTab === 'command' && (
               <NflCommandCenterView
                 data={data}
@@ -467,7 +473,7 @@ export const NflWorkspace: React.FC<Props> = ({ sportSwitcher }) => {
                 onInspectPlayer={setInspectedPlayerId}
               />
             )}
-          </>
+          </CardDeck>
         ) : null}
       </main>
 

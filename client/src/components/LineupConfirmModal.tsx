@@ -101,7 +101,7 @@ export const LineupConfirmModal: React.FC<Props> = ({ days, data, memberId, onCl
                     <li key={m.playerId} className="flex items-center gap-2 py-2 text-sm text-[#16181D]">
                       <span className="min-w-0 flex-1 truncate">{m.name}</span>
                       <span className="w-10 text-right text-[#5B616E]">{slotName(m.fromSlotId)}</span>
-                      <ArrowRight className="h-4 w-4 text-[#7A808D]" aria-label="to" />
+                      <ArrowRight className="h-4 w-4 text-[#5B616E]" aria-label="to" />
                       <span className="w-10 font-semibold">{slotName(m.toSlotId)}</span>
                     </li>
                   ))}

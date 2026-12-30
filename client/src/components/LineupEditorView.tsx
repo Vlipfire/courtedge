@@ -305,7 +305,7 @@ export const LineupEditorView: React.FC<Props> = ({
                   </span>
                 )}
               </div>
-              <div className={`text-xs ${hasGame ? 'text-[#5B616E]' : 'text-[#7A808D]'}`}>
+              <div className={`text-xs ${hasGame ? 'text-[#5B616E]' : 'text-[#5B616E]'}`}>
                 {PRO_TEAM_MAP[p.proTeamId] ?? 'FA'} · {opponent(p)}
               </div>
             </div>
@@ -315,10 +315,10 @@ export const LineupEditorView: React.FC<Props> = ({
               </span>
             )}
             {lock ? (
-              <Lock className="h-4 w-4 shrink-0 text-[#7A808D]" aria-label={lock} />
+              <Lock className="h-4 w-4 shrink-0 text-[#5B616E]" aria-label={lock} />
             ) : (
               <span
-                className="-my-2 -mr-3 flex h-14 w-11 shrink-0 cursor-grab touch-none items-center justify-center text-[#7A808D]"
+                className="-my-2 -mr-3 flex h-14 w-11 shrink-0 cursor-grab touch-none items-center justify-center text-[#5B616E]"
                 aria-hidden
                 onClick={(e) => e.stopPropagation()}
                 onPointerDown={(e) => {
@@ -337,7 +337,7 @@ export const LineupEditorView: React.FC<Props> = ({
             )}
           </>
         ) : (
-          <span className="text-sm italic text-[#7A808D]">
+          <span className="text-sm italic text-[#5B616E]">
             {row.slotId === BENCH_SLOT_ID ? 'Move to bench' : 'Empty'}
           </span>
         )}

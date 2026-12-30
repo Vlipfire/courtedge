@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'courtedge-shell-v4';
+const SHELL_CACHE = 'courtedge-shell-v5';
 const SHELL_ASSETS = [
   './',
   './index.html',

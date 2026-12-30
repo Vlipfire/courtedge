@@ -48,7 +48,7 @@ export const NflMatchupView: React.FC<Props> = ({
                 Week {matchup.week} · 1,000-Trial Monte Carlo Simulator
               </div>
               <h2 className="text-lg font-bold text-[#16181D]">
-                {myTeam.teamName} <span className="text-[#7A808D]">vs</span>{' '}
+                {myTeam.teamName} <span className="text-[#5B616E]">vs</span>{' '}
                 {matchup.oppTeamName}
               </h2>
             </div>

@@ -215,7 +215,7 @@ export const PlayerCompareModal: React.FC<Props> = ({
                           </span>
                           <button
                             onClick={() => onRemovePlayer(p.id)}
-                            className="text-[#7A808D] hover:text-[#C62839]"
+                            className="text-[#5B616E] hover:text-[#C62839]"
                             title="Remove"
                           >
                             <Trash2 className="h-3 w-3" />

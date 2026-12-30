@@ -320,7 +320,7 @@ export const PlayerInspectorModal: React.FC<Props> = ({
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-[#7A808D]">No playoff schedule data.</p>
+              <p className="text-xs text-[#5B616E]">No playoff schedule data.</p>
             )}
           </div>
         </div>

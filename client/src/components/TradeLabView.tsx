@@ -614,7 +614,7 @@ export const TradeLabView: React.FC<Props> = ({
                       onClick={() =>
                         setScenarios((prev) => prev.filter((x) => x.id !== sc.id))
                       }
-                      className="p-1 text-[#7A808D] hover:text-[#C62839]"
+                      className="p-1 text-[#5B616E] hover:text-[#C62839]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -699,7 +699,7 @@ export const TradeLabView: React.FC<Props> = ({
                 </div>
                 <div className="text-right tabular-nums">
                   <div className="font-bold text-[#23262F]">
-                    {c.recentValue} <span className="text-[#7A808D]">vs</span> {c.seasonValue}
+                    {c.recentValue} <span className="text-[#5B616E]">vs</span> {c.seasonValue}
                   </div>
                 </div>
               </div>

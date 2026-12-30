@@ -153,7 +153,7 @@ export const NflScoutingReport: React.FC<Props> = ({ player, data }) => {
                       <tr key={r.label}>
                         <td className="py-1.5 text-[#3F4552]">{r.label}</td>
                         {[r.season, r.recent].map((v, i) => (
-                          <td key={i} className={`py-1.5 text-right ${i ? 'font-bold text-slate-50' : 'text-[#5B616E]'}`}>
+                          <td key={i} className={`py-1.5 text-right ${i ? 'font-bold text-[#16181D]' : 'text-[#5B616E]'}`}>
                             {r.unit === '%' ? `${Math.round(v)}%` : v.toFixed(1)}
                           </td>
                         ))}
@@ -196,7 +196,7 @@ export const NflScoutingReport: React.FC<Props> = ({ player, data }) => {
                       {columns.map(([label, value]) => (
                         <td key={label} className="px-1 py-1.5 text-right">{value(g)}</td>
                       ))}
-                      <td className="py-1.5 pl-2 text-right font-bold text-slate-50">{g.points.toFixed(1)}</td>
+                      <td className="py-1.5 pl-2 text-right font-bold text-[#16181D]">{g.points.toFixed(1)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -230,7 +230,7 @@ const Form: React.FC<{ form: NflPlayerForm['form'] }> = ({ form: f }) => {
   const biggest = Math.max(1, ...f.drivers.map((d) => Math.abs(d.impact)));
   return (
     <>
-      <div className="text-xl font-bold text-slate-50 tabular-nums">
+      <div className="text-xl font-bold text-[#16181D] tabular-nums">
         {f.recentAverage.toFixed(1)} points{' '}
         <span className="text-sm font-semibold text-[#5B616E]">
           a game over the last {f.recentGames}, {f.baseAverage.toFixed(1)} before that

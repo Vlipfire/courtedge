@@ -99,10 +99,10 @@ const Form: React.FC<{ insight: PlayerInsight }> = ({ insight }) => {
         <>
           <div className="flex items-center gap-3">
             <Icon
-              className={`h-7 w-7 shrink-0 ${s.trend === 'hot' ? 'text-[#B3401D]' : s.trend === 'cold' ? 'text-[#2557A7]' : 'text-[#7A808D]'}`}
+              className={`h-7 w-7 shrink-0 ${s.trend === 'hot' ? 'text-[#B3401D]' : s.trend === 'cold' ? 'text-[#2557A7]' : 'text-[#5B616E]'}`}
             />
             <div>
-              <div className="text-xl font-bold text-slate-50 tabular-nums">
+              <div className="text-xl font-bold text-[#16181D] tabular-nums">
                 {s.recentAverage.toFixed(1)} FP{' '}
                 <span className="text-sm font-semibold text-[#5B616E]">
                   last {s.recentGames} games, {s.baseAverage.toFixed(1)} before that

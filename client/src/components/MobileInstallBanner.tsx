@@ -42,7 +42,7 @@ export const MobileInstallBanner: React.FC = () => {
             // ignore
           }
         }}
-        className="rounded-lg p-1.5 text-[#6B7280] hover:bg-[#F6F5F0] hover:text-[#16181D]"
+        className="rounded-lg p-1.5 text-[#5B616E] hover:bg-[#F6F5F0] hover:text-[#16181D]"
         aria-label="Dismiss install banner"
       >
         <X className="h-3.5 w-3.5" />

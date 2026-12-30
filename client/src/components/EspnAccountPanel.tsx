@@ -43,7 +43,7 @@ export const EspnAccountPanel: React.FC<Props> = ({ onSessionChange }) => {
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-start gap-2">
           <ShieldCheck
-            className={`mt-0.5 h-4 w-4 shrink-0 ${signedIn ? 'text-[#1B6B4A]' : 'text-[#7A808D]'}`}
+            className={`mt-0.5 h-4 w-4 shrink-0 ${signedIn ? 'text-[#1B6B4A]' : 'text-[#5B616E]'}`}
           />
           <div>
             <div className="font-semibold text-[#23262F]">

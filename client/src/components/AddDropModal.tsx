@@ -82,7 +82,7 @@ export const AddDropModal: React.FC<Props> = ({ data, me, add, drop, onClose }) 
               <div key={label} className="flex items-baseline gap-3 rounded-lg bg-[#F6F5F0] px-4 py-3">
                 <dt className={`w-12 font-bold ${color}`}>{label}</dt>
                 <dd className="min-w-0 flex-1">
-                  <div className="text-base font-semibold text-slate-50">{p.fullName}</div>
+                  <div className="text-base font-semibold text-[#16181D]">{p.fullName}</div>
                   <div className="text-[#5B616E]">
                     {p.position} · {p.proTeamAbbrev} · {value(p)} {unit}
                     {p.injuryStatus !== 'ACTIVE' && ` · ${p.injuryStatus.replace(/_/g, ' ')}`}
@@ -170,7 +170,7 @@ export const AddDropModal: React.FC<Props> = ({ data, me, add, drop, onClose }) 
             <button
               onClick={() => run(false)}
               disabled={!understood || busy}
-              className="min-h-11 rounded-lg bg-rose-600 px-5 text-sm font-bold text-white disabled:opacity-40"
+              className="min-h-11 rounded-lg bg-[#B91C1C] px-5 text-sm font-bold text-white disabled:opacity-40"
             >
               {busy ? 'Working...' : waiver ? 'Submit claim' : `Add ${add.fullName}, drop ${drop.fullName}`}
             </button>

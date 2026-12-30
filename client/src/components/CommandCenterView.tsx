@@ -147,7 +147,7 @@ export const CommandCenterView: React.FC<Props> = ({
         <div className="ce-card p-4">
           <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-[#5B616E]">
             <span>Weekly Adds Left</span>
-            <ArrowRightLeft className="h-4 w-4 text-cyan-400" />
+            <ArrowRightLeft className="h-4 w-4 text-[#0E7490]" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="tabular-nums text-3xl font-bold text-[#16181D]">
@@ -280,7 +280,7 @@ export const CommandCenterView: React.FC<Props> = ({
                           )}
                         </div>
                       ) : (
-                        <span className="italic text-[#7A808D]">
+                        <span className="italic text-[#5B616E]">
                           Open slot — prime streaming spot!
                         </span>
                       )}
@@ -500,7 +500,7 @@ export const CommandCenterView: React.FC<Props> = ({
           Today&apos;s NBA Scoreboard ({data.scoreboard.length} games)
         </div>
         {data.scoreboard.length === 0 ? (
-          <p className="text-xs text-[#7A808D]">No NBA games scheduled today.</p>
+          <p className="text-xs text-[#5B616E]">No NBA games scheduled today.</p>
         ) : (
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             {data.scoreboard.map((g) => (

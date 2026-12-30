@@ -40,6 +40,7 @@ import type {
   ScheduledRosterMove,
   UserPreferences,
 } from '../../shared/src/types';
+import { CardDeck } from './components/CardDeck';
 import { CommandCenterView } from './components/CommandCenterView';
 import { ConnectModal } from './components/ConnectModal';
 import { AddDropModal } from './components/AddDropModal';
@@ -617,7 +618,7 @@ export default function App() {
       {pull > 0 && (
         <div className="pointer-events-none fixed inset-x-0 top-24 z-50 flex justify-center">
           <RefreshCw
-            className={`h-9 w-9 rounded-full bg-white p-2 shadow-md ring-1 ring-black/[0.06] ${pull === 1 ? 'text-[#C84B24]' : 'text-[#6B7280]'}`}
+            className={`h-9 w-9 rounded-full bg-white p-2 shadow-md ring-1 ring-black/[0.06] ${pull === 1 ? 'text-[#C84B24]' : 'text-[#5B616E]'}`}
             style={{ transform: `rotate(${pull * 270}deg)` }}
           />
         </div>
@@ -680,7 +681,7 @@ export default function App() {
               <Activity className="h-3.5 w-3.5 text-[#1B6B4A]" />
               <span>API: {apiCalls}</span>
               {data && (
-                <span className="uppercase text-[#8A909E]">· {data.source}</span>
+                <span className="uppercase text-[#5B616E]">· {data.source}</span>
               )}
             </div>
 
@@ -746,7 +747,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-[1600px] px-3 py-4 pb-28 md:px-5 md:py-6 md:pb-10">
+      <main className="mx-auto max-w-[1600px] px-3 py-4 pb-32 md:px-5 md:py-6 md:pb-10">
         <MobileInstallBanner />
         {warning && (
           <div className="mb-4 rounded-2xl border border-[#A16207]/20 bg-[#FEF7E6] px-4 py-3 text-xs font-medium text-[#854D0E]">
@@ -793,7 +794,12 @@ export default function App() {
             <p className="text-sm font-medium">Loading live ESPN League #{prefs.leagueId}...</p>
           </div>
         ) : data && audit && matchup && baseMatchup && seasonSim && streaming && playoffReport ? (
-          <>
+          <CardDeck
+            items={NAV_ITEMS}
+            activeKey={activeTab}
+            onSelect={setActiveTab}
+            accent="orange"
+          >
             {activeTab === 'command' && (
               <CommandCenterView
                 data={data}
@@ -956,7 +962,7 @@ export default function App() {
                 report={playoffReport}
               />
             )}
-          </>
+          </CardDeck>
         ) : null}
       </main>
 

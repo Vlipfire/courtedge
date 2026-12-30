@@ -90,7 +90,7 @@ export const MatchupWarRoomView: React.FC<Props> = ({
               </div>
               <h2 className="text-lg font-bold text-[#16181D]">
                 {myTeam.name}{' '}
-                <span className="text-[#7A808D]">vs</span> {matchup.oppTeamName}
+                <span className="text-[#5B616E]">vs</span> {matchup.oppTeamName}
               </h2>
             </div>
           </div>

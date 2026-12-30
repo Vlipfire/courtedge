@@ -101,7 +101,7 @@ export const RosterSwapSandbox: React.FC<Props> = ({
                     className="inline-flex items-center gap-1.5 rounded-md border border-black/[0.09] bg-white px-2.5 py-1 text-xs"
                   >
                     <span className="text-[#C62839] line-through">{dropP?.fullName ?? s.dropPlayerId}</span>
-                    <span className="text-[#7A808D]">→</span>
+                    <span className="text-[#5B616E]">→</span>
                     <span className="font-bold text-[#1B6B4A]">{addP?.fullName ?? s.addPlayerId}</span>
                     {onSendSwapToEspn && (
                       <button
@@ -222,7 +222,7 @@ export const RosterSwapSandbox: React.FC<Props> = ({
                 {isOver ? (
                   <span className="font-bold text-[#B3401D]">Drop to Swap!</span>
                 ) : (
-                  <span className="flex items-center gap-0.5 text-[#7A808D]">
+                  <span className="flex items-center gap-0.5 text-[#5B616E]">
                     <GripVertical className="h-2.5 w-2.5" /> Drop target
                   </span>
                 )}

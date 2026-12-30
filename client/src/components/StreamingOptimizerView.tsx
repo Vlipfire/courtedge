@@ -463,10 +463,10 @@ export const StreamingOptimizerView: React.FC<Props> = ({
                   >
                     <td className="py-2 pr-1">
                       <div className="flex items-center gap-1">
-                        <GripVertical className="h-3.5 w-3.5 text-[#8A909E]" />
+                        <GripVertical className="h-3.5 w-3.5 text-[#5B616E]" />
                         <button
                           onClick={() => onToggleWatchlist(c.player.id)}
-                          className={starred ? 'text-[#9A5B0A]' : 'text-[#8A909E] hover:text-[#3F4552]'}
+                          className={starred ? 'text-[#9A5B0A]' : 'text-[#5B616E] hover:text-[#3F4552]'}
                           title="Toggle Watchlist"
                         >
                           <Star className="h-3.5 w-3.5" fill={starred ? 'currentColor' : 'none'} />
@@ -494,9 +494,9 @@ export const StreamingOptimizerView: React.FC<Props> = ({
                     </td>
                     <td className="py-2 pr-2 text-right font-semibold">
                       <span className="text-[#1B6B4A]">{c.extraStartsAdded}</span>
-                      <span className="text-[#7A808D]"> / </span>
+                      <span className="text-[#5B616E]"> / </span>
                       <span className="text-[#2557A7]">{c.upgradeStartsCount}</span>
-                      <span className="text-[#7A808D]"> / </span>
+                      <span className="text-[#5B616E]"> / </span>
                       <span className="text-[#3F4552]">{c.totalRemainingGames}</span>
                     </td>
                     <td className="py-2 pr-2 text-right font-semibold text-[#23262F]">

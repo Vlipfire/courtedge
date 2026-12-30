@@ -232,7 +232,7 @@ export const NflCommandCenterView: React.FC<Props> = ({
                       </span>
                     </td>
                     <td className="py-2 pr-2 font-semibold text-[#16181D]">
-                      {a.player ? <button onClick={() => onInspectPlayer(a.player!.id)} className="min-h-9 text-left hover:text-[#1B6B4A]">{a.player.fullName}</button> : <span className="italic text-[#7A808D]">Empty</span>}
+                      {a.player ? <button onClick={() => onInspectPlayer(a.player!.id)} className="min-h-9 text-left hover:text-[#1B6B4A]">{a.player.fullName}</button> : <span className="italic text-[#5B616E]">Empty</span>}
                     </td>
                     <td className="py-2 pr-2 text-[#5B616E]">{a.player?.team ?? '—'}</td>
                     <td className="py-2 pr-2 text-[#5B616E]">{a.player?.age ?? '—'}</td>

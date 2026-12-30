@@ -645,7 +645,7 @@ export const WeekPlannerView: React.FC<Props> = ({
                         </div>
                       </div>
                     ) : (
-                      <span className="italic text-[#7A808D]">
+                      <span className="italic text-[#5B616E]">
                         Open {SLOT_MAP[slotId]} slot
                       </span>
                     )}
@@ -710,7 +710,7 @@ export const WeekPlannerView: React.FC<Props> = ({
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-1.5">
-                    <GripVertical className="h-3.5 w-3.5 shrink-0 text-[#7A808D]" />
+                    <GripVertical className="h-3.5 w-3.5 shrink-0 text-[#5B616E]" />
                     <div className="min-w-0">
                       <button
                         onClick={() => onInspectPlayer(p.id)}
@@ -783,11 +783,11 @@ export const WeekPlannerView: React.FC<Props> = ({
                     >
                       {p.fullName}
                     </button>
-                    <div className="text-[10px] text-[#7A808D]">
+                    <div className="text-[10px] text-[#5B616E]">
                       {p.position} · {p.proTeamAbbrev} · No game
                     </div>
                   </div>
-                  <span className="tabular-nums text-[11px] text-[#7A808D]">
+                  <span className="tabular-nums text-[11px] text-[#5B616E]">
                     {p.blendedFPG.toFixed(1)}
                   </span>
                 </div>
@@ -848,7 +848,7 @@ export const WeekPlannerView: React.FC<Props> = ({
                 className="flex cursor-grab items-center justify-between rounded-lg border border-black/[0.06] bg-[#F6F5F0] px-2.5 py-2 text-xs hover:border-black/[0.08] active:cursor-grabbing"
               >
                 <div className="flex min-w-0 items-center gap-1.5">
-                  <GripVertical className="h-3.5 w-3.5 shrink-0 text-[#8A909E]" />
+                  <GripVertical className="h-3.5 w-3.5 shrink-0 text-[#5B616E]" />
                   <div className="min-w-0">
                     <button
                       onClick={() => onInspectPlayer(fa.id)}
@@ -922,13 +922,13 @@ export const WeekPlannerView: React.FC<Props> = ({
                     <span className="text-[#C62839] line-through">
                       {dropP?.fullName ?? m.dropPlayerId}
                     </span>
-                    <span className="text-[#7A808D]">→</span>
+                    <span className="text-[#5B616E]">→</span>
                     <span className="font-bold text-[#1B6B4A]">
                       {addP?.fullName ?? m.addPlayerId}
                     </span>
                     <button
                       onClick={() => onRemoveScheduledMove(m.id)}
-                      className="text-[#7A808D] hover:text-[#16181D]"
+                      className="text-[#5B616E] hover:text-[#16181D]"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
