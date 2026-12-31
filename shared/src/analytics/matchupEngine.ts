@@ -1,16 +1,21 @@
 import { rosterFor } from '../pendingMoves';
 import {
+  BENCH_SLOT_ID,
+  IR_SLOT_ID,
   OFF_NIGHT_MAX_GAMES,
   PERCENTAGE_STAT_COMPONENTS,
   SLOT_MAP,
 } from '../constants';
+import { computeLiveRemainingShare } from '../live/liveMatchup';
 import type {
   CategoryProjection,
   DailyLineupOptimization,
   DailyProjectionPoint,
+  LivePlayerSnapshot,
   MarginHistogramBucket,
   MatchupSimulationInput,
   MatchupSimulationResult,
+  NBALiveGame,
   NormalizedLeagueData,
   NormalizedPlayer,
   ScheduledRosterMove,
@@ -73,6 +78,22 @@ function sampleNormal(rng: () => number, mean: number, stdDev: number): number {
   const u2 = rng();
   const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
   return mean + z * stdDev;
+}
+
+/**
+ * Right-skewed Log-Normal sampler preserving exact mean & standard deviation:
+ * models realistic fantasy scoring distributions (strictly positive with natural boom-game upside tail).
+ */
+export function sampleRightSkewed(rng: () => number, mean: number, stdDev: number): number {
+  if (mean <= 0) return 0;
+  if (stdDev <= 1e-6) return mean;
+  const u1 = Math.max(1e-7, rng());
+  const u2 = rng();
+  const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  const cv2 = (stdDev / mean) ** 2;
+  const sigma = Math.sqrt(Math.log(1 + cv2));
+  const mu = Math.log(mean) - 0.5 * sigma * sigma;
+  return Math.exp(mu + sigma * z);
 }
 
 function percentile(sorted: number[], p: number): number {
@@ -218,12 +239,22 @@ export function simulateMatchup(
 
   // Determine remaining scoring periods (>= today)
   const nowMs = input.nowMs ?? Date.now();
+  const liveCtx =
+    input.liveContext && input.liveContext.scoringPeriodId === spNow
+      ? input.liveContext
+      : null;
+  const effectiveScoreboard: NBALiveGame[] =
+    liveCtx && liveCtx.games.length > 0 ? liveCtx.games : data.scoreboard;
   const remainingSps = weekSps.filter((sp) => sp >= spNow);
   const myCurrentScore = data.settings.isPointsLeague
-    ? mySide.totalPointsLive || mySide.totalPoints
+    ? liveCtx
+      ? liveCtx.myWeekTotal
+      : mySide.totalPointsLive || mySide.totalPoints
     : mySide.wins;
   const oppCurrentScore = data.settings.isPointsLeague
-    ? oppSide.totalPointsLive || oppSide.totalPoints
+    ? liveCtx
+      ? liveCtx.oppWeekTotal
+      : oppSide.totalPointsLive || oppSide.totalPoints
     : oppSide.wins;
 
   // Day-by-day optimal lineup simulation for both teams
@@ -256,19 +287,114 @@ export function simulateMatchup(
   let myWasted = 0;
   let oppWasted = 0;
 
-  // Store per-game starts for Monte Carlo
-  const myScheduledGames: Array<{ player: NormalizedPlayer; prob: number; matchupMult: number }> = [];
-  const oppScheduledGames: Array<{ player: NormalizedPlayer; prob: number; matchupMult: number }> = [];
+  // Store per-game starts for Monte Carlo (shareLeft = 1 for unplayed, 0..1 for live in-progress)
+  const myScheduledGames: Array<{
+    player: NormalizedPlayer;
+    prob: number;
+    matchupMult: number;
+    shareLeft: number;
+  }> = [];
+  const oppScheduledGames: Array<{
+    player: NormalizedPlayer;
+    prob: number;
+    matchupMult: number;
+    shareLeft: number;
+  }> = [];
 
   const myRemStats: StatLine = {};
   const oppRemStats: StatLine = {};
 
+  // Helper to find today's live game & locked status for a player
+  const myLiveById = new Map<number, LivePlayerSnapshot>(
+    (liveCtx?.myPlayers ?? []).map((p) => [p.id, p])
+  );
+  const oppLiveById = new Map<number, LivePlayerSnapshot>(
+    (liveCtx?.oppPlayers ?? []).map((p) => [p.id, p])
+  );
+
+  const findTodaysLiveGame = (p: NormalizedPlayer, sp: number): NBALiveGame | null => {
+    const games = data.proSchedule[p.proTeamId]?.[sp];
+    if (!Array.isArray(games) || games.length === 0) return null;
+    for (const g of games) {
+      const sb = effectiveScoreboard.find((ev) => ev.id === String(g.id));
+      if (sb) return sb;
+    }
+    return null;
+  };
+
+  /**
+   * For today (sp === spNow), respect already-locked starter slots (games that are 'in' or 'post')
+   * so we never double-use locked slots or magically promote a locked bench player, AND feed
+   * remaining in-progress game minutes directly into Monte Carlo with clock-scaled variance!
+   */
+  const collectInProgressStarters = (
+    roster: NormalizedPlayer[],
+    liveMap: Map<number, LivePlayerSnapshot>,
+    sp: number
+  ): {
+    inProgress: Array<{ player: NormalizedPlayer; shareLeft: number }>;
+    lockedSlotIndices: Set<number>;
+    lockedPlayerIds: Set<number>;
+  } => {
+    const inProgress: Array<{ player: NormalizedPlayer; shareLeft: number }> = [];
+    const lockedSlotIndices = new Set<number>();
+    const lockedPlayerIds = new Set<number>();
+    if (sp !== spNow) return { inProgress, lockedSlotIndices, lockedPlayerIds };
+
+    const activeSlotPool = [...data.settings.activeSlots];
+    for (const p of roster) {
+      const liveSnap = liveMap.get(p.id);
+      const isStarter = liveSnap
+        ? liveSnap.isStarter
+        : p.lineupSlotId !== BENCH_SLOT_ID && p.lineupSlotId !== IR_SLOT_ID && p.lineupSlotId >= 0;
+      const sbGame = findTodaysLiveGame(p, sp);
+      const gameState = liveSnap?.gameState ?? sbGame?.statusState ?? null;
+      if (gameState !== 'in' && gameState !== 'post') continue;
+
+      lockedPlayerIds.add(p.id);
+      if (!isStarter) continue;
+
+      // Consume one matching active slot for this locked starter
+      const slotIdx = activeSlotPool.findIndex(
+        (sid, idx) => !lockedSlotIndices.has(idx) && sid === p.lineupSlotId
+      );
+      if (slotIdx >= 0) {
+        lockedSlotIndices.add(slotIdx);
+      } else {
+        const fallbackIdx = activeSlotPool.findIndex(
+          (sid, idx) => !lockedSlotIndices.has(idx) && p.eligibleSlots.includes(sid)
+        );
+        if (fallbackIdx >= 0) lockedSlotIndices.add(fallbackIdx);
+      }
+
+      if (gameState === 'in') {
+        const gameForShare = liveSnap
+          ? {
+              statusState: 'in' as const,
+              minutesLeft: liveSnap.minutesLeft,
+              scoreDiff: liveSnap.scoreDiff,
+            }
+          : sbGame;
+        const shareLeft = computeLiveRemainingShare(
+          gameForShare,
+          liveSnap
+            ? { hasAnyStats: liveSnap.hasAnyStats, minutesPlayed: liveSnap.minutesPlayed }
+            : undefined
+        );
+        if (shareLeft > 0) {
+          inProgress.push({ player: p, shareLeft });
+        }
+      }
+    }
+    return { inProgress, lockedSlotIndices, lockedPlayerIds };
+  };
+
   for (const sp of remainingSps) {
-    // Only project UNPLAYED future games so started/live/final games today are never double-counted
+    // Only project UNPLAYED future games in the lineup optimizer; in-progress games are added separately with shareLeft!
     const scheduleFilter = {
       onlyUnplayed: true,
       nowMs,
-      scoreboard: data.scoreboard,
+      scoreboard: effectiveScoreboard,
     };
     const myRosterForSp = getRosterForScoringPeriod(
       myRosterOn(sp),
@@ -276,6 +402,29 @@ export function simulateMatchup(
       sp,
       input.scheduledMoves
     );
+    const oppRosterForSp = oppRosterOn(sp);
+
+    const myLocked = collectInProgressStarters(myRosterForSp, myLiveById, sp);
+    const oppLocked = collectInProgressStarters(oppRosterForSp, oppLiveById, sp);
+
+    const remainingMySettings =
+      sp === spNow && myLocked.lockedSlotIndices.size > 0
+        ? {
+            ...data.settings,
+            activeSlots: data.settings.activeSlots.filter(
+              (_, idx) => !myLocked.lockedSlotIndices.has(idx)
+            ),
+          }
+        : data.settings;
+    const remainingOppSettings =
+      sp === spNow && oppLocked.lockedSlotIndices.size > 0
+        ? {
+            ...data.settings,
+            activeSlots: data.settings.activeSlots.filter(
+              (_, idx) => !oppLocked.lockedSlotIndices.has(idx)
+            ),
+          }
+        : data.settings;
 
     let myOpt: DailyLineupOptimization;
     const customSlots = input.dailyLineupOverrides?.[sp];
@@ -295,7 +444,7 @@ export function simulateMatchup(
               sp,
               data.proSchedule,
               nowMs,
-              data.scoreboard
+              effectiveScoreboard
             ) &&
             getEffectivePlayProb(p, input.injuryOverrides) > 0;
           if (valid && p) {
@@ -321,7 +470,7 @@ export function simulateMatchup(
       const benchedWithGame = myRosterForSp.filter(
         (p) =>
           !assignedIds.has(p.id) &&
-          playerHasUnplayedGameOnDay(p, sp, data.proSchedule, nowMs, data.scoreboard) &&
+          playerHasUnplayedGameOnDay(p, sp, data.proSchedule, nowMs, effectiveScoreboard) &&
           getEffectivePlayProb(p, input.injuryOverrides) > 0
       );
       const benchedNoGame = myRosterForSp.filter(
@@ -341,9 +490,9 @@ export function simulateMatchup(
       };
     } else {
       myOpt = optimizeDailyLineup(
-        myRosterForSp,
+        myRosterForSp.filter((p) => !myLocked.lockedPlayerIds.has(p.id)),
         sp,
-        data.settings,
+        remainingMySettings,
         data.proSchedule,
         input.injuryOverrides,
         scheduleFilter
@@ -351,42 +500,74 @@ export function simulateMatchup(
     }
 
     const oppOpt = optimizeDailyLineup(
-      oppRosterOn(sp),
+      oppRosterForSp.filter((p) => !oppLocked.lockedPlayerIds.has(p.id)),
       sp,
-      data.settings,
+      remainingOppSettings,
       data.proSchedule,
       input.injuryOverrides,
       scheduleFilter
     );
 
-    const myDayPts = myOpt.assignments.reduce((sum, a) => {
+    let myDayPts = myOpt.assignments.reduce((sum, a) => {
       if (!a.player) return sum;
       const prob = getEffectivePlayProb(a.player, input.injuryOverrides);
       const matchupMult = useMatchupFactors
         ? getGameMatchupFactor(a.player.proTeamId, sp, data.proSchedule).multiplier
         : 1.0;
-      myScheduledGames.push({ player: a.player, prob, matchupMult });
+      myScheduledGames.push({ player: a.player, prob, matchupMult, shareLeft: 1 });
       for (const [k, v] of Object.entries(a.player.splits.blended)) {
         myRemStats[k] = (myRemStats[k] ?? 0) + v * prob * matchupMult;
       }
       return sum + a.player.blendedFPG * prob * matchupMult;
     }, 0);
 
-    const oppDayPts = oppOpt.assignments.reduce((sum, a) => {
+    for (const liveItem of myLocked.inProgress) {
+      const matchupMult = useMatchupFactors
+        ? getGameMatchupFactor(liveItem.player.proTeamId, sp, data.proSchedule).multiplier
+        : 1.0;
+      myScheduledGames.push({
+        player: liveItem.player,
+        prob: 1.0,
+        matchupMult,
+        shareLeft: liveItem.shareLeft,
+      });
+      for (const [k, v] of Object.entries(liveItem.player.splits.blended)) {
+        myRemStats[k] = (myRemStats[k] ?? 0) + v * matchupMult * liveItem.shareLeft;
+      }
+      myDayPts += liveItem.player.blendedFPG * matchupMult * liveItem.shareLeft;
+    }
+
+    let oppDayPts = oppOpt.assignments.reduce((sum, a) => {
       if (!a.player) return sum;
       const prob = getEffectivePlayProb(a.player, input.injuryOverrides);
       const matchupMult = useMatchupFactors
         ? getGameMatchupFactor(a.player.proTeamId, sp, data.proSchedule).multiplier
         : 1.0;
-      oppScheduledGames.push({ player: a.player, prob, matchupMult });
+      oppScheduledGames.push({ player: a.player, prob, matchupMult, shareLeft: 1 });
       for (const [k, v] of Object.entries(a.player.splits.blended)) {
         oppRemStats[k] = (oppRemStats[k] ?? 0) + v * prob * matchupMult;
       }
       return sum + a.player.blendedFPG * prob * matchupMult;
     }, 0);
 
-    myRemStarts += myOpt.activeStartsCount;
-    oppRemStarts += oppOpt.activeStartsCount;
+    for (const liveItem of oppLocked.inProgress) {
+      const matchupMult = useMatchupFactors
+        ? getGameMatchupFactor(liveItem.player.proTeamId, sp, data.proSchedule).multiplier
+        : 1.0;
+      oppScheduledGames.push({
+        player: liveItem.player,
+        prob: 1.0,
+        matchupMult,
+        shareLeft: liveItem.shareLeft,
+      });
+      for (const [k, v] of Object.entries(liveItem.player.splits.blended)) {
+        oppRemStats[k] = (oppRemStats[k] ?? 0) + v * matchupMult * liveItem.shareLeft;
+      }
+      oppDayPts += liveItem.player.blendedFPG * matchupMult * liveItem.shareLeft;
+    }
+
+    myRemStarts += myOpt.activeStartsCount + myLocked.inProgress.length;
+    oppRemStarts += oppOpt.activeStartsCount + oppLocked.inProgress.length;
     myWasted += myOpt.benchedWithGame.length;
     oppWasted += oppOpt.benchedWithGame.length;
 
@@ -428,7 +609,7 @@ export function simulateMatchup(
       .slice(0, 5);
     const streamTemplate = topFAs[Math.min(2, topFAs.length - 1)] ?? data.freeAgents[0];
     for (let s = 0; s < oppExtraStreams; s++) {
-      oppScheduledGames.push({ player: streamTemplate, prob: 1.0, matchupMult: 1.0 });
+      oppScheduledGames.push({ player: streamTemplate, prob: 1.0, matchupMult: 1.0, shareLeft: 1 });
       oppRemStarts += 1;
       if (data.settings.isPointsLeague) {
         oppCumProj += streamTemplate.blendedFPG;
@@ -457,16 +638,20 @@ export function simulateMatchup(
       let myTotal = myCurrentScore;
       for (const g of myScheduledGames) {
         if (g.prob < 1 && rng() > g.prob) continue;
-        const mean = g.player.blendedFPG * g.matchupMult;
-        const std = Math.max(5, mean * (g.player.volatilityPct || 0.32)) * volMult;
-        myTotal += Math.max(0, sampleNormal(rng, mean, std));
+        const fullMean = g.player.blendedFPG * g.matchupMult;
+        const mean = fullMean * g.shareLeft;
+        const fullStd = Math.max(5, fullMean * (g.player.volatilityPct || 0.32)) * volMult;
+        const std = fullStd * Math.sqrt(g.shareLeft);
+        myTotal += sampleRightSkewed(rng, mean, std);
       }
       let oppTotal = oppCurrentScore;
       for (const g of oppScheduledGames) {
         if (g.prob < 1 && rng() > g.prob) continue;
-        const mean = g.player.blendedFPG * g.matchupMult;
-        const std = Math.max(5, mean * (g.player.volatilityPct || 0.32)) * volMult;
-        oppTotal += Math.max(0, sampleNormal(rng, mean, std));
+        const fullMean = g.player.blendedFPG * g.matchupMult;
+        const mean = fullMean * g.shareLeft;
+        const fullStd = Math.max(5, fullMean * (g.player.volatilityPct || 0.32)) * volMult;
+        const std = fullStd * Math.sqrt(g.shareLeft);
+        oppTotal += sampleRightSkewed(rng, mean, std);
       }
       const margin = myTotal - oppTotal;
       myTrialScores.push(myTotal);
@@ -540,16 +725,18 @@ export function simulateMatchup(
       if (g.prob < 1 && rng() > g.prob) continue;
       for (const [k, avg] of Object.entries(g.player.splits.blended)) {
         if (PERCENTAGE_STAT_COMPONENTS[k]) continue;
-        const std = Math.max(0.4, Math.abs(avg) * 0.42);
-        mySim[k] = (mySim[k] ?? 0) + Math.max(0, sampleNormal(rng, avg, std));
+        const mean = avg * g.shareLeft;
+        const std = Math.max(0.4, Math.abs(avg) * 0.42) * Math.sqrt(g.shareLeft);
+        mySim[k] = (mySim[k] ?? 0) + Math.max(0, sampleNormal(rng, mean, std));
       }
     }
     for (const g of oppScheduledGames) {
       if (g.prob < 1 && rng() > g.prob) continue;
       for (const [k, avg] of Object.entries(g.player.splits.blended)) {
         if (PERCENTAGE_STAT_COMPONENTS[k]) continue;
-        const std = Math.max(0.4, Math.abs(avg) * 0.42);
-        oppSim[k] = (oppSim[k] ?? 0) + Math.max(0, sampleNormal(rng, avg, std));
+        const mean = avg * g.shareLeft;
+        const std = Math.max(0.4, Math.abs(avg) * 0.42) * Math.sqrt(g.shareLeft);
+        oppSim[k] = (oppSim[k] ?? 0) + Math.max(0, sampleNormal(rng, mean, std));
       }
     }
 

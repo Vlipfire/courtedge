@@ -1,7 +1,12 @@
 import { BENCH_SLOT_ID, IR_SLOT_ID, STATS_MAP } from '../constants';
 import { normalizeScoreboard } from '../normalizer';
 import { getHttpTransport } from '../transport/httpTransport';
-import type { NBALiveGame, NormalizedLeagueData, NormalizedPlayer } from '../types';
+import type {
+  LiveMatchupContext,
+  NBALiveGame,
+  NormalizedLeagueData,
+  NormalizedPlayer,
+} from '../types';
 
 export interface LiveGame extends NBALiveGame {
   /** Regulation (or overtime) minutes left: 48 before tip-off, 0 when final. */
@@ -52,20 +57,45 @@ export interface LiveMatchup {
 
 const REGULATION_MINUTES = 48;
 
+/**
+ * Computes the effective share (0..1) of a full game's production still remaining,
+ * accounting for game clock, late-scratch/DNP detection, and Q4 blowout garbage time.
+ */
+export function computeLiveRemainingShare(
+  game: Pick<NBALiveGame, 'statusState' | 'minutesLeft' | 'scoreDiff'> | null | undefined,
+  opts?: { hasAnyStats?: boolean; minutesPlayed?: number }
+): number {
+  if (!game || game.statusState === 'post') return 0;
+  if (game.statusState === 'pre') return 1;
+  const minsLeft = Math.max(0, game.minutesLeft ?? REGULATION_MINUTES / 2);
+  let share = Math.min(1, minsLeft / REGULATION_MINUTES);
+
+  // Late scratch / DNP-CD detection: if past halftime with zero stats and zero minutes played, don't project phantom points
+  if (
+    opts &&
+    minsLeft <= 24 &&
+    opts.hasAnyStats === false &&
+    (opts.minutesPlayed ?? 0) <= 0
+  ) {
+    return 0;
+  }
+
+  // Q4 blowout garbage-time discount: starters typically sit in 20+ pt Q4 blowouts
+  const diff = game.scoreDiff ?? 0;
+  if (minsLeft <= 12 && diff >= 20) {
+    share *= 0.4;
+  } else if (minsLeft <= 8 && diff >= 15) {
+    share *= 0.55;
+  }
+
+  return Number(Math.max(0, Math.min(1, share)).toFixed(4));
+}
+
 export function parseLiveGames(rawScoreboard: any): LiveGame[] {
-  const events: any[] = rawScoreboard?.events ?? [];
-  return normalizeScoreboard(rawScoreboard).map((g, i) => {
-    const status = events[i]?.status ?? {};
-    const clock = Number(status.clock ?? 0) / 60;
-    const fullQuartersLeft = Math.max(0, 4 - Number(status.period ?? 0));
-    const minutesLeft =
-      g.statusState === 'pre'
-        ? REGULATION_MINUTES
-        : g.statusState === 'post'
-          ? 0
-          : fullQuartersLeft * 12 + clock;
-    return { ...g, minutesLeft };
-  });
+  return normalizeScoreboard(rawScoreboard, REGULATION_MINUTES, 12).map((g) => ({
+    ...g,
+    minutesLeft: g.minutesLeft ?? (g.statusState === 'pre' ? REGULATION_MINUTES : 0),
+  }));
 }
 
 export function parseLiveMatchup(
@@ -99,8 +129,11 @@ export function parseLiveMatchup(
       const gameId = league.proSchedule[proTeamId]?.[sp]?.[0]?.id;
       const game = games.find((g) => g.id === String(gameId)) ?? null;
       const points = Number(today?.appliedTotal ?? 0);
+      const statsObj: Record<string, number> = today?.stats ?? {};
+      const minutesPlayed = Number(statsObj['40'] ?? 0);
+      const hasAnyStats = Object.keys(statsObj).length > 0 || points !== 0;
       const usual = playersById.get(id);
-      const share = game ? Math.min(1, game.minutesLeft / REGULATION_MINUTES) : 0;
+      const share = computeLiveRemainingShare(game, { hasAnyStats, minutesPlayed });
       return {
         id,
         name: String(p.fullName ?? id),
@@ -109,7 +142,7 @@ export function parseLiveMatchup(
         proTeamId,
         injuryStatus: String(p.injuryStatus ?? 'ACTIVE'),
         points,
-        stats: today?.stats ?? {},
+        stats: statsObj,
         game,
         projected: points + share * (usual ? usual.blendedFPG * usual.playProbability : 0),
       };
@@ -155,6 +188,30 @@ export function parseLiveMatchup(
     opponent: rawOpp?.teamId != null ? side(rawOpp) : null,
     categories,
     games,
+  };
+}
+
+/** Converts a live poll snapshot into the compact LiveMatchupContext consumed by simulateMatchup(). */
+export function toLiveMatchupContext(live: LiveMatchup): LiveMatchupContext {
+  const mapPlayers = (players: LivePlayer[]) =>
+    players.map((p) => ({
+      id: p.id,
+      isStarter: p.isStarter,
+      points: p.points,
+      minutesPlayed: Number(p.stats['40'] ?? 0),
+      hasAnyStats: Object.keys(p.stats).length > 0 || p.points !== 0,
+      gameState: p.game?.statusState ?? null,
+      minutesLeft: p.game?.minutesLeft ?? 0,
+      scoreDiff: p.game?.scoreDiff ?? 0,
+    }));
+
+  return {
+    scoringPeriodId: live.scoringPeriodId,
+    myWeekTotal: live.me.weekTotal,
+    oppWeekTotal: live.opponent?.weekTotal ?? 0,
+    myPlayers: mapPlayers(live.me.players),
+    oppPlayers: mapPlayers(live.opponent?.players ?? []),
+    games: live.games,
   };
 }
 

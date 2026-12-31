@@ -147,6 +147,12 @@ export interface NBALiveGame {
   homeScore: string;
   awayAbbrev: string;
   awayScore: string;
+  /** Remaining regulation/OT minutes (NBA: 48 pre / 0 post; NFL: 60 pre / 0 post). */
+  minutesLeft?: number;
+  /** Current quarter/period (1..4+ when in progress). */
+  period?: number;
+  /** Absolute score margin between home and away teams. */
+  scoreDiff?: number;
 }
 
 export interface LeagueTransaction {
@@ -241,6 +247,26 @@ export interface ScheduledRosterMove {
   dropPlayerId: number;
 }
 
+export interface LivePlayerSnapshot {
+  id: number;
+  isStarter: boolean;
+  points: number;
+  minutesPlayed: number;
+  hasAnyStats: boolean;
+  gameState: 'pre' | 'in' | 'post' | null;
+  minutesLeft: number;
+  scoreDiff: number;
+}
+
+export interface LiveMatchupContext {
+  scoringPeriodId: number;
+  myWeekTotal: number;
+  oppWeekTotal: number;
+  myPlayers: LivePlayerSnapshot[];
+  oppPlayers: LivePlayerSnapshot[];
+  games: NBALiveGame[];
+}
+
 export interface MatchupSimulationInput {
   teamId: number;
   puntStats?: string[];
@@ -256,6 +282,8 @@ export interface MatchupSimulationInput {
   seed?: number;
   nowMs?: number;
   volatilityMultiplier?: number;
+  /** Fresh live box-score & clock context from the Live tab (or live poll) to feed directly into Monte Carlo. */
+  liveContext?: LiveMatchupContext | null;
 }
 
 export interface CategoryProjection {

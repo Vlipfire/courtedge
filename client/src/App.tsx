@@ -36,6 +36,7 @@ import {
 import { normalizeEspnBundle } from '../../shared/src/normalizer';
 import type {
   InjuryOverride,
+  LiveMatchupContext,
   NormalizedLeagueData,
   NormalizedPlayer,
   RawEspnBundle,
@@ -174,6 +175,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabKey>('command');
   const [rawData, setRawData] = useState<NormalizedLeagueData | null>(null);
   const [rawBundle, setRawBundle] = useState<RawEspnBundle | null>(null);
+  const [liveContext, setLiveContext] = useState<LiveMatchupContext | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>('');
   const [warning, setWarning] = useState<string>('');
@@ -467,10 +469,21 @@ export default function App() {
             trials: mcTrials,
             volatilityMultiplier: mcVolatility,
             useMatchupFactors,
+            liveContext,
             seed: 202700 + data.currentMatchupPeriod * 100 + activeTeamId + mcSeedOffset,
           })
         : null,
-    [data, activeTeamId, prefs.puntStats, injuryOverrides, mcTrials, mcVolatility, useMatchupFactors, mcSeedOffset]
+    [
+      data,
+      activeTeamId,
+      prefs.puntStats,
+      injuryOverrides,
+      mcTrials,
+      mcVolatility,
+      useMatchupFactors,
+      liveContext,
+      mcSeedOffset,
+    ]
   );
 
   const matchup = useMemo(
@@ -488,6 +501,7 @@ export default function App() {
             useMatchupFactors,
             trials: mcTrials,
             volatilityMultiplier: mcVolatility,
+            liveContext,
             seed: 202700 + data.currentMatchupPeriod * 100 + activeTeamId + mcSeedOffset,
           })
         : null,
@@ -504,6 +518,7 @@ export default function App() {
       useMatchupFactors,
       mcTrials,
       mcVolatility,
+      liveContext,
       mcSeedOffset,
     ]
   );
@@ -717,6 +732,7 @@ export default function App() {
                   setScheduledMoves([]);
                   setDailyLineupOverrides({});
                   setExtraWhatIfAddIds([]);
+                  setLiveContext(null);
                 }}
                 className="min-h-11 min-w-0 flex-1 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-2xs md:min-h-0 md:flex-none focus:outline-none"
                 style={{
@@ -915,6 +931,7 @@ export default function App() {
                 teamId={activeTeamId}
                 matchup={baseMatchup}
                 onInspectPlayer={(pid) => setInspectedPlayerId(pid)}
+                onLiveContext={setLiveContext}
               />
             )}
             {activeTab === 'news' && (
@@ -965,6 +982,7 @@ export default function App() {
                   setScheduledMoves([]);
                   setDailyLineupOverrides({});
                   setExtraWhatIfAddIds([]);
+                  setLiveContext(null);
                 }}
                 onInspectPlayer={(pid) => setInspectedPlayerId(pid)}
               />

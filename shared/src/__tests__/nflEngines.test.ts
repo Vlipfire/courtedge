@@ -312,4 +312,38 @@ describe('Sleeper Dynasty League 1334763363342774272 (Durin\'s Folk)', () => {
     const rowAfter = auditAfter.powerMatrix.find((r) => r.rosterId === team.rosterId)!;
     expect(rowAfter.winNowScore).toBeCloseTo(rowBefore.winNowScore, 1);
   });
+
+  it('anchors NFL Monte Carlo to live/completed scores and excludes finished games', () => {
+    const data = loadDurinsFolk();
+    const matchup = data.matchups.find((m) => m.sides.length === 2);
+    expect(matchup).toBeTruthy();
+    const mySide = matchup!.sides[0];
+    const oppSide = matchup!.sides[1];
+    // Simulate Monday Night Football with all games already final and my team leading 155 - 102
+    mySide.points = 155;
+    oppSide.points = 102;
+    data.scoreboard = data.teams
+      .flatMap((t) => t.players.map((p) => p.team))
+      .filter((t, i, arr) => t && t !== 'FA' && arr.indexOf(t) === i)
+      .map((abbrev, idx) => ({
+        id: `nfl-final-${idx}`,
+        date: new Date().toISOString(),
+        shortName: `${abbrev} @ OPP`,
+        statusState: 'post' as const,
+        statusDetail: 'Final',
+        homeAbbrev: abbrev,
+        homeScore: '24',
+        awayAbbrev: 'OPP',
+        awayScore: '17',
+        minutesLeft: 0,
+        scoreDiff: 7,
+      }));
+
+    const sim = simulateNflMatchup(mySide.rosterId, data, { trials: 300, seed: 99 });
+    expect(sim.myCurrentPts).toBe(155);
+    expect(sim.oppCurrentPts).toBe(102);
+    expect(sim.myProjectedPts).toBe(155);
+    expect(sim.oppProjectedPts).toBe(102);
+    expect(sim.winProb).toBe(1);
+  });
 });

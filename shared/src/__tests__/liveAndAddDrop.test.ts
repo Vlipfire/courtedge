@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { sampleRightSkewed, simulateMatchup } from '../analytics/matchupEngine';
 import { applyValuations } from '../analytics/valuationEngine';
 import { getEmbeddedSnapshotBundle } from '../espnBrowserClient';
-import { parseLiveGames, parseLiveMatchup, parseOnCourt } from '../live/liveMatchup';
+import {
+  computeLiveRemainingShare,
+  parseLiveGames,
+  parseLiveMatchup,
+  parseOnCourt,
+} from '../live/liveMatchup';
 import { convertToNineCatDemo, normalizeEspnBundle } from '../normalizer';
 import { fetchTransport, setHttpTransport, type HttpRequest } from '../transport/httpTransport';
 import { applyAddDrop, checkAddDrop } from '../write/addDrop';
@@ -133,5 +139,93 @@ describe('add/drop', () => {
     expect((await go()).outcome).toBe('rejected');
     setup({ post: () => ({ status: 200, body: '{}' }) });
     expect((await go()).outcome).toBe('unknown');
+  });
+});
+
+describe('live projections into Monte Carlo probability', () => {
+  it('zeros out DNP/late scratches past halftime and discounts Q4 blowouts', () => {
+    // Halftime with 0 stats and 0 minutes -> 0 remaining share
+    expect(
+      computeLiveRemainingShare(
+        { statusState: 'in', minutesLeft: 20, scoreDiff: 4 },
+        { hasAnyStats: false, minutesPlayed: 0 }
+      )
+    ).toBe(0);
+    // Active player in close Q4 (10 min left, 4 pt margin) -> 10/48
+    const closeShare = computeLiveRemainingShare(
+      { statusState: 'in', minutesLeft: 10, scoreDiff: 4 },
+      { hasAnyStats: true, minutesPlayed: 28 }
+    );
+    expect(closeShare).toBeCloseTo(10 / 48, 3);
+    // Q4 24-pt blowout -> discounted 0.4x
+    const blowoutShare = computeLiveRemainingShare(
+      { statusState: 'in', minutesLeft: 10, scoreDiff: 24 },
+      { hasAnyStats: true, minutesPlayed: 28 }
+    );
+    expect(blowoutShare).toBeCloseTo((10 / 48) * 0.4, 3);
+  });
+
+  it('feeds live in-progress games and scores directly into simulateMatchup without dropping tip-off minutes', () => {
+    const team = data.teams[0];
+    const starter = team.roster.find((p) => p.lineupSlotId < 12 && p.blendedFPG > 20) ?? team.roster[0];
+    const sp = data.currentScoringPeriodId;
+    const liveSim = simulateMatchup(data, {
+      teamId: team.id,
+      trials: 400,
+      seed: 42,
+      liveContext: {
+        scoringPeriodId: sp,
+        myWeekTotal: 320,
+        oppWeekTotal: 250,
+        games: [
+          {
+            id: 'live-g1',
+            date: new Date().toISOString(),
+            shortName: 'A @ B',
+            statusState: 'in',
+            statusDetail: 'Q2 6:00',
+            homeAbbrev: 'A',
+            homeScore: '52',
+            awayAbbrev: 'B',
+            awayScore: '48',
+            minutesLeft: 30,
+            scoreDiff: 4,
+          },
+        ],
+        myPlayers: [
+          {
+            id: starter.id,
+            isStarter: true,
+            points: 18,
+            minutesPlayed: 14,
+            hasAnyStats: true,
+            gameState: 'in',
+            minutesLeft: 30,
+            scoreDiff: 4,
+          },
+        ],
+        oppPlayers: [],
+      },
+    });
+    expect(liveSim.myCurrentScore).toBe(320);
+    expect(liveSim.oppCurrentScore).toBe(250);
+    // Remaining 30/48 of starter's game must be included in today's remaining projection
+    expect(liveSim.myTodayRemainingProj).toBeGreaterThanOrEqual(
+      Number((starter.blendedFPG * (30 / 48) * 0.85).toFixed(1))
+    );
+  });
+
+  it('produces strictly positive right-skewed Log-Normal samples matching target mean', () => {
+    let s = 12345;
+    const rng = () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+    const samples: number[] = [];
+    for (let i = 0; i < 4000; i++) samples.push(sampleRightSkewed(rng, 40, 14));
+    const avg = samples.reduce((a, b) => a + b, 0) / samples.length;
+    expect(Math.min(...samples)).toBeGreaterThan(0);
+    expect(avg).toBeGreaterThan(38);
+    expect(avg).toBeLessThan(42);
   });
 });

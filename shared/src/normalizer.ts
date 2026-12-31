@@ -269,22 +269,42 @@ function normalizeMatchupSide(side: any): MatchupTeamSide | undefined {
   };
 }
 
-export function normalizeScoreboard(raw: any): NBALiveGame[] {
+export function normalizeScoreboard(
+  raw: any,
+  regulationMinutes = 48,
+  quarterMinutes = 12
+): NBALiveGame[] {
   return (raw?.events ?? []).map((ev: any) => {
     const comp = ev.competitions?.[0];
     const home = comp?.competitors?.find((c: any) => c.homeAway === 'home');
     const away = comp?.competitors?.find((c: any) => c.homeAway === 'away');
     const state = ev.status?.type?.state;
+    const statusState: 'pre' | 'in' | 'post' =
+      state === 'in' || state === 'post' ? state : 'pre';
+    const period = Number(ev.status?.period ?? 0);
+    const clockMin = Number(ev.status?.clock ?? 0) / 60;
+    const fullQuartersLeft = Math.max(0, 4 - period);
+    const minutesLeft =
+      statusState === 'pre'
+        ? regulationMinutes
+        : statusState === 'post'
+          ? 0
+          : Number(Math.max(0, fullQuartersLeft * quarterMinutes + clockMin).toFixed(2));
+    const homeNum = Number(home?.score ?? 0);
+    const awayNum = Number(away?.score ?? 0);
     return {
       id: String(ev.id ?? ''),
       date: String(ev.date ?? ''),
       shortName: String(ev.shortName ?? ev.name ?? ''),
-      statusState: state === 'in' || state === 'post' ? state : 'pre',
+      statusState,
       statusDetail: String(ev.status?.type?.shortDetail ?? ev.status?.type?.description ?? ''),
       homeAbbrev: String(home?.team?.abbreviation ?? ''),
       homeScore: String(home?.score ?? '0'),
       awayAbbrev: String(away?.team?.abbreviation ?? ''),
       awayScore: String(away?.score ?? '0'),
+      minutesLeft,
+      period,
+      scoreDiff: Math.abs(homeNum - awayNum),
     };
   });
 }

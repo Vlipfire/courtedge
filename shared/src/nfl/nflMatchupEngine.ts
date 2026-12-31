@@ -1,4 +1,4 @@
-import type { InjuryOverride } from '../types';
+import type { InjuryOverride, NBALiveGame } from '../types';
 import { NFL_POS_VARIANCE_CV, SLEEPER_SLOT_ELIGIBILITY } from './nflConstants';
 import type {
   NflLineupAudit,
@@ -19,11 +19,49 @@ function createRng(seed: number): () => number {
   };
 }
 
-function sampleNormal(rng: () => number, mean: number, stdDev: number): number {
+function sampleStandardNormal(rng: () => number): number {
   const u1 = Math.max(1e-7, rng());
   const u2 = rng();
-  const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-  return mean + z * stdDev;
+  return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+}
+
+/** Right-skewed Log-Normal sampler preserving exact mean & stdDev from a given standard normal z. */
+function logNormalFromZ(z: number, mean: number, stdDev: number): number {
+  if (mean <= 0) return 0;
+  if (stdDev <= 1e-6) return mean;
+  const cv2 = (stdDev / mean) ** 2;
+  const sigma = Math.sqrt(Math.log(1 + cv2));
+  const mu = Math.log(mean) - 0.5 * sigma * sigma;
+  return Math.exp(mu + sigma * z);
+}
+
+/** Computes remaining NFL game share (0..1) from live scoreboard clock + Q4 blowout discount. */
+export function computeNflGameRemainingShare(
+  teamAbbrev: string,
+  scoreboard: NBALiveGame[],
+  weekAlreadyScored: boolean
+): number {
+  if (!scoreboard || scoreboard.length === 0) {
+    return weekAlreadyScored ? 0 : 1;
+  }
+  const teamUpper = teamAbbrev.toUpperCase();
+  const game = scoreboard.find(
+    (g) => g.homeAbbrev.toUpperCase() === teamUpper || g.awayAbbrev.toUpperCase() === teamUpper
+  );
+  if (!game) {
+    // If all scoreboard games are final and points were already scored, assume done; otherwise unplayed
+    const allPost = scoreboard.every((g) => g.statusState === 'post');
+    return allPost && weekAlreadyScored ? 0 : 1;
+  }
+  if (game.statusState === 'post') return 0;
+  if (game.statusState === 'pre') return 1;
+  const minsLeft = Math.max(0, game.minutesLeft ?? 30);
+  let share = Math.min(1, minsLeft / 60);
+  // Q4 blowout discount (24+ pts in 4th quarter -> starters often pull back)
+  if (minsLeft <= 15 && (game.scoreDiff ?? 0) >= 24) {
+    share *= 0.5;
+  }
+  return Number(Math.max(0, Math.min(1, share)).toFixed(4));
 }
 
 function effectiveNflProb(
@@ -273,6 +311,57 @@ export function simulateNflMatchup(
     opts?.injuryOverrides
   );
 
+  const myCurrentPts = Number((mySide.points ?? 0).toFixed(1));
+  const oppCurrentPts = Number((oppSide.points ?? 0).toFixed(1));
+  const hasAnyLiveOrFinalGame = data.scoreboard.some(
+    (g) => g.statusState === 'in' || g.statusState === 'post'
+  );
+  const weekUnderway = myCurrentPts > 0 || oppCurrentPts > 0 || hasAnyLiveOrFinalGame;
+
+  // When week is underway, honor actual set starters from Sleeper matchup (if populated) for locked/live games
+  const resolveActiveLineup = (
+    team: typeof myTeam,
+    sideStarters: string[],
+    fallbackOpt: typeof myOpt
+  ): Array<{ player: NflNormalizedPlayer; shareLeft: number }> => {
+    const validIds = sideStarters.filter((id) => id && id !== '0');
+    const sourcePlayers: NflNormalizedPlayer[] =
+      weekUnderway && validIds.length > 0
+        ? validIds
+            .map((id) => team.players.find((p) => p.id === id))
+            .filter((p): p is NflNormalizedPlayer => Boolean(p))
+        : fallbackOpt.assignments
+            .map((a) => a.player)
+            .filter((p): p is NflNormalizedPlayer => Boolean(p));
+
+    return sourcePlayers.map((p) => ({
+      player: p,
+      shareLeft: weekUnderway
+        ? computeNflGameRemainingShare(p.team, data.scoreboard, myCurrentPts > 0 || oppCurrentPts > 0)
+        : 1,
+    }));
+  };
+
+  const myActive = resolveActiveLineup(myTeam, mySide.starters ?? [], myOpt);
+  const oppActive = resolveActiveLineup(oppTeam, oppSide.starters ?? [], oppOpt);
+
+  const myRemExpected = myActive.reduce(
+    (s, x) => s + effectiveWeeklyPts(x.player, opts?.injuryOverrides) * x.shareLeft,
+    0
+  );
+  const oppRemExpected = oppActive.reduce(
+    (s, x) => s + effectiveWeeklyPts(x.player, opts?.injuryOverrides) * x.shareLeft,
+    0
+  );
+  const myProjectedPts = Number(((weekUnderway ? myCurrentPts : 0) + myRemExpected).toFixed(1));
+  const oppProjectedPts = Number(((weekUnderway ? oppCurrentPts : 0) + oppRemExpected).toFixed(1));
+
+  // Passing-stack correlation factor (QB + WR/TE on same NFL team correlate at r ~ 0.30)
+  const STACK_RHO = 0.55;
+  const STACK_INDIV = Math.sqrt(1 - STACK_RHO * STACK_RHO);
+  const isPassStackPos = (pos: NflNormalizedPlayer['position']) =>
+    pos === 'QB' || pos === 'WR' || pos === 'TE';
+
   const trials = opts?.trials ?? 1000;
   const rng = createRng(opts?.seed ?? 202600 + data.currentWeek * 31 + myTeam.rosterId);
   let wins = 0;
@@ -280,26 +369,42 @@ export function simulateNflMatchup(
   let losses = 0;
 
   for (let t = 0; t < trials; t++) {
-    let myTot = 0;
-    for (const a of myOpt.assignments) {
-      if (!a.player) continue;
-      const prob = effectiveNflProb(a.player, opts?.injuryOverrides);
-      if (prob <= 0 || (prob < 1 && rng() > prob)) continue;
-      const mean = healthyBasePts(a.player);
-      const cv = NFL_POS_VARIANCE_CV[a.player.position] ?? 0.42;
-      const std = Math.max(2.5, mean * cv);
-      myTot += Math.max(0, sampleNormal(rng, mean, std));
-    }
-    let oppTot = 0;
-    for (const a of oppOpt.assignments) {
-      if (!a.player) continue;
-      const prob = effectiveNflProb(a.player, opts?.injuryOverrides);
-      if (prob <= 0 || (prob < 1 && rng() > prob)) continue;
-      const mean = healthyBasePts(a.player);
-      const cv = NFL_POS_VARIANCE_CV[a.player.position] ?? 0.42;
-      const std = Math.max(2.5, mean * cv);
-      oppTot += Math.max(0, sampleNormal(rng, mean, std));
-    }
+    const teamPassZ = new Map<string, number>();
+    const getTeamPassZ = (teamCode: string) => {
+      let v = teamPassZ.get(teamCode);
+      if (v === undefined) {
+        v = sampleStandardNormal(rng);
+        teamPassZ.set(teamCode, v);
+      }
+      return v;
+    };
+
+    const sampleSide = (
+      basePts: number,
+      entries: Array<{ player: NflNormalizedPlayer; shareLeft: number }>
+    ) => {
+      let tot = basePts;
+      for (const { player, shareLeft } of entries) {
+        if (shareLeft <= 0) continue;
+        const prob = shareLeft < 1 ? 1.0 : effectiveNflProb(player, opts?.injuryOverrides);
+        if (prob <= 0 || (prob < 1 && rng() > prob)) continue;
+        const fullMean = healthyBasePts(player);
+        const mean = fullMean * shareLeft;
+        const cv = NFL_POS_VARIANCE_CV[player.position] ?? 0.42;
+        const fullStd = Math.max(2.5, fullMean * cv);
+        const std = fullStd * Math.sqrt(shareLeft);
+        const indivZ = sampleStandardNormal(rng);
+        const z =
+          isPassStackPos(player.position) && player.team && player.team !== 'FA'
+            ? STACK_RHO * getTeamPassZ(player.team) + STACK_INDIV * indivZ
+            : indivZ;
+        tot += logNormalFromZ(z, mean, std);
+      }
+      return tot;
+    };
+
+    const myTot = sampleSide(weekUnderway ? myCurrentPts : 0, myActive);
+    const oppTot = sampleSide(weekUnderway ? oppCurrentPts : 0, oppActive);
     if (myTot > oppTot + 0.05) wins++;
     else if (oppTot > myTot + 0.05) losses++;
     else ties++;
@@ -314,10 +419,10 @@ export function simulateNflMatchup(
     winProb: Number((wins / trials).toFixed(3)),
     tieProb: Number((ties / trials).toFixed(3)),
     lossProb: Number((losses / trials).toFixed(3)),
-    myCurrentPts: Number((mySide.points ?? 0).toFixed(1)),
-    oppCurrentPts: Number((oppSide.points ?? 0).toFixed(1)),
-    myProjectedPts: myOpt.totalPts,
-    oppProjectedPts: oppOpt.totalPts,
+    myCurrentPts,
+    oppCurrentPts,
+    myProjectedPts,
+    oppProjectedPts,
     myLineup: myOpt.assignments,
     oppLineup: oppOpt.assignments,
   };

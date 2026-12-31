@@ -4,23 +4,27 @@ import { PRO_TEAM_MAP } from '../../../shared/src/constants';
 import {
   fetchLiveMatchup,
   fetchOnCourt,
+  toLiveMatchupContext,
   type LiveGame,
   type LiveMatchup,
   type LivePlayer,
   type LiveSide,
 } from '../../../shared/src/live/liveMatchup';
 import type {
+  LiveMatchupContext,
   MatchupSimulationResult,
   NormalizedLeagueData,
   NormalizedPlayer,
 } from '../../../shared/src/types';
 import { slotName } from '../../../shared/src/write/lineupPlan';
+import { WavyProgressBar } from './WavyProgressBar';
 
 interface Props {
   data: NormalizedLeagueData;
   teamId: number;
   matchup: MatchupSimulationResult;
   onInspectPlayer: (playerId: number) => void;
+  onLiveContext?: (ctx: LiveMatchupContext) => void;
 }
 
 const INTERVAL_KEY = 'courtedge_live_interval_v1';
@@ -44,7 +48,13 @@ const STAT_COLUMNS = [
   ['11', 'TO'],
 ] as const;
 
-export const LiveGameDayView: React.FC<Props> = ({ data, teamId, matchup, onInspectPlayer }) => {
+export const LiveGameDayView: React.FC<Props> = ({
+  data,
+  teamId,
+  matchup,
+  onInspectPlayer,
+  onLiveContext,
+}) => {
   const [live, setLive] = useState<LiveMatchup | null>(null);
   const [onCourt, setOnCourt] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -69,6 +79,7 @@ export const LiveGameDayView: React.FC<Props> = ({ data, teamId, matchup, onInsp
     try {
       const next = await fetchLiveMatchup(data, teamId, playersById);
       setLive(next);
+      onLiveContext?.(toLiveMatchupContext(next));
       setFailures(0);
       const watched = [...next.me.players, ...(next.opponent?.players ?? [])]
         .filter((p) => p.isStarter && p.game?.statusState === 'in')
@@ -85,7 +96,7 @@ export const LiveGameDayView: React.FC<Props> = ({ data, teamId, matchup, onInsp
       inFlight.current = false;
       setBusy(false);
     }
-  }, [data, teamId, playersById]);
+  }, [data, teamId, playersById, onLiveContext]);
 
   useEffect(() => {
     void refresh();
@@ -155,6 +166,15 @@ export const LiveGameDayView: React.FC<Props> = ({ data, teamId, matchup, onInsp
             <p className="text-right text-[#5B616E]">Bye week</p>
           )}
         </div>
+        {live.opponent && !matchup.isBye && (
+          <div className="mt-4 pt-3 border-t border-black/[0.06]">
+            <WavyProgressBar
+              percent={Math.round(matchup.winProb * 100)}
+              leftLabel={`Live Win Odds: ${Math.round(matchup.winProb * 100)}%`}
+              rightLabel={`Proj ${matchup.myProjectedScore} – ${matchup.oppProjectedScore}`}
+            />
+          </div>
+        )}
         {live.categories.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2">
             {live.categories.map((c) => (
